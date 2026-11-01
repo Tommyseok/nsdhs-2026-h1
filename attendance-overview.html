@@ -602,7 +602,7 @@ function recentWeeks(n) {
   const weeks = [];
   for (let i = n-1; i >= 0; i--) {
     const d = new Date(sunday); d.setDate(sunday.getDate() - i*7);
-    weeks.push(d.toISOString().substring(0,10));
+    weeks.push(d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0')); // 로컬 날짜 (toISOString은 KST에서 하루 밀림)
   }
   return weeks;
 }
