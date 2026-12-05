@@ -11,7 +11,7 @@
 1. **이 문서 (HANDOFF.md) 전체 읽기**
 2. 현재 git log 확인:
    ```bash
-   cd "C:\Users\MADUP\Desktop\Claude_Projects\Personal_2\Runners\publish" && git log --oneline -20
+   cd "/Users/madup/Work/Claude_Projects/Personal_2/Runners/publish" && git log --oneline -20
    ```
 3. 주요 파일 훑어보기: dashboard.html(Home) · admin.html(관리자) · photos.html · attendance.html · prayer.html
 4. **현재 시스템 한눈에**: 정적 사이트(GitHub Pages) + Supabase(Storage=사진, Postgres=출석/접속/기도/공지/일정 5개 테이블). 브랜딩 "Runners 2026 / 내수동 경주자 2026". 모든 작업은 commit→push 시 1~2분 후 라이브 반영
@@ -35,7 +35,7 @@
 |---|---|
 | GitHub repo | https://github.com/Tommyseok/nsdhs-2026-h1 |
 | GitHub Pages | https://tommyseok.github.io/nsdhs-2026-h1/ |
-| 로컬 작업 폴더 | `C:\Users\MADUP\Desktop\Claude_Projects\Personal_2\Runners\publish\` |
+| 로컬 작업 폴더 | `/Users/madup/Work/Claude_Projects/Personal_2/Runners/publish/` |
 | **현재 PIN 코드** | `runners2026@jesus` (2026-07-04 전체 강제 로그아웃 겸 교체. 이전: nsdhs2026h2. 변경 시 아래 "PIN 변경" 절차) |
 | Drive (사용자 개인) | https://drive.google.com (shinycoral@gmail.com) |
 | 교적부 시트 (학생 상세) | https://docs.google.com/spreadsheets/d/1N_ORB4RTRSmoxY8ueJUozLEu2DUE5v3g_HeFJZOtmKg |
@@ -151,8 +151,9 @@
 - 본인 정보로 화면 개인화 (자기 반, 자기 대가족)
 
 ### 관리자 권한 (admin: true)
-**관리자 6명** — 학생별 모아보기 등 일부 전체 접근 가능:
+**관리자 7명** — 학생별 모아보기 등 일부 전체 접근 가능:
 1. 안종범 (부장집사)
+1. **조계웅 (목사, 2026-12 부임)** — 전체 어드민. cell 없음
 2. 석준원 (총무 + 6반 담임, 4학기부터)
 3. 김광현 (교육국장)
 4. 송진우 (예배국장 + 셀7 부담임)
@@ -207,7 +208,7 @@
 사용자가 "PIN을 h3으로 바꿔줘" 같은 요청 시:
 ```bash
 # 모든 페이지에서 일괄 치환
-cd "C:\Users\MADUP\Desktop\Claude_Projects\Personal_2\Runners\publish"
+cd "/Users/madup/Work/Claude_Projects/Personal_2/Runners/publish"
 # runners2026@jesus → (새 PIN) 으로 일괄 치환 — 치환만으로 전 사용자 강제 로그아웃 효과
 ```
 파일 목록:
@@ -245,6 +246,7 @@ python make_assignment_pdf.py
 
 ## 📋 최근 작업 이력 (역순, 최신이 먼저)
 
+0. **조계웅 목사님 전체 어드민 부여 (2026-12-06)** — TEACHERS(admin:true, role '목사') 9개 파일(admin·dashboard·council·menu·prayer·lessons·photos·outings·worship-duty), ADMINS 4개 파일(students·attendance-overview·lineup-studio·term3-results), 로그인 명단 ALL_TEACHERS 3개 파일(students·lineup-board·term3-results)에 추가. attendance.html은 담당 반 교사만 로그인하는 구조라 제외(안종범 부장님과 동일). 리포 밖 `../vault-rotate.html` ADMINS에도 추가
 0. **오신영 목사님 전 시스템 제외 + 신규 교사 2명** — 전 페이지 TEACHERS/ADMINS에서 오신영 제거(관리자 6명), dashboard 전용 환영문구·전체보기 코드 삭제. 신규 교사 **박진호·송가원**(cell 없음) 전 페이지 추가. relations.html 과거 기록은 보존
 0. **term3 UI 개편(화이트) + 비교표 투표** — 본문 화이트 테마(게이트·헤더는 다크 유지), 취지 옵션중립화, 섬김 응답을 "교사 섬김 상황 제출하기" 설문형 UI(라디오+서술+제출)로, 상의 항목="부장님/국장단과 상의하고 싶어요", 투표 버튼 "🗳 N안에 투표하기", **맨 하단 세 안 비교 테이블 + 투표 라디오 + "OOO 선생님은 N안을 선택하셨습니다" 상태 문구**. term3-results.html은 **관리자 6명 전용**(비관리자 게이트 거부, 확정 후 공개 방침)
 0. **term3 개편: 교사 섬김 응답 + 결과 분리 (`term3-results.html` 신규)** — ① 상단 취지 옵션중립화(팀사역 문구는 1안 설명으로), ② 프로세스 4단계 실제 버전(교사 섬김 파악→라인업 선정→학생 조합→교사 배치)+맡고싶은 학생 반영 각주, ③ **교사 섬김 응답** 섹션(5택: 반인도/케어선호/역할무관/안식/상의 + 메모, 테이블 **`term3_teacher_status`** teacher PK upsert), ④ 실시간 투표 현황은 **term3-results.html**로 분리(PIN+본인선택, 바 차트 10초 폴링, **관리자 7명만** 섬김 응답 상세·미투표/미응답 명단 열람), 의견은 term3.html 각 안 아래 실시간 유지
