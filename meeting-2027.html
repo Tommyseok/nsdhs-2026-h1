@@ -40,6 +40,12 @@ p{margin:.3em 0}
 .figs span{font-size:14px;color:var(--sub)}
 .heart{margin-top:22px;border-left:5px solid var(--G);padding:4px 0 4px 14px}
 .heart p{font-size:16.5px}
+.heart p+p{margin-top:8px}
+.guide{display:grid;gap:8px;margin-top:12px;font-size:15px}
+.guide div{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:8px;align-items:baseline}
+.guide dt{font-weight:800;font-size:14px}
+.guide dd{margin:0}
+@media(max-width:560px){.guide div{grid-template-columns:minmax(0,1fr);gap:0}}
 .heart .who{font-size:13.5px;color:var(--sub);margin-top:6px}
 /* metro */
 .map{border:1px solid var(--line);border-radius:14px;padding:12px 10px 10px}
@@ -266,7 +272,13 @@ footer{color:var(--sub);font-size:13.5px;border-top:1px solid var(--line)}
       <div><b>19 + 8명</b><span>교사 (확실 19 · 미정 8)</span></div>
     </div>
     <div class="heart">
-      <p>우리 교사들이 먼저 서로의 기도 제목을 알고 함께 기도하는 하나님의 공동체가 되었으면 좋겠습니다. 일이 너무 많아서 정작 서로의 안부를 놓치는 일이 없기를 바랍니다. 하나님께서 우리 가운데 일하심을 믿고, 우리가 함께 그분을 따라가는 사역 공동체가 되었으면 합니다.</p>
+      <p>한 해 동안 고등부를 섬겨 주신 선생님들, 정말 수고 많으셨습니다. 1년 동안 우리를 지켜 주시고 함께해 주신 하나님께 감사드립니다.</p>
+      <p>이번 총회를 위해 여러 안건을 정리해 주신 국장님들께도 감사드립니다. 중요한 안건이 많아서, 우선순위와 결정 권한에 따라 나누어 보았습니다. 이 구분은 샘플이라, 협의하면서 우선순위와 결정 권한은 얼마든지 바꿀 수 있습니다.</p>
+      <dl class="guide">
+        <div><dt>안건 구조</dt><dd>19개 안건, 정할 것 38가지. 중요한 순서대로 <b>가장 중요 → 시급 → 연간 사역 → 공유</b>로 놓았고, 누가 정하는지에 따라 <b>A 오늘 총회 · B 목회자·부장님 · C 국장단 · D 각 국 · E 숙고</b>로 나눴습니다.</dd></div>
+        <div><dt>진행 방식</dt><dd>A(오늘 총회에서 결정할 것)를 먼저 협의해서 정합니다. B~E는 맡을 곳과 언제까지 정할지만 확인합니다. 분류가 맞지 않으면 그 자리에서 옮깁니다.</dd></div>
+        <div><dt>회의 후</dt><dd>결정된 내용과 담당, 기한은 관리자가 이 페이지에 입력합니다. B~E도 정해지는 대로 이어서 적으니, 회의 후에도 이 페이지에서 확인해 주세요.</dd></div>
+      </dl>
       <p class="who">총무국</p>
     </div>
   </div>
@@ -657,7 +669,7 @@ document.getElementById('copy').addEventListener('click',async()=>{
   catch(e){msg.textContent='복사가 막혔습니다. 이 화면을 캡처해 주세요.';}
 });
 /* 공유 저장 — 지금은 Apps Script(구글 시트). Supabase가 다시 열리면 Store 두 함수만 바꾸면 됩니다. */
-const SHARE_URL='';           /* Apps Script 웹 앱 /exec 주소. 비어 있으면 각자 기기에만 저장 */
+const SHARE_URL='https://script.google.com/macros/s/AKfycbxAjKbtkISOxY7X8vboasIlj_PcfD2z3kYI1a7S9zAax7reZWYelhRDs20t6ER4xoysQQ/exec';           /* Apps Script 웹 앱 /exec 주소. 비어 있으면 각자 기기에만 저장 */
 const EDITORS=['석준원','안종범','조계웅','김광현','송진우','오덕현','이유성'];   /* 편집 버튼이 보이는 사람 */
 const Store={
   on:!!SHARE_URL,
