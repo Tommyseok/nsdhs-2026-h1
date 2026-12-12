@@ -80,6 +80,9 @@ nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font
 .tbox{display:grid;gap:6px;margin-top:14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .tbox div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;font-size:15px;align-items:baseline}
 @media(max-width:560px){.tbox div{grid-template-columns:minmax(0,1fr);gap:0}}
+.need{margin:-4px 0 12px;padding:8px 10px;border-radius:8px;background:var(--soft);font-size:14.5px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+.need b{font-size:16px}.need span{font-size:12.5px;color:var(--sub)}
+.need.on{background:color-mix(in srgb,var(--W) 14%,transparent)}
 .vnum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0;text-align:center}
 .vnum div{background:var(--soft);border-radius:10px;padding:8px 4px}
 .vnum b{display:block;font:800 26px/1.1 Figtree,sans-serif}
@@ -164,6 +167,40 @@ details summary{cursor:pointer;font-weight:700;font-size:17px;padding:8px 0}
 .op.flash{animation:fl 2.2s ease}
 @keyframes fl{0%,40%{background:color-mix(in srgb,var(--c) 30%,transparent)}100%{}}
 .orl{font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap;margin-left:4px;text-decoration:none;border-bottom:1px dotted var(--sub)}
+.share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.share:empty{display:none}
+.share .st{flex:1;min-width:200px}
+.share .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--M);margin-right:6px;vertical-align:1px}
+.share .dot.off{background:var(--W)}
+.share button{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.share button.pri{background:var(--ink);color:var(--bg)}
+.share input{font:inherit;font-size:16px;min-height:40px;border-radius:8px;border:1px solid var(--line);padding:4px 10px;background:var(--soft);color:var(--ink);width:150px}
+.res{display:grid;gap:8px;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.rl{font-size:13px;font-weight:700;color:var(--sub)}
+.rrow{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.rrow>.rl{width:2.6em}
+.who{display:flex;flex-wrap:wrap;gap:5px;flex:1;min-width:0}
+.who .emp{font-size:14px;color:var(--sub)}
+.wchip{display:inline-flex;align-items:center;gap:2px;font-size:14px;font-weight:700;padding:3px 4px 3px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.wchip button{font:inherit;font-size:15px;line-height:1;border:0;background:none;color:var(--sub);min-width:28px;min-height:28px;cursor:pointer;border-radius:50%}
+.wadd{font:inherit;font-size:14px;font-weight:700;min-height:36px;padding:4px 12px;border-radius:999px;border:1.5px dashed var(--sub);background:var(--bg);color:var(--ink);cursor:pointer}
+.wpick{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--soft);display:grid;gap:8px}
+.wpick[hidden]{display:none}
+.wpick h5{margin:0;font-size:12.5px;color:var(--sub)}
+.wpick .opts{display:flex;flex-wrap:wrap;gap:6px}
+.wopt{font:inherit;font-size:14.5px;min-height:38px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.wopt[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.wopt[aria-pressed=true]::before{content:"✓ "}
+.wpick .wdone{justify-self:end;font:inherit;font-size:14px;font-weight:700;min-height:38px;padding:4px 16px;border-radius:999px;border:0;background:var(--E);color:#fff;cursor:pointer}
+.due{font:inherit;font-size:16px;min-height:40px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}
+.dw{font-size:14px;font-weight:700}
+.dw.late{color:var(--W)}
+.bdx{display:block;font-size:12.5px;color:var(--sub);margin-top:2px}
+html.ro .grip,html.ro .csave,html.ro #reset,html.ro .wadd,html.ro .wchip button,html.ro .wpick{display:none}
+html.ro .due{display:none}
+html.ro .dw:empty::before{content:'기한 미정';color:var(--sub);font-weight:400}
+html.ro .csel{opacity:1;border-style:solid}
+html.ro .note{background:transparent;border-style:dashed}
 #backcard{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:45;background:var(--E);color:#fff;font-weight:700;font-size:14px;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .gl li{grid-template-columns:28px 3.4em minmax(0,1fr) auto}
 .gl .nt{grid-column:3/-1}
@@ -226,7 +263,7 @@ footer{color:var(--sub);font-size:13.5px;border-top:1px solid var(--line)}
       <div><b>19</b><span>안건</span></div>
       <div><b>38</b><span>정할 것</span></div>
       <div><b>79명</b><span>2027 예상 학생 (출석 62 · 장결 17)</span></div>
-      <div><b>17 + 5명</b><span>교사 (확실 17 · 미정 5)</span></div>
+      <div><b>19 + 5명</b><span>교사 (확실 19 · 미정 5)</span></div>
     </div>
     <div class="heart">
       <p>우리 교사들이 먼저 서로의 기도 제목을 알고 함께 기도하는 하나님의 공동체가 되었으면 좋겠습니다. 일이 너무 많아서 정작 서로의 안부를 놓치는 일이 없기를 바랍니다. 하나님께서 우리 가운데 일하심을 믿고, 우리가 함께 그분을 따라가는 사역 공동체가 되었으면 합니다.</p>
@@ -247,6 +284,7 @@ footer{color:var(--sub);font-size:13.5px;border-top:1px solid var(--line)}
 <section class="band soft" id="agenda"><div class="wrap">
   <h2>총회안건</h2>
   <p class="sub">총회안건 정할 것 38개를 ‘누가 · 언제’ 정하는지로 나눴습니다(샘플). 각 칸 안은 중요한 순서입니다. 번호를 누르면 안건 카드로 갑니다.</p>
+  <div id="share" class="share" aria-live="polite"></div>
   <div class="tools" role="group" aria-label="국별 보기">
     <span class="sub">국별 보기</span>
     <span id="flt"></span>
@@ -267,7 +305,7 @@ footer{color:var(--sub);font-size:13.5px;border-top:1px solid var(--line)}
       <li><b>담임 교사</b> — 반 안의 나눔 · 심방 · 아웃팅은 스스로. 다른 반에 영향이 가면 협의</li>
     </ul>
   </details>
-  <p class="ref">⠿ 손잡이를 끌어 다른 칸에 놓고 ‘반영’을 누르면 아래 안건 카드도 바뀝니다. 손잡이를 눌러 고른 뒤 ‘여기로’를 눌러도 됩니다. 카드에서 바꾸면 ‘저장 · 반영’을 눌러야 위에도 바뀝니다. 적은 내용은 이 기기 브라우저에만 저장되니, 회의가 끝나면 ‘결과 복사’로 보관하세요.</p>
+  <p class="ref">⠿ 손잡이를 끌어 다른 칸에 놓고 ‘반영’을 누르면 아래 안건 카드도 바뀝니다. 손잡이를 눌러 고른 뒤 ‘여기로’를 눌러도 됩니다. 카드에서 바꾸면 ‘저장 · 반영’을 눌러야 위에도 바뀝니다. 공유 저장이 켜져 있으면 관리자만 편집할 수 있고, 다른 선생님 화면에는 자동으로 반영됩니다.</p>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap" id="cards"></div></section>
@@ -275,18 +313,18 @@ footer{color:var(--sub);font-size:13.5px;border-top:1px solid var(--line)}
 <section class="band soft" id="ver"><div class="wrap">
   <p class="sub" style="margin:0">02번 안건 자료</p>
   <h2>반 구성과 교사모집</h2>
-  <p class="sub">2027 출석 예상 62명 기준(추정). 교사는 확실 17명, 미정 5명. 반 구성을 정하면 필요한 교사 수가 정해지고, 그만큼 교사모집을 합니다.</p>
+  <p class="sub">2027 출석 예상 62명 기준(추정). 교사는 확실 19명(새로 오신 2명 포함), 미정 5명. 반 구성을 정하면 필요한 교사 수가 정해지고, 그만큼 교사모집을 합니다.</p>
   <div class="tbox">
-    <div><b>확실 17명</b><span>석준원 · 김광현 · 송진우 · 오덕현 · 이유성 · 이윤정 · 전성희 · 박대철 · 정유빈 · 양지현 · 최희승 · 고은솔 · 김희원 · 박해니 · 이규리 · 김주영 · 오은규</span></div>
+    <div><b>확실 19명</b><span>석준원 · 김광현 · 송진우 · 오덕현 · 이유성 · 이윤정 · 전성희 · 박대철 · 정유빈 · 양지현 · 최희승 · 고은솔 · 김희원 · 박해니 · 이규리 · 김주영 · 오은규 · <b>박승복</b> · <b>변희원</b> (새로 오심)</span></div>
     <div><b>안식 교사 4명</b><span>정명경 · 이수지 · 이승헌 · 조세경 — 2027년 복귀 여부 확인 필요</span></div>
     <div><b>합류 미정 1명</b><span>박진호</span></div>
-    <p class="cls-note">송가원 님은 교사 확정 전이라 인원에서 뺐습니다. 미정 5명이 모두 오면 최대 22명.</p>
+    <p class="cls-note">송가원 님은 교사 확정 전이라 인원에서 뺐습니다. 미정 5명이 모두 오면 최대 24명.</p>
   </div>
   <div class="vers" id="vers"></div>
   <div class="key"><span><i style="background:var(--ink);border-radius:3px"></i>교사</span><span><i style="background:var(--E);border-radius:50%"></i>학생</span><span><i style="border:2px dashed var(--sub);border-radius:50%"></i>결석 1명</span></div>
   <div class="sum">
-    <div><b>B</b> · 지금 교사 수(16명) 그대로 반만 나누면 반당 4명. 대신 반마다 교사 1명이라 빠지는 주에 대신할 사람이 필요.</div>
-    <div><b>C</b> · 담임만 21명. 확실한 교사로는 4명 부족. 찬양·행정 맡을 사람까지 생각하면 교사 6명 이상 모집해야 가능.</div>
+    <div><b>A · B</b> · 담임 16명이면 확실 19명으로 3명이 남음. 남는 3명은 찬양 · 행정이나 빠지는 주에 대신 들어가는 교사로.</div>
+    <div><b>C</b> · 담임만 21명. 확실 19명으로는 2명 부족. 찬양 · 행정 맡을 2명까지 생각하면 교사 4명 이상 모집해야 가능. 안식 교사 · 박진호 님(미정 5명)이 모두 오면 +3명.</div>
     <div><b>공통</b> · 반이 늘면 모임 장소도 늘어남(A 10곳 → B 16곳 → C 21곳). 장소 확인 필요.</div>
   </div>
 </div></section>
@@ -311,24 +349,26 @@ const S={G:['총무국','var(--G)'],E:['교육국','var(--E)'],P:['홍보국','v
 const K=['G','E','P','W','M','R'];
 
 /* 버전 */
+const TCONF=19,TPEND=5,TSUP=2;   /* 확실 교사, 미정 교사, 찬양·행정 등 담임 외 필요 인원 */
 const V=[
- {id:'A',t:'지금처럼',st:6,tc:2,cls:10,tch:16,left:1,max:6,
-  p:['지금 교사 수로 가능','반에 교사 2명이라 한 명 빠져도 괜찮음'],
+ {id:'A',t:'지금처럼',st:6,tc:2,cls:10,tch:16,
+  p:['지금 교사 수로 가능 · 3명 여유','반에 교사 2명이라 한 명 빠져도 괜찮음'],
   m:['결석해도 잘 안 보임 (6명 중 1명)','깊은 나눔이 어려움']},
- {id:'B',t:'중간',st:4,tc:1,cls:16,tch:16,left:1,max:6,
-  p:['교사 수 그대로 (16명)','결석이 보이기 시작함 (4명 중 1명)'],
-  m:['반마다 교사 1명 → 빠질 때 대신할 사람 필요','장소 16곳']},
- {id:'C',t:'반당 3명',st:3,tc:1,cls:21,tch:21,left:-4,max:1,pick:1,
+ {id:'B',t:'중간',st:4,tc:1,cls:16,tch:16,
+  p:['지금 담임 수 그대로 (16명) · 3명 여유','결석이 보이기 시작함 (4명 중 1명)'],
+  m:['반마다 교사 1명 → 빠질 때 남는 3명이 대신','장소 16곳']},
+ {id:'C',t:'반당 3명',st:3,tc:1,cls:21,tch:21,pick:1,
   p:['결석이 바로 보임 (3명 중 1명)','깊은 나눔 가능'],
-  m:['담임 21명 → 확실한 교사로는 4명 부족','결석이 겹치면 1~2명만 남는 주가 생김','장소 21곳']}
-];
+  m:['담임 21명 → 확실 19명으로는 2명 부족','결석이 겹치면 1~2명만 남는 주가 생김','장소 21곳']}
+].map(v=>Object.assign(v,{left:TCONF-v.tch,max:TCONF+TPEND-v.tch,need:Math.max(0,v.tch+TSUP-TCONF)}));
 document.getElementById('vers').innerHTML=V.map(v=>`<div class="ver${v.pick?' pick':''}">
  <h3><span class="n">${v.id}</span>${v.t}<small>${v.pick?'총무국 제안':''}</small></h3>
  <div class="cls">${'<i class="t"></i>'.repeat(v.tc)}<i class="sep"></i>${'<i class="s"></i>'.repeat(v.st-1)}<i class="x"></i></div>
  <p class="cls-note">한 반: 교사 ${v.tc}명 · 출석 학생 ${v.st}명 (장결 포함 약 ${Math.round(79/v.cls)}명)</p>
  <div class="vnum"><div><b>${v.cls}</b><span>반</span></div><div><b>${v.tch}</b><span>담임</span></div><div class="${v.left<0?'neg':''}"><b>${v.left>0?'+':''}${v.left}</b><span>남는 교사*</span></div></div>
+ <p class="need${v.need?' on':''}">교사모집 최소 <b>${v.need}명</b><span>담임 ${v.tch} + 찬양·행정 ${TSUP} − 확실 ${TCONF}</span></p>
  <ul class="pc">${v.p.map(x=>`<li class="p">${x}</li>`).join('')}${v.m.map(x=>`<li class="m">${x}</li>`).join('')}</ul>
- <p class="cls-note" style="margin-top:8px">* 확실 17명 기준. 미정 5명이 모두 오면 ${v.max>0?'+':''}${v.max}</p></div>`).join('');
+ <p class="cls-note" style="margin-top:8px">* 확실 19명 기준. 미정 5명이 모두 오면 ${v.max>0?'+':''}${v.max}</p></div>`).join('');
 
 /* 영역과 안건 — 의견: [출처, 짧은 내용, 원문 표현] */
 const AR=[
@@ -495,7 +535,10 @@ AR.forEach((ar,ai)=>{
     const by={};g.o.forEach(x=>{const r=oref(x);(r?(REFS[r]=REFS[r]||new Set()).add(id):0);(by[x[0]]=by[x[0]]||[]).push([x[1],r]);n++;rows+=`<tr><td class="n">${n}</td><td>${id} ${g.t}</td><td>${S[x[0]][0]}</td><td>“${x[2]}”</td></tr>`;});
     cards+=`<article class="card" id="c${id}"><header><span class="no">${lab(id)}</span><h3>${g.t}</h3></header><div class="grp">`+
       K.filter(k=>by[k]).map(k=>`<span class="tag ${k}" style="--c:${S[k][1]}">${S[k][0]}</span><ul>${by[k].map(x=>`<li>${x[0]}${x[1]?` <a class="orl" href="#o-${x[1]}" data-o="${x[1]}" data-c="${id}">원문 →</a>`:''}</li>`).join('')}</ul>`).join('')+
-      `</div><p class="cons"><b>협의</b> ${g.c}</p><div class="dec">${g.d.map((d,i)=>{const k=`${id}-${i+1}`,o=DC0[k][1];return `<div><span class="id">${lab(k)}</span><div class="dt"><span>${d}</span><div class="dr"><select class="csel" id="c-${k}" data-k="${k}" aria-label="${k} 누가 정하나">${CK.map(c=>`<option value="${c}">${CAT[c][3]}</option>`).join('')}</select><span>주관 ${S[o][0]}</span></div><textarea class="note" id="n-${k}" data-k="${k}" rows="1" placeholder="결정된 내용 · 담당 · 기한" aria-label="${k} 결정 사항"></textarea></div></div>`}).join('')}</div>`+
+      `</div><p class="cons"><b>협의</b> ${g.c}</p><div class="dec">${g.d.map((d,i)=>{const k=`${id}-${i+1}`,o=DC0[k][1];return `<div><span class="id">${lab(k)}</span><div class="dt"><span>${d}</span><div class="dr"><select class="csel" id="c-${k}" data-k="${k}" aria-label="${k} 누가 정하나">${CK.map(c=>`<option value="${c}">${CAT[c][3]}</option>`).join('')}</select><span>주관 ${S[o][0]}</span></div><div class="res"><label class="rl" for="n-${k}">결정 내용</label><textarea class="note" id="n-${k}" data-k="${k}" rows="2" placeholder="무엇을 어떻게 하기로 했는지" aria-label="${k} 결정 내용"></textarea>
+<div class="rrow"><span class="rl">담당</span><div class="who" id="w-${k}" data-k="${k}"></div><button type="button" class="wadd" data-k="${k}" aria-expanded="false" aria-controls="wp-${k}">＋ 담당 선택</button></div>
+<div class="wpick" id="wp-${k}" data-k="${k}" hidden></div>
+<div class="rrow"><label class="rl" for="d-${k}">기한</label><input type="date" class="due" id="d-${k}" data-k="${k}" min="2026-12-01" max="2028-02-28"><span class="dw" id="dw-${k}"></span></div></div></div></div>`}).join('')}</div>`+
       (g.ref?`<p class="ref">${g.ref}</p>`:'')+
       (g.go?`<p class="go"><a href="#${g.go}">반 구성 버전 · 교사 현황 보기</a></p>`:'')+`<div class="csave"><span class="dirty" id="dy-${id}" aria-live="polite"></span><button type="button" class="sv" data-id="${id}">저장 · 반영</button></div></article>`;});
   cards+=`</div></div>`;if(ai===0){cards1=cards;cards='';}
@@ -528,8 +571,23 @@ const CL={T:'A',P:'B',X:'C',D:'D',L:'E'};
 const flt=document.getElementById('flt'),bd=document.getElementById('bd'),msg=document.getElementById('msg'),pbar=document.getElementById('pbar');
 const NKEY='nsd27-notes-v4';
 let notes={};try{notes=JSON.parse(localStorage.getItem(NKEY)||'{}')}catch(e){notes={}}
+const RKEY='nsd27-res-v1';
+let who={},due={};try{const r=JSON.parse(localStorage.getItem(RKEY)||'{}');who=r.who||{};due=r.due||{};}catch(e){}
+const WHO_G=[['국 · 역할',['목사님','부장님','총무국','교육국','홍보국','예배국','수련회 PD','국장단','교사 전체']],
+  ['선생님',['석준원','김광현','송진우','오덕현','이유성','이윤정','전성희','박대철','정유빈','양지현','최희승','고은솔','김희원','박해니','이규리','김주영','오은규','박승복','변희원']]];
+const whoW={};   /* 저장 전 편집 중인 담당 */
+const DAYS='일월화수목금토';
+function fmtDue(v){if(!v)return '';const d=new Date(v+'T00:00:00');const t=new Date();t.setHours(0,0,0,0);const n=Math.round((d-t)/864e5);
+  return `${d.getFullYear()!==t.getFullYear()?d.getFullYear()+'. ':''}${d.getMonth()+1}/${d.getDate()}(${DAYS[d.getDay()]})`+(n<0?` · ${-n}일 지남`:n===0?' · 오늘':n<=30?` · D-${n}`:'');}
+function getWho(k){return whoW[k]||who[k]||[];}
+function drawWho(k){const el=document.getElementById('w-'+k);if(!el)return;const l=getWho(k);
+  el.innerHTML=l.length?l.map(v=>`<span class="wchip">${esc(v)}<button type="button" class="wx" data-k="${k}" data-v="${esc(v)}" aria-label="${esc(v)} 빼기">×</button></span>`).join(''):'<span class="emp">담당 미정</span>';
+  const pk=document.getElementById('wp-'+k);if(pk&&!pk.hidden)drawPick(k);}
+function drawPick(k){const l=getWho(k);document.getElementById('wp-'+k).innerHTML=WHO_G.map(g=>`<h5>${g[0]}</h5><div class="opts">${g[1].map(v=>`<button type="button" class="wopt" data-k="${k}" data-v="${v}" aria-pressed="${l.includes(v)}">${v}</button>`).join('')}</div>`).join('')+`<button type="button" class="wdone" data-k="${k}">선택 완료</button>`;}
+function drawDue(k){const i=document.getElementById('d-'+k),w=document.getElementById('dw-'+k);if(!i)return;w.textContent=fmtDue(i.value);w.className='dw'+(/지남/.test(w.textContent)?' late':'');}
+function fillRes(k){const i=document.getElementById('d-'+k);if(i){i.value=due[k]||'';drawDue(k);}delete whoW[k];drawWho(k);}
 let pend={},sel=null;const dirty=new Set();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(cur));localStorage.setItem(NKEY,JSON.stringify(notes))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(cur));localStorage.setItem(NKEY,JSON.stringify(notes));localStorage.setItem(RKEY,JSON.stringify({who,due}))}catch(e){}}
 function commit(k,v){if(v===DC0[k][0]) delete cur[k]; else cur[k]=v;}
 const eff=k=>pend[k]||catOf(k);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -539,12 +597,20 @@ function setDirty(id,on){const c=document.getElementById('c'+id),d=document.getE
   if(on){dirty.add(id);c.classList.add('dirty');d.textContent='저장 안 됨';}else{dirty.delete(id);c.classList.remove('dirty');}}
 document.querySelectorAll('.note').forEach(t=>{t.value=notes[t.dataset.k]||'';});
 ALL.forEach(x=>syncSel(x.k));
+ALL.forEach(x=>fillRes(x.k));
+document.addEventListener('click',e=>{const t=e.target;const dk=t.dataset&&t.dataset.k;if(!dk)return;
+  if(t.classList.contains('wadd')||t.classList.contains('wdone')){const pk=document.getElementById('wp-'+dk),b=document.querySelector(`.wadd[data-k="${dk}"]`);
+    pk.hidden=!pk.hidden;b.setAttribute('aria-expanded',!pk.hidden);b.textContent=pk.hidden?'＋ 담당 선택':'닫기';if(!pk.hidden)drawPick(dk);return;}
+  if(t.classList.contains('wopt')||t.classList.contains('wx')){const v=t.dataset.v,l=[...getWho(dk)];const i=l.indexOf(v);i>=0?l.splice(i,1):l.push(v);
+    whoW[dk]=l;drawWho(dk);setDirty(dk.slice(0,2),true);}});
+document.addEventListener('change',e=>{const t=e.target.closest('.due');if(!t)return;drawDue(t.dataset.k);setDirty(t.dataset.k.slice(0,2),true);});
 const cardsEl=document;
 cardsEl.addEventListener('change',e=>{const s=e.target.closest('.csel');if(!s)return;s.className='csel '+s.value;setDirty(s.dataset.k.slice(0,2),true);});
 cardsEl.addEventListener('input',e=>{const t=e.target.closest('.note');if(t)setDirty(t.dataset.k.slice(0,2),true);});
 cardsEl.addEventListener('click',e=>{const b=e.target.closest('.sv');if(!b)return;const id=b.dataset.id,c=document.getElementById('c'+id);
   c.querySelectorAll('.csel').forEach(s=>{commit(s.dataset.k,s.value);delete pend[s.dataset.k];});
   c.querySelectorAll('.note').forEach(t=>{const v=t.value.trim();if(v)notes[t.dataset.k]=t.value;else delete notes[t.dataset.k];});
+  c.querySelectorAll('.due').forEach(t=>{const k=t.dataset.k;if(t.value)due[k]=t.value;else delete due[k];if(whoW[k]){if(whoW[k].length)who[k]=whoW[k];else delete who[k];delete whoW[k];}});
   save();setDirty(id,false);document.getElementById('dy-'+id).textContent='저장했습니다. 위 총회안건에도 반영됐습니다.';drawBoard();});
 function drawBar(){const n=Object.keys(pend).length;
   pbar.innerHTML=n?`<div class="pbar" role="status"><span>옮긴 것 ${n}건 · 아직 아래 카드에는 반영되지 않았습니다</span><button type="button" class="ok" id="apply">반영</button><button type="button" class="no2" id="cancel">취소</button></div>`:'';}
@@ -554,7 +620,7 @@ function drawBoard(){
   bd.innerHTML=CK.map(c=>{const list=vis.filter(x=>eff(x.k)===c);const showHere=sel&&eff(sel)!==c;
     return `<section class="grpb ${c}" data-c="${c}" style="--c:${CAT[c][2]}"><h3>${CL[c]}. ${CAT[c][0]} (${list.length}개 안건)${showHere?`<button type="button" class="here" data-c="${c}">여기로</button>`:''}</h3><p>${CAT[c][1]}</p>`+
     (list.length?`<ul class="gl">${list.map(x=>{const id=x.k.slice(0,2),t=TIER[id],o=DC0[x.k][1];
-      return `<li data-k="${x.k}" class="${sel===x.k?'sel':''}${pend[x.k]?' moved':''}"><button type="button" class="grip" aria-label="${x.k} 옮기기" aria-pressed="${sel===x.k}">⠿</button><a href="#c${id}">${x.k}</a><span><span class="pr p${t}">${TN[t]}</span>${x.t}${pend[x.k]?`<span class="mv">← ${CL[catOf(x.k)]}에서 옮김</span>`:''}</span><span class="who">${S[o][0]}</span>${notes[x.k]?`<span class="nt">결정: ${esc(notes[x.k])}</span>`:''}</li>`}).join('')}</ul>`:'<p class="empty">여기로 끌어 놓으세요</p>')+`</section>`}).join('');
+      return `<li data-k="${x.k}" class="${sel===x.k?'sel':''}${pend[x.k]?' moved':''}"><button type="button" class="grip" aria-label="${x.k} 옮기기" aria-pressed="${sel===x.k}">⠿</button><a href="#c${id}">${x.k}</a><span><span class="pr p${t}">${TN[t]}</span>${x.t}${pend[x.k]?`<span class="mv">← ${CL[catOf(x.k)]}에서 옮김</span>`:''}</span><span class="who">${S[o][0]}</span>${(notes[x.k]||who[x.k]||due[x.k])?`<span class="nt">${notes[x.k]?'결정: '+esc(notes[x.k]):'결정 내용 미입력'}${(who[x.k]||due[x.k])?`<span class="bdx">${who[x.k]?'담당 '+esc(who[x.k].join(', ')):''}${who[x.k]&&due[x.k]?' · ':''}${due[x.k]?'기한 '+fmtDue(due[x.k]).split(' · ')[0]:''}</span>`:''}</span>`:''}</li>`}).join('')}</ul>`:'<p class="empty">여기로 끌어 놓으세요</p>')+`</section>`}).join('');
   drawBar();
 }
 function stage(k,c){if(c===catOf(k)) delete pend[k]; else pend[k]=c; sel=null;drawBoard();msg.textContent=`${k} → ${CL[c]}. ${CAT[c][0]} (반영 전)`;}
@@ -565,7 +631,7 @@ pbar.addEventListener('click',e=>{
 bd.addEventListener('click',e=>{const h=e.target.closest('.here');if(h&&sel){stage(sel,h.dataset.c);return;}});
 /* 끌어서 옮기기 (마우스 · 터치 공통) */
 let drag=null;
-bd.addEventListener('pointerdown',e=>{if(e.button>0)return;const li=e.target.closest('.gl li');if(!li)return;
+bd.addEventListener('pointerdown',e=>{if(e.button>0||document.documentElement.classList.contains('ro'))return;const li=e.target.closest('.gl li');if(!li)return;
   const onGrip=e.target.closest('.grip');if(!onGrip&&(e.pointerType!=='mouse'||e.target.closest('a')))return;
   drag={k:li.dataset.k,li,sx:e.clientX,sy:e.clientY,started:false,over:null,grip:!!onGrip};
   try{li.setPointerCapture(e.pointerId)}catch(_){};if(onGrip)e.preventDefault();});
@@ -586,10 +652,59 @@ addEventListener('beforeunload',e=>{if(Object.keys(pend).length||dirty.size){e.p
 document.getElementById('reset').addEventListener('click',()=>{cur={};pend={};sel=null;save();ALL.forEach(x=>syncSel(x.k));drawBoard();msg.textContent='분류를 샘플로 되돌렸습니다.';});
 document.getElementById('copy').addEventListener('click',async()=>{
   const txt='2027 고등부 총회안건\n'+CK.map(c=>{const l=ITEMS.filter(x=>catOf(x.k)===c);
-    return `\n■ ${CL[c]}. ${CAT[c][0]} (${l.length}개 안건) — ${CAT[c][1]}\n`+l.map(x=>`- ${x.k} ${x.t} [${S[DC0[x.k][1]][0]}]`+(notes[x.k]?`\n   → 결정: ${notes[x.k].trim()}`:'')).join('\n')}).join('\n');
+    return `\n■ ${CL[c]}. ${CAT[c][0]} (${l.length}개 안건) — ${CAT[c][1]}\n`+l.map(x=>`- ${x.k} ${x.t} [${S[DC0[x.k][1]][0]}]`+(notes[x.k]?`\n   → 결정: ${notes[x.k].trim()}`:'')+(who[x.k]?`\n   → 담당: ${who[x.k].join(', ')}`:'')+(due[x.k]?`\n   → 기한: ${fmtDue(due[x.k]).split(' · ')[0]}`:'')).join('\n')}).join('\n');
   try{await navigator.clipboard.writeText(txt);msg.textContent='복사했습니다. 카톡 등에 붙여 넣으세요.';}
   catch(e){msg.textContent='복사가 막혔습니다. 이 화면을 캡처해 주세요.';}
 });
+/* 공유 저장 — 지금은 Apps Script(구글 시트). Supabase가 다시 열리면 Store 두 함수만 바꾸면 됩니다. */
+const SHARE_URL='';           /* Apps Script 웹 앱 /exec 주소. 비어 있으면 각자 기기에만 저장 */
+const EDITORS=['석준원','안종범','조계웅','김광현','송진우','오덕현','이유성'];   /* 편집 버튼이 보이는 사람 */
+const Store={
+  on:!!SHARE_URL,
+  async load(){const r=await fetch(SHARE_URL,{cache:'no-store'});const j=await r.json();if(!j.ok)throw new Error(j.error||'load');return j.state||{};},
+  async save(state,key,by){const r=await fetch(SHARE_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key,by,state})});const j=await r.json();if(!j.ok)throw new Error(j.error||'save');return j.state;}
+};
+const me=(()=>{try{return localStorage.getItem('mock_teacher')||''}catch(e){return ''}})()||window.NSD_TEST_ME||'';
+let wkey=(()=>{try{return localStorage.getItem('nsd27-wkey')||''}catch(e){return ''}})();
+let editing=false,lastAt='',lastBy='',sstate='load',askKey=false,saving=false;
+const shareEl=document.getElementById('share');
+const hm=iso=>{if(!iso)return '';const d=new Date(iso);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;};
+function setRO(on){document.documentElement.classList.toggle('ro',on);
+  document.querySelectorAll('.csel').forEach(el=>el.disabled=on);
+  document.querySelectorAll('.note').forEach(el=>{el.readOnly=on;el.placeholder=on?'아직 결정 없음':'무엇을 어떻게 하기로 했는지';});
+  document.querySelectorAll('.due').forEach(el=>el.disabled=on);document.querySelectorAll('.wpick').forEach(el=>el.hidden=true);
+  if(on){sel=null;pend={};drawBoard();}}
+function drawShare(){if(!Store.on){shareEl.innerHTML='';return;}
+  const info=sstate==='load'?'불러오는 중…':sstate==='err'?'<span class="dot off"></span>연결이 안 됩니다. 잠시 뒤 다시 시도합니다.':
+    `<span class="dot"></span>${editing?'관리자 편집 중 · 저장하면 모두의 화면에 반영됩니다':'관리자가 입력한 결과가 자동으로 반영됩니다'}${lastAt?` · 마지막 저장 ${hm(lastAt)}${lastBy?' ('+esc(lastBy)+')':''}`:''}`;
+  let btn='';
+  if(EDITORS.includes(me)||editing){
+    if(askKey) btn=`<input type="password" id="wk" placeholder="저장 코드" aria-label="관리자 저장 코드" autocomplete="off"><button type="button" class="pri" id="wkok">확인</button><button type="button" id="wkno">취소</button>`;
+    else btn=editing?`<button type="button" id="edoff">편집 끝내기</button>`:`<button type="button" class="pri" id="edon">관리자 편집</button>`;}
+  shareEl.innerHTML=`<span class="st">${info}${saving?' · 저장 중…':''}</span>${btn}`;}
+function applyRemote(st){lastAt=st.at||'';lastBy=st.by||'';cur=st.cur||{};notes=st.notes||{};who=st.who||{};due=st.due||{};
+  ALL.forEach(x=>syncSel(x.k));
+  document.querySelectorAll('.note').forEach(t=>{if(!dirty.has(t.dataset.k.slice(0,2))){t.value=notes[t.dataset.k]||'';fillRes(t.dataset.k);}});
+  drawBoard();}
+async function pull(){if(!Store.on||editing)return;try{const st=await Store.load();sstate='ok';if((st.at||'')!==lastAt)applyRemote(st);}catch(e){sstate='err';}drawShare();}
+let pushT=null;
+function push(){if(!Store.on||!editing)return;clearTimeout(pushT);pushT=setTimeout(async()=>{saving=true;drawShare();
+  try{const st=await Store.save({cur,notes,who,due},wkey,me);lastAt=st.at;lastBy=st.by;sstate='ok';msg.textContent='저장했습니다. 모두의 화면에 반영됩니다.';}
+  catch(e){if(String(e.message)==='bad_key'){wkey='';try{localStorage.removeItem('nsd27-wkey')}catch(_){};editing=false;setRO(true);msg.textContent='저장 코드가 맞지 않습니다. 다시 입력해 주세요.';}
+    else{sstate='err';msg.textContent='저장하지 못했습니다. 연결을 확인한 뒤 다시 저장해 주세요.';}}
+  saving=false;drawShare();},400);}
+const _save=save;save=function(){_save();push();};
+async function startEdit(){try{const st=await Store.load();applyRemote(st);sstate='ok';}catch(e){sstate='err';drawShare();msg.textContent='불러오지 못해 편집을 시작할 수 없습니다.';return;}
+  editing=true;askKey=false;setRO(false);drawShare();msg.textContent='편집을 시작했습니다. 반영 · 저장을 누르면 모두에게 보입니다.';}
+shareEl.addEventListener('click',e=>{const id=e.target.id;
+  if(id==='edon'){if(wkey)startEdit();else{askKey=true;drawShare();const i=document.getElementById('wk');if(i)i.focus();}}
+  if(id==='wkok'){const v=(document.getElementById('wk').value||'').trim();if(!v)return;wkey=v;try{localStorage.setItem('nsd27-wkey',v)}catch(_){};startEdit();}
+  if(id==='wkno'){askKey=false;drawShare();}
+  if(id==='edoff'){if(Object.keys(pend).length||dirty.size){if(!confirm('반영하지 않은 변경이 있습니다. 버리고 끝낼까요?'))return;
+      dirty.forEach(i=>setDirty(i,false));}editing=false;setRO(true);pull();}});
+shareEl.addEventListener('keydown',e=>{if(e.target.id==='wk'&&e.key==='Enter')document.getElementById('wkok').click();});
+if(Store.on){setRO(true);drawShare();pull();setInterval(()=>{if(document.visibilityState==='visible')pull();},20000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull();});}
 drawBoard();
 }
 </script>
