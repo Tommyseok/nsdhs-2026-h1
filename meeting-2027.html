@@ -263,7 +263,7 @@ footer{color:var(--sub);font-size:13.5px;border-top:1px solid var(--line)}
       <div><b>19</b><span>안건</span></div>
       <div><b>38</b><span>정할 것</span></div>
       <div><b>79명</b><span>2027 예상 학생 (출석 62 · 장결 17)</span></div>
-      <div><b>19 + 5명</b><span>교사 (확실 19 · 미정 5)</span></div>
+      <div><b>19 + 8명</b><span>교사 (확실 19 · 미정 8)</span></div>
     </div>
     <div class="heart">
       <p>우리 교사들이 먼저 서로의 기도 제목을 알고 함께 기도하는 하나님의 공동체가 되었으면 좋겠습니다. 일이 너무 많아서 정작 서로의 안부를 놓치는 일이 없기를 바랍니다. 하나님께서 우리 가운데 일하심을 믿고, 우리가 함께 그분을 따라가는 사역 공동체가 되었으면 합니다.</p>
@@ -313,18 +313,18 @@ footer{color:var(--sub);font-size:13.5px;border-top:1px solid var(--line)}
 <section class="band soft" id="ver"><div class="wrap">
   <p class="sub" style="margin:0">02번 안건 자료</p>
   <h2>반 구성과 교사모집</h2>
-  <p class="sub">2027 출석 예상 62명 기준(추정). 교사는 확실 19명(새로 오신 2명 포함), 미정 5명. 반 구성을 정하면 필요한 교사 수가 정해지고, 그만큼 교사모집을 합니다.</p>
+  <p class="sub">2027 출석 예상 62명 기준(추정). 교사는 확실 19명(새로 오신 2명 포함), 미정 8명. 반 구성을 정하면 필요한 교사 수가 정해지고, 그만큼 교사모집을 합니다.</p>
   <div class="tbox">
     <div><b>확실 19명</b><span>석준원 · 김광현 · 송진우 · 오덕현 · 이유성 · 이윤정 · 전성희 · 박대철 · 정유빈 · 양지현 · 최희승 · 고은솔 · 김희원 · 박해니 · 이규리 · 김주영 · 오은규 · <b>박승복</b> · <b>변희원</b> (새로 오심)</span></div>
-    <div><b>안식 교사 4명</b><span>정명경 · 이수지 · 이승헌 · 조세경 — 2027년 복귀 여부 확인 필요</span></div>
+    <div><b>안식 교사 7명</b><span>정명경 · 이수지 · 이승헌 · 조세경 · 문석주 · 김시내 · 정귀희 — 2027년 복귀 여부 확인 필요</span></div>
     <div><b>합류 미정 1명</b><span>박진호</span></div>
-    <p class="cls-note">송가원 님은 교사 확정 전이라 인원에서 뺐습니다. 미정 5명이 모두 오면 최대 24명.</p>
+    <p class="cls-note">송가원 님은 교사 확정 전이라 인원에서 뺐습니다. 미정 8명이 모두 오면 최대 27명.</p>
   </div>
   <div class="vers" id="vers"></div>
   <div class="key"><span><i style="background:var(--ink);border-radius:3px"></i>교사</span><span><i style="background:var(--E);border-radius:50%"></i>학생</span><span><i style="border:2px dashed var(--sub);border-radius:50%"></i>결석 1명</span></div>
   <div class="sum">
     <div><b>A · B</b> · 담임 16명이면 확실 19명으로 3명이 남음. 남는 3명은 찬양 · 행정이나 빠지는 주에 대신 들어가는 교사로.</div>
-    <div><b>C</b> · 담임만 21명. 확실 19명으로는 2명 부족. 찬양 · 행정 맡을 2명까지 생각하면 교사 4명 이상 모집해야 가능. 안식 교사 · 박진호 님(미정 5명)이 모두 오면 +3명.</div>
+    <div><b>C</b> · 담임만 21명. 확실 19명으로는 2명 부족. 찬양 · 행정 맡을 2명까지 생각하면 교사 4명 이상 모집해야 가능. 안식 교사 · 박진호 님(미정 8명)이 모두 오면 +6명.</div>
     <div><b>공통</b> · 반이 늘면 모임 장소도 늘어남(A 10곳 → B 16곳 → C 21곳). 장소 확인 필요.</div>
   </div>
 </div></section>
@@ -349,7 +349,7 @@ const S={G:['총무국','var(--G)'],E:['교육국','var(--E)'],P:['홍보국','v
 const K=['G','E','P','W','M','R'];
 
 /* 버전 */
-const TCONF=19,TPEND=5,TSUP=2;   /* 확실 교사, 미정 교사, 찬양·행정 등 담임 외 필요 인원 */
+const TCONF=19,TPEND=8,TSUP=2;   /* 확실 교사, 미정 교사, 찬양·행정 등 담임 외 필요 인원 */
 const V=[
  {id:'A',t:'지금처럼',st:6,tc:2,cls:10,tch:16,
   p:['지금 교사 수로 가능 · 3명 여유','반에 교사 2명이라 한 명 빠져도 괜찮음'],
@@ -368,7 +368,7 @@ document.getElementById('vers').innerHTML=V.map(v=>`<div class="ver${v.pick?' pi
  <div class="vnum"><div><b>${v.cls}</b><span>반</span></div><div><b>${v.tch}</b><span>담임</span></div><div class="${v.left<0?'neg':''}"><b>${v.left>0?'+':''}${v.left}</b><span>남는 교사*</span></div></div>
  <p class="need${v.need?' on':''}">교사모집 최소 <b>${v.need}명</b><span>담임 ${v.tch} + 찬양·행정 ${TSUP} − 확실 ${TCONF}</span></p>
  <ul class="pc">${v.p.map(x=>`<li class="p">${x}</li>`).join('')}${v.m.map(x=>`<li class="m">${x}</li>`).join('')}</ul>
- <p class="cls-note" style="margin-top:8px">* 확실 19명 기준. 미정 5명이 모두 오면 ${v.max>0?'+':''}${v.max}</p></div>`).join('');
+ <p class="cls-note" style="margin-top:8px">* 확실 19명 기준. 미정 8명이 모두 오면 ${v.max>0?'+':''}${v.max}</p></div>`).join('');
 
 /* 영역과 안건 — 의견: [출처, 짧은 내용, 원문 표현] */
 const AR=[
