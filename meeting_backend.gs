@@ -8,7 +8,7 @@
  *   1) 교사 사이트에 로그인한 선생님: 사이트 접근 코드(pin) + 선생님 이름(by).
  *      접근 코드와 선생님 명단은 따로 저장하지 않고, 교사 사이트 Home(dashboard.html)을 읽어서 맞춰 본다.
  *      (사이트에서 코드나 명단이 바뀌면 여기도 30분 안에 따라감)
- *   담당 · 기한은 OWNER(석준원)만 바꿀 수 있다. 결정 내용 · 분류는 로그인한 선생님 모두.
+ *   분류 · 담당은 OWNER(석준원)만. 기한은 OWNER + 그 안건 담당으로 이름이 지정된 선생님('교사 전체'면 모두). 결정 내용은 로그인한 선생님 모두.
  *   2) 관리자 저장 코드(WRITE_KEY): setup() 이 만들어 결과 시트 '관리자' 탭에만 적는다.
  *
  * 저장 위치: '2027 교사총회 결과' 구글 시트의 첫 탭 A1 칸(JSON), '기록' 탭(변경 내역).
@@ -17,7 +17,7 @@
 
 const SITE_HOME = 'https://tommyseok.github.io/nsdhs-2026-h1/dashboard.html';
 const FIELD_NAME = { cat: '분류', note: '결정', who: '담당', due: '기한' };
-const OWNER = '석준원';   // 담당 · 기한은 이 사람(또는 관리자 코드)만. 결정 · 분류는 로그인한 선생님 모두
+const OWNER = '석준원';   // 분류 · 담당 · 기한은 이 사람(또는 관리자 코드)만. 결정 내용은 로그인한 선생님 모두
 
 function setup() {
   const props = PropertiesService.getScriptProperties();
@@ -130,7 +130,7 @@ function doPost(e) {
       if (!KEY_RE.test(k)) return;
       const p = patch[k] || {};
       const changed = [];
-      if ('cat' in p) {
+      if ('cat' in p && canWhoDue) {
         const v = CATS.indexOf(p.cat) >= 0 ? p.cat : null;
         if (!same_(st.cur[k], v)) { if (v) st.cur[k] = v; else delete st.cur[k]; changed.push('cat'); }
       }
@@ -142,7 +142,8 @@ function doPost(e) {
         const v = (Array.isArray(p.who) ? p.who : []).map(function (x) { return String(x).slice(0, 20); }).slice(0, 12);
         if (!same_(st.who[k] || [], v)) { if (v.length) st.who[k] = v; else delete st.who[k]; changed.push('who'); }
       }
-      if ('due' in p && canWhoDue) {
+      const mine = st.who[k] || [];
+      if ('due' in p && (canWhoDue || mine.indexOf(by) >= 0 || mine.indexOf('교사 전체') >= 0)) {
         const v = /^\d{4}-\d{2}-\d{2}$/.test(p.due || '') ? p.due : '';
         if (!same_(st.due[k] || '', v)) { if (v) st.due[k] = v; else delete st.due[k]; changed.push('due'); }
       }
