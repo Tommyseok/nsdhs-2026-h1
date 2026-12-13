@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>2027 고등부 교사회의 안건</title>
-<meta name="claude:search" content="교회 고등부 교사회의 자료. 반 구성 세 가지 버전과 교사모집, 안건과 부서의 관계를 노선도처럼 보여 주는 그림, 중요도 순서로 묶은 안건 카드, 결정할 일을 오늘 총회 · 목회자와 부장 · 국장단 · 각 국 · 숙고로 나눈 총회안건, 원문 의견 대조표가 있는 회의 문서입니다.">
+<meta name="claude:search" content="교회 고등부 교사회의 자료. 반 구성 세 가지 버전과 교사모집, 안건과 부서의 관계를 노선도처럼 보여 주는 그림, 중요도 순서로 묶은 안건 카드, 결정할 일을 오늘 총회 · 목회자와 부장 · 국장단 · 각 국 · 숙고로 나눈 각 국 아젠다, 원문 의견 대조표가 있는 회의 문서입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -1017,12 +1017,12 @@ if(!window.NSD_PIN_OK()){document.documentElement.classList.add('locked');}
 </div></section>
 
 <nav class="scroll" aria-label="바로가기">
-  <a href="#agenda">총회안건</a><a href="#t1">가장 중요</a><a href="#ppl">인원 현황</a><a href="#ver">반 구성 · 교사모집</a><a href="#t2">시급</a><a href="#t3">연간 사역</a><a href="#t4">공유</a><a href="#src">원문 · 국별</a>
+  <a href="#agenda">각 국 아젠다</a><a href="#t1">가장 중요</a><a href="#ppl">인원 현황</a><a href="#ver">반 구성 · 교사모집</a><a href="#t2">시급</a><a href="#t3">연간 사역</a><a href="#t4">공유</a><a href="#src">원문 · 국별</a>
 </nav>
 
 <section class="band soft" id="agenda"><div class="wrap">
-  <h2>총회안건</h2>
-  <p class="sub">총회안건 정할 것 39개를 ‘누가 · 언제’ 정하는지로 나눴습니다(샘플). 각 칸 안은 중요한 순서입니다. 번호를 누르면 안건 카드로 갑니다.</p>
+  <h2>각 국에서 제시한 아젠다</h2>
+  <p class="sub">각 국에서 제시한 아젠다의 정할 것 39개를 ‘누가 · 언제’ 정하는지로 나눴습니다(샘플). 각 칸 안은 중요한 순서입니다. 번호를 누르면 안건 카드로 갑니다.</p>
   <div id="share" class="share" aria-live="polite"></div>
   <div class="tools" role="group" aria-label="국별 보기">
     <span class="sub">국별 보기</span>
@@ -1178,7 +1178,7 @@ if(!window.NSD_PIN_OK()){document.documentElement.classList.add('locked');}
 </div>
 
 <footer class="band"><div class="wrap">
-  근거: 목사님 면담 전달 글, 교육국·홍보국·예배국 정리 글, 총무국 의견(12/13, 재정·학부모 포함). 총회안건 분류는 회의용 샘플. 인원: 2026 4학기 반 편성, 고등부 교사 명단, 중등부 2026 하반기 반 편성. 2027 인원은 진급·졸업만 반영한 추정.
+  근거: 목사님 면담 전달 글, 교육국·홍보국·예배국 정리 글, 총무국 의견(12/13, 재정·학부모 포함). 아젠다 분류는 회의용 샘플. 인원: 2026 4학기 반 편성, 고등부 교사 명단, 중등부 2026 하반기 반 편성. 2027 인원은 진급·졸업만 반영한 추정.
 </div></footer>
 
 <script>
@@ -1610,7 +1610,7 @@ cardsEl.addEventListener('click',e=>{const b=e.target.closest('.sv');if(!b)retur
   c.querySelectorAll('.note').forEach(t=>{const v=t.value.trim();if(v)notes[t.dataset.k]=t.value;else delete notes[t.dataset.k];});
   c.querySelectorAll('.due').forEach(t=>{const k=t.dataset.k;if(t.value)due[k]=t.value;else delete due[k];if(whoW[k]){if(whoW[k].length)who[k]=whoW[k];else delete who[k];delete whoW[k];}});
   Object.keys(patch).forEach(k=>{patch[k].note=notes[k]||'';patch[k].who=who[k]||[];patch[k].due=due[k]||'';});
-  save();setDirty(id,false);document.getElementById('dy-'+id).textContent=Store.on&&canEdit()?'저장 중…':'저장했습니다. 위 총회안건에도 반영됐습니다.';drawBoard();
+  save();setDirty(id,false);document.getElementById('dy-'+id).textContent=Store.on&&canEdit()?'저장 중…':'저장했습니다. 위 아젠다 표에도 반영됐습니다.';drawBoard();
   sendPatch(patch,id);});
 function drawBar(){const n=Object.keys(pend).length;
   pbar.innerHTML=n?`<div class="pbar" role="status"><span>옮긴 것 ${n}건 · 아직 아래 카드에는 반영되지 않았습니다</span><button type="button" class="ok" id="apply">반영</button><button type="button" class="no2" id="cancel">취소</button></div>`:'';}
@@ -1652,7 +1652,7 @@ addEventListener('beforeunload',e=>{if(Object.keys(pend).length||dirty.size){e.p
 document.getElementById('reset').addEventListener('click',()=>{if(Store.on&&!confirm('모든 선생님 화면의 분류가 처음 샘플로 돌아갑니다. 되돌릴까요?'))return;
   const patch={};Object.keys(cur).forEach(k=>patch[k]={cat:null});cur={};pend={};sel=null;save();ALL.forEach(x=>syncSel(x.k));drawBoard();msg.textContent='분류를 샘플로 되돌렸습니다.';sendPatch(patch);});
 document.getElementById('copy').addEventListener('click',async()=>{
-  const txt='2027 고등부 총회안건\n'+CK.map(c=>{const l=ITEMS.filter(x=>catOf(x.k)===c);
+  const txt='2027 고등부 각 국에서 제시한 아젠다\n'+CK.map(c=>{const l=ITEMS.filter(x=>catOf(x.k)===c);
     return `\n■ ${CL[c]}. ${CAT[c][0]} (${l.length}개 안건) — ${CAT[c][1]}\n`+l.map(x=>`- ${x.k} ${x.t} [${S[DC0[x.k][1]][0]}]`+(notes[x.k]?`\n   → 결정: ${notes[x.k].trim()}`:'')+(who[x.k]?`\n   → 담당: ${who[x.k].join(', ')}`:'')+(due[x.k]?`\n   → 기한: ${fmtDue(due[x.k]).split(' · ')[0]}`:'')).join('\n')}).join('\n');
   try{await navigator.clipboard.writeText(txt);msg.textContent='복사했습니다. 카톡 등에 붙여 넣으세요.';}
   catch(e){msg.textContent='복사가 막혔습니다. 이 화면을 캡처해 주세요.';}
