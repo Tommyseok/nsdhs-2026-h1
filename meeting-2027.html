@@ -214,6 +214,9 @@ html.ro .note{background:transparent;border-style:dashed}
 #backcard{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:45;background:var(--E);color:#fff;font-weight:700;font-size:14px;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .gl li{grid-template-columns:28px 3.4em minmax(0,1fr) auto}
 .gl .nt{grid-column:3/-1}
+/* 보기 모드에서는 손잡이를 숨기므로 칸도 하나 줄인다 (안 그러면 안건 글자가 좁은 칸에 갇힘) */
+html.ro .gl li{grid-template-columns:3.4em minmax(0,1fr) auto}
+html.ro .gl .nt{grid-column:2/-1}
 .grip{width:28px;height:32px;border:0;border-radius:6px;background:transparent;color:var(--sub);font-size:16px;line-height:1;cursor:grab;touch-action:none;padding:0}
 .grip:hover{background:var(--soft);color:var(--ink)}
 .gl li.sel{background:var(--soft);outline:2px solid var(--E);border-radius:6px}
