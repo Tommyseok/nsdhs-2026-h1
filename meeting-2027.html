@@ -179,7 +179,8 @@ details summary{cursor:pointer;font-weight:700;font-size:17px;padding:8px 0}
 .share .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--M);margin-right:6px;vertical-align:1px}
 .share .dot.off{background:var(--W)}
 .share button{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
-.share button.pri{background:var(--ink);color:var(--bg)}
+.share button.pri,.share a.pri{background:var(--ink);color:var(--bg)}
+.share a.pri{display:inline-flex;align-items:center;font-weight:700;min-height:40px;padding:6px 16px;border-radius:999px;text-decoration:none}
 .share input{font:inherit;font-size:16px;min-height:40px;border-radius:8px;border:1px solid var(--line);padding:4px 10px;background:var(--soft);color:var(--ink);width:150px}
 .res{display:grid;gap:8px;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .rl{font-size:13px;font-weight:700;color:var(--sub)}
@@ -244,20 +245,14 @@ footer{color:var(--sub);font-size:13.5px;border-top:1px solid var(--line)}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div id="gate" hidden style="min-height:100vh;align-items:center;justify-content:center;padding:24px;text-align:center">
-  <div><p style="font-size:18px;font-weight:700;margin-bottom:8px">교사 로그인이 필요합니다</p>
-  <p style="color:var(--sub);margin-bottom:16px">Home에서 이름과 비밀번호로 들어온 뒤 다시 열어 주세요.</p>
-  <a href="dashboard.html" style="display:inline-block;padding:12px 20px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700">Home으로 가기</a></div>
-</div>
 <a href="dashboard.html" id="homebar" style="position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;font-size:14px;padding:10px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25)">← Home</a>
 <script>
-(function(){
+/* 보기는 공개. 결과 입력 버튼을 누를 때만 사이트 로그인(접근 코드 + 이름)을 확인한다. */
+window.NSD_PIN_OK=function(){
   const PRIVATE_KEY = 'runners2026@jesus';
-  var ok=false;try{ok=localStorage.getItem('access_pin')===PRIVATE_KEY&&!!localStorage.getItem('mock_teacher');}catch(e){}
-  if(!ok){document.documentElement.classList.add('locked');}
-})();
+  try{return localStorage.getItem('access_pin')===PRIVATE_KEY&&!!localStorage.getItem('mock_teacher');}catch(e){return false;}
+};
 </script>
-<style>html.locked body>*:not(#gate){display:none!important}html.locked #gate{display:flex!important}</style>
 
 
 <section class="band"><div class="wrap top">
@@ -317,7 +312,7 @@ footer{color:var(--sub);font-size:13.5px;border-top:1px solid var(--line)}
       <li><b>담임 교사</b> — 반 안의 나눔 · 심방 · 아웃팅은 스스로. 다른 반에 영향이 가면 협의</li>
     </ul>
   </details>
-  <p class="ref">⠿ 손잡이를 끌어 다른 칸에 놓고 ‘반영’을 누르면 아래 안건 카드도 바뀝니다. 손잡이를 눌러 고른 뒤 ‘여기로’를 눌러도 됩니다. 카드에서 바꾸면 ‘저장 · 반영’을 눌러야 위에도 바뀝니다. 공유 저장이 켜져 있으면 관리자만 편집할 수 있고, 다른 선생님 화면에는 자동으로 반영됩니다.</p>
+  <p class="ref">⠿ 손잡이를 끌어 다른 칸에 놓고 ‘반영’을 누르면 아래 안건 카드도 바뀝니다. 손잡이를 눌러 고른 뒤 ‘여기로’를 눌러도 됩니다. 카드에서 바꾸면 ‘저장 · 반영’을 눌러야 위에도 바뀝니다. 이 페이지는 누구나 볼 수 있습니다. 결과 입력은 운영위원이 로그인한 뒤에만 할 수 있고, 입력한 결과는 모두의 화면에 자동으로 반영됩니다.</p>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap" id="cards"></div></section>
@@ -671,7 +666,8 @@ document.getElementById('copy').addEventListener('click',async()=>{
 });
 /* 공유 저장 — 지금은 Apps Script(구글 시트). Supabase가 다시 열리면 Store 두 함수만 바꾸면 됩니다. */
 const SHARE_URL='https://script.google.com/macros/s/AKfycbxAjKbtkISOxY7X8vboasIlj_PcfD2z3kYI1a7S9zAax7reZWYelhRDs20t6ER4xoysQQ/exec';           /* Apps Script 웹 앱 /exec 주소. 비어 있으면 각자 기기에만 저장 */
-const EDITORS=['석준원','안종범','조계웅','김광현','송진우','오덕현','이유성'];   /* 편집 버튼이 보이는 사람 */
+const EDITORS=['석준원','안종범','조계웅','김광현','송진우','오덕현','이유성'];   /* 결과를 입력할 수 있는 사람 */
+const LOGIN_URL='dashboard.html?next=meeting-2027.html';   /* 사이트 로그인 화면. 로그인 후 이 페이지로 돌아옴 */
 const Store={
   on:!!SHARE_URL,
   async load(){const r=await fetch(SHARE_URL,{cache:'no-store'});const j=await r.json();if(!j.ok)throw new Error(j.error||'load');return j.state||{};},
@@ -679,7 +675,9 @@ const Store={
 };
 const me=(()=>{try{return localStorage.getItem('mock_teacher')||''}catch(e){return ''}})()||window.NSD_TEST_ME||'';
 let wkey=(()=>{try{return localStorage.getItem('nsd27-wkey')||''}catch(e){return ''}})();
-let editing=false,lastAt='',lastBy='',sstate='load',askKey=false,saving=false;
+let editing=false,lastAt='',lastBy='',sstate='load',askKey=false,saving=false,gate='';
+/* 보기는 누구나. 입력할 때만 로그인 확인 (사이트 접근 코드 + 이름) */
+const loggedIn=()=>{if(!me)return false;try{return typeof window.NSD_PIN_OK==='function'?!!window.NSD_PIN_OK():true}catch(e){return false}};
 const shareEl=document.getElementById('share');
 const hm=iso=>{if(!iso)return '';const d=new Date(iso);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;};
 function setRO(on){document.documentElement.classList.toggle('ro',on);
@@ -691,9 +689,10 @@ function drawShare(){if(!Store.on){shareEl.innerHTML='';return;}
   const info=sstate==='load'?'불러오는 중…':sstate==='err'?'<span class="dot off"></span>연결이 안 됩니다. 잠시 뒤 다시 시도합니다.':
     `<span class="dot"></span>${editing?'관리자 편집 중 · 저장하면 모두의 화면에 반영됩니다':'관리자가 입력한 결과가 자동으로 반영됩니다'}${lastAt?` · 마지막 저장 ${hm(lastAt)}${lastBy?' ('+esc(lastBy)+')':''}`:''}`;
   let btn='';
-  if(EDITORS.includes(me)||editing){
-    if(askKey) btn=`<input type="password" id="wk" placeholder="저장 코드" aria-label="관리자 저장 코드" autocomplete="off"><button type="button" class="pri" id="wkok">확인</button><button type="button" id="wkno">취소</button>`;
-    else btn=editing?`<button type="button" id="edoff">편집 끝내기</button>`:`<button type="button" class="pri" id="edon">관리자 편집</button>`;}
+  if(gate==='login') btn=`<span class="st">결과를 입력하려면 먼저 로그인해 주세요.</span><a class="pri" href="${LOGIN_URL}">로그인</a><button type="button" id="wkno">취소</button>`;
+  else if(gate==='deny') btn=`<span class="st">결과 입력은 운영위원(${EDITORS.join(' · ')})만 할 수 있습니다.</span><button type="button" id="wkno">닫기</button>`;
+  else if(askKey) btn=`<input type="password" id="wk" placeholder="저장 코드" aria-label="관리자 저장 코드" autocomplete="off"><button type="button" class="pri" id="wkok">확인</button><button type="button" id="wkno">취소</button>`;
+  else btn=editing?`<button type="button" id="edoff">편집 끝내기</button>`:`<button type="button" class="pri" id="edon">결과 입력</button>`;
   shareEl.innerHTML=`<span class="st">${info}${saving?' · 저장 중…':''}</span>${btn}`;}
 function applyRemote(st){lastAt=st.at||'';lastBy=st.by||'';cur=st.cur||{};notes=st.notes||{};who=st.who||{};due=st.due||{};
   ALL.forEach(x=>syncSel(x.k));
@@ -710,9 +709,10 @@ const _save=save;save=function(){_save();push();};
 async function startEdit(){try{const st=await Store.load();applyRemote(st);sstate='ok';}catch(e){sstate='err';drawShare();msg.textContent='불러오지 못해 편집을 시작할 수 없습니다.';return;}
   editing=true;askKey=false;setRO(false);drawShare();msg.textContent='편집을 시작했습니다. 반영 · 저장을 누르면 모두에게 보입니다.';}
 shareEl.addEventListener('click',e=>{const id=e.target.id;
-  if(id==='edon'){if(wkey)startEdit();else{askKey=true;drawShare();const i=document.getElementById('wk');if(i)i.focus();}}
+  if(id==='edon'){if(!loggedIn()){gate='login';drawShare();return;}if(!EDITORS.includes(me)){gate='deny';drawShare();return;}
+    if(wkey)startEdit();else{askKey=true;drawShare();const i=document.getElementById('wk');if(i)i.focus();}}
   if(id==='wkok'){const v=(document.getElementById('wk').value||'').trim();if(!v)return;wkey=v;try{localStorage.setItem('nsd27-wkey',v)}catch(_){};startEdit();}
-  if(id==='wkno'){askKey=false;drawShare();}
+  if(id==='wkno'){askKey=false;gate='';drawShare();}
   if(id==='edoff'){if(Object.keys(pend).length||dirty.size){if(!confirm('반영하지 않은 변경이 있습니다. 버리고 끝낼까요?'))return;
       dirty.forEach(i=>setDirty(i,false));}editing=false;setRO(true);pull();}});
 shareEl.addEventListener('keydown',e=>{if(e.target.id==='wk'&&e.key==='Enter')document.getElementById('wkok').click();});
