@@ -206,8 +206,15 @@ details summary{cursor:pointer;font-weight:700;font-size:17px;padding:8px 0}
 .dw{font-size:14px;font-weight:700}
 .dw.late{color:var(--W)}
 .bdx{display:block;font-size:12.5px;color:var(--sub);margin-top:2px}
+.byl{margin:6px 0 0;font-size:12.5px;color:var(--sub)}
+.byl:empty{display:none}
+.byl b{color:var(--ink);font-weight:700}
+.bby{display:block;font-size:12px;color:var(--sub);margin-top:2px}
 html.ro .grip,html.ro .csave,html.ro #reset,html.ro .wadd,html.ro .wchip button,html.ro .wpick{display:none}
 html.ro .due{display:none}
+html.nowd .wadd,html.nowd .wchip button,html.nowd .wpick,html.nowd .due{display:none}
+html.nowd .dw:empty::before{content:'기한 미정';color:var(--sub);font-weight:400}
+html.nowd .res .rrow:has(.due)::after,html.nowd .res .rrow:has(.wadd)::after{content:'총무 입력';margin-left:auto;font-size:12px;color:var(--sub)}
 html.ro .dw:empty::before{content:'기한 미정';color:var(--sub);font-weight:400}
 html.ro .csel{opacity:1;border-style:solid}
 html.ro .note{background:transparent;border-style:dashed}
@@ -258,7 +265,7 @@ footer{color:var(--sub);font-size:13.5px;border-top:1px solid var(--line)}
 </div>
 <a href="dashboard.html" id="homebar" style="position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;font-size:14px;padding:10px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25)">← Home</a>
 <script>
-/* 선생님 로그인(접근 코드 + 이름)이 있어야 보인다. 결과 입력은 그중 운영위원만. */
+/* 선생님 로그인(접근 코드 + 이름)이 있어야 보인다. 결정 내용 · 분류는 로그인한 선생님 모두, 담당 · 기한은 총무만. */
 window.NSD_PIN_OK=function(){
   const PRIVATE_KEY = 'runners2026@jesus';
   try{return localStorage.getItem('access_pin')===PRIVATE_KEY&&!!localStorage.getItem('mock_teacher');}catch(e){return false;}
@@ -325,7 +332,7 @@ if(!window.NSD_PIN_OK()){document.documentElement.classList.add('locked');}
       <li><b>담임 교사</b> — 반 안의 나눔 · 심방 · 아웃팅은 스스로. 다른 반에 영향이 가면 협의</li>
     </ul>
   </details>
-  <p class="ref">⠿ 손잡이를 끌어 다른 칸에 놓고 ‘반영’을 누르면 아래 안건 카드도 바뀝니다. 손잡이를 눌러 고른 뒤 ‘여기로’를 눌러도 됩니다. 카드에서 바꾸면 ‘저장 · 반영’을 눌러야 위에도 바뀝니다. 이 페이지는 로그인한 선생님만 볼 수 있습니다. 결과 입력은 운영위원만 할 수 있고, 입력한 결과는 모든 선생님 화면에 자동으로 반영됩니다.</p>
+  <p class="ref">⠿ 손잡이를 끌어 다른 칸에 놓고 ‘반영’을 누르면 아래 안건 카드도 바뀝니다. 손잡이를 눌러 고른 뒤 ‘여기로’를 눌러도 됩니다. 카드에서 바꾸면 ‘저장 · 반영’을 눌러야 위에도 바뀝니다. 로그인한 선생님은 누구나 분류를 옮기고 결정 내용을 입력할 수 있습니다. 담당과 기한은 총무가 입력합니다. 저장하면 모든 선생님 화면에 반영되고, 항목마다 입력한 사람과 시간이 표시됩니다.</p>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap" id="cards"></div></section>
@@ -560,7 +567,7 @@ AR.forEach((ar,ai)=>{
       `</div><p class="cons"><b>협의</b> ${g.c}</p><div class="dec">${g.d.map((d,i)=>{const k=`${id}-${i+1}`,o=DC0[k][1];return `<div><span class="id">${lab(k)}</span><div class="dt"><span>${d}</span><div class="dr"><select class="csel" id="c-${k}" data-k="${k}" aria-label="${k} 누가 정하나">${CK.map(c=>`<option value="${c}">${CAT[c][3]}</option>`).join('')}</select><span>주관 ${S[o][0]}</span></div><div class="res"><label class="rl" for="n-${k}">결정 내용</label><textarea class="note" id="n-${k}" data-k="${k}" rows="2" placeholder="무엇을 어떻게 하기로 했는지" aria-label="${k} 결정 내용"></textarea>
 <div class="rrow"><span class="rl">담당</span><div class="who" id="w-${k}" data-k="${k}"></div><button type="button" class="wadd" data-k="${k}" aria-expanded="false" aria-controls="wp-${k}">＋ 담당 선택</button></div>
 <div class="wpick" id="wp-${k}" data-k="${k}" hidden></div>
-<div class="rrow"><label class="rl" for="d-${k}">기한</label><input type="date" class="due" id="d-${k}" data-k="${k}" min="2026-12-01" max="2028-02-28"><span class="dw" id="dw-${k}"></span></div></div></div></div>`}).join('')}</div>`+
+<div class="rrow"><label class="rl" for="d-${k}">기한</label><input type="date" class="due" id="d-${k}" data-k="${k}" min="2026-12-01" max="2028-02-28"><span class="dw" id="dw-${k}"></span></div><p class="byl" id="by-${k}"></p></div></div></div>`}).join('')}</div>`+
       (g.ref?`<p class="ref">${g.ref}</p>`:'')+
       (g.go?`<p class="go"><a href="#${g.go}">반 구성 버전 · 교사 현황 보기</a></p>`:'')+`<div class="csave"><span class="dirty" id="dy-${id}" aria-live="polite"></span><button type="button" class="sv" data-id="${id}">저장 · 반영</button></div></article>`;});
   cards+=`</div></div>`;if(ai===0){cards1=cards;cards='';}
@@ -593,6 +600,12 @@ const CL={T:'A',P:'B',X:'C',D:'D',L:'E'};
 const flt=document.getElementById('flt'),bd=document.getElementById('bd'),msg=document.getElementById('msg'),pbar=document.getElementById('pbar');
 const NKEY='nsd27-notes-v4';
 let notes={};try{notes=JSON.parse(localStorage.getItem(NKEY)||'{}')}catch(e){notes={}}
+let meta={};   /* 항목별 마지막 입력자 {by, at, f} — 공유 저장에서 받음 */
+const hm=iso=>{if(!iso)return '';const d=new Date(iso);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;};
+const FN={note:'결정',who:'담당',due:'기한',cat:'분류'};
+/* 항목별 입력자: meta[k] = {note:{by,at}, who:{by,at}, due:{by,at}, cat:{by,at}} — 같은 사람 · 같은 시각은 한 줄로 묶음 */
+function byGroups(k){const m=meta[k]||{},g=[];Object.keys(FN).forEach(f=>{const x=m[f];if(!x||!x.by)return;const t=hm(x.at),o=g.find(y=>y.by===x.by&&y.t===t);o?o.f.push(FN[f]):g.push({by:x.by,t,f:[FN[f]]});});return g;}
+function drawBy(k){const el=document.getElementById('by-'+k);if(!el)return;el.innerHTML=byGroups(k).map(x=>`✎ ${x.f.join('·')} <b>${esc(x.by)}</b> ${x.t}`).join('<span aria-hidden="true"> &nbsp;</span>');}
 const RKEY='nsd27-res-v1';
 let who={},due={};try{const r=JSON.parse(localStorage.getItem(RKEY)||'{}');who=r.who||{};due=r.due||{};}catch(e){}
 const WHO_G=[['국 · 역할',['목사님','부장님','총무국','교육국','홍보국','예배국','수련회 PD','국장단','교사 전체']],
@@ -630,10 +643,12 @@ const cardsEl=document;
 cardsEl.addEventListener('change',e=>{const s=e.target.closest('.csel');if(!s)return;s.className='csel '+s.value;setDirty(s.dataset.k.slice(0,2),true);});
 cardsEl.addEventListener('input',e=>{const t=e.target.closest('.note');if(t)setDirty(t.dataset.k.slice(0,2),true);});
 cardsEl.addEventListener('click',e=>{const b=e.target.closest('.sv');if(!b)return;const id=b.dataset.id,c=document.getElementById('c'+id);
-  c.querySelectorAll('.csel').forEach(s=>{commit(s.dataset.k,s.value);delete pend[s.dataset.k];});
+  const patch={};c.querySelectorAll('.csel').forEach(s=>{const k=s.dataset.k;patch[k]={cat:s.value===DC0[k][0]?null:s.value};commit(k,s.value);delete pend[k];});
   c.querySelectorAll('.note').forEach(t=>{const v=t.value.trim();if(v)notes[t.dataset.k]=t.value;else delete notes[t.dataset.k];});
   c.querySelectorAll('.due').forEach(t=>{const k=t.dataset.k;if(t.value)due[k]=t.value;else delete due[k];if(whoW[k]){if(whoW[k].length)who[k]=whoW[k];else delete who[k];delete whoW[k];}});
-  save();setDirty(id,false);document.getElementById('dy-'+id).textContent='저장했습니다. 위 총회안건에도 반영됐습니다.';drawBoard();});
+  Object.keys(patch).forEach(k=>{patch[k].note=notes[k]||'';patch[k].who=who[k]||[];patch[k].due=due[k]||'';});
+  save();setDirty(id,false);document.getElementById('dy-'+id).textContent=Store.on&&canEdit()?'저장 중…':'저장했습니다. 위 총회안건에도 반영됐습니다.';drawBoard();
+  sendPatch(patch,id);});
 function drawBar(){const n=Object.keys(pend).length;
   pbar.innerHTML=n?`<div class="pbar" role="status"><span>옮긴 것 ${n}건 · 아직 아래 카드에는 반영되지 않았습니다</span><button type="button" class="ok" id="apply">반영</button><button type="button" class="no2" id="cancel">취소</button></div>`:'';}
 function drawBoard(){
@@ -642,13 +657,13 @@ function drawBoard(){
   bd.innerHTML=CK.map(c=>{const list=vis.filter(x=>eff(x.k)===c);const showHere=sel&&eff(sel)!==c;
     return `<section class="grpb ${c}" data-c="${c}" style="--c:${CAT[c][2]}"><h3>${CL[c]}. ${CAT[c][0]} (${list.length}개 안건)${showHere?`<button type="button" class="here" data-c="${c}">여기로</button>`:''}</h3><p>${CAT[c][1]}</p>`+
     (list.length?`<ul class="gl">${list.map(x=>{const id=x.k.slice(0,2),t=TIER[id],o=DC0[x.k][1];
-      return `<li data-k="${x.k}" class="${sel===x.k?'sel':''}${pend[x.k]?' moved':''}"><button type="button" class="grip" aria-label="${x.k} 옮기기" aria-pressed="${sel===x.k}">⠿</button><a href="#c${id}">${x.k}</a><span><span class="pr p${t}">${TN[t]}</span>${x.t}${pend[x.k]?`<span class="mv">← ${CL[catOf(x.k)]}에서 옮김</span>`:''}</span><span class="who">${S[o][0]}</span>${(notes[x.k]||who[x.k]||due[x.k])?`<span class="nt">${notes[x.k]?'결정: '+esc(notes[x.k]):'결정 내용 미입력'}${(who[x.k]||due[x.k])?`<span class="bdx">${who[x.k]?'담당 '+esc(who[x.k].join(', ')):''}${who[x.k]&&due[x.k]?' · ':''}${due[x.k]?'기한 '+fmtDue(due[x.k]).split(' · ')[0]:''}</span>`:''}</span>`:''}</li>`}).join('')}</ul>`:'<p class="empty">여기로 끌어 놓으세요</p>')+`</section>`}).join('');
+      return `<li data-k="${x.k}" class="${sel===x.k?'sel':''}${pend[x.k]?' moved':''}"><button type="button" class="grip" aria-label="${x.k} 옮기기" aria-pressed="${sel===x.k}">⠿</button><a href="#c${id}">${x.k}</a><span><span class="pr p${t}">${TN[t]}</span>${x.t}${pend[x.k]?`<span class="mv">← ${CL[catOf(x.k)]}에서 옮김</span>`:''}</span><span class="who">${S[o][0]}</span>${(notes[x.k]||who[x.k]||due[x.k])?`<span class="nt">${notes[x.k]?'결정: '+esc(notes[x.k]):'결정 내용 미입력'}${(who[x.k]||due[x.k])?`<span class="bdx">${who[x.k]?'담당 '+esc(who[x.k].join(', ')):''}${who[x.k]&&due[x.k]?' · ':''}${due[x.k]?'기한 '+fmtDue(due[x.k]).split(' · ')[0]:''}</span>`:''}${byGroups(x.k).length?`<span class="bby">✎ ${[...new Set(byGroups(x.k).map(y=>y.by))].map(esc).join(' · ')}</span>`:''}</span>`:''}</li>`}).join('')}</ul>`:'<p class="empty">여기로 끌어 놓으세요</p>')+`</section>`}).join('');
   drawBar();
 }
 function stage(k,c){if(c===catOf(k)) delete pend[k]; else pend[k]=c; sel=null;drawBoard();msg.textContent=`${k} → ${CL[c]}. ${CAT[c][0]} (반영 전)`;}
 flt.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fl=b.dataset.f;drawBoard();});
 pbar.addEventListener('click',e=>{
-  if(e.target.id==='apply'){const ks=Object.keys(pend);ks.forEach(k=>{commit(k,pend[k]);syncSel(k);});pend={};save();drawBoard();msg.textContent=`${ks.length}건 반영했습니다. 아래 안건 카드도 바뀌었습니다.`;}
+  if(e.target.id==='apply'){const ks=Object.keys(pend),patch={};ks.forEach(k=>{patch[k]={cat:pend[k]===DC0[k][0]?null:pend[k]};commit(k,pend[k]);syncSel(k);});pend={};save();drawBoard();msg.textContent=`${ks.length}건 반영했습니다. 아래 안건 카드도 바뀌었습니다.`;sendPatch(patch);}
   if(e.target.id==='cancel'){pend={};drawBoard();msg.textContent='옮긴 것을 취소했습니다.';}});
 bd.addEventListener('click',e=>{const h=e.target.closest('.here');if(h&&sel){stage(sel,h.dataset.c);return;}});
 /* 끌어서 옮기기 (마우스 · 터치 공통) */
@@ -671,66 +686,65 @@ function endDrag(drop){if(!drag)return;const d=drag;drag=null;
 bd.addEventListener('pointerup',()=>endDrag(true));
 bd.addEventListener('pointercancel',()=>endDrag(false));
 addEventListener('beforeunload',e=>{if(Object.keys(pend).length||dirty.size){e.preventDefault();e.returnValue='';}});
-document.getElementById('reset').addEventListener('click',()=>{cur={};pend={};sel=null;save();ALL.forEach(x=>syncSel(x.k));drawBoard();msg.textContent='분류를 샘플로 되돌렸습니다.';});
+document.getElementById('reset').addEventListener('click',()=>{if(Store.on&&!confirm('모든 선생님 화면의 분류가 처음 샘플로 돌아갑니다. 되돌릴까요?'))return;
+  const patch={};Object.keys(cur).forEach(k=>patch[k]={cat:null});cur={};pend={};sel=null;save();ALL.forEach(x=>syncSel(x.k));drawBoard();msg.textContent='분류를 샘플로 되돌렸습니다.';sendPatch(patch);});
 document.getElementById('copy').addEventListener('click',async()=>{
   const txt='2027 고등부 총회안건\n'+CK.map(c=>{const l=ITEMS.filter(x=>catOf(x.k)===c);
     return `\n■ ${CL[c]}. ${CAT[c][0]} (${l.length}개 안건) — ${CAT[c][1]}\n`+l.map(x=>`- ${x.k} ${x.t} [${S[DC0[x.k][1]][0]}]`+(notes[x.k]?`\n   → 결정: ${notes[x.k].trim()}`:'')+(who[x.k]?`\n   → 담당: ${who[x.k].join(', ')}`:'')+(due[x.k]?`\n   → 기한: ${fmtDue(due[x.k]).split(' · ')[0]}`:'')).join('\n')}).join('\n');
   try{await navigator.clipboard.writeText(txt);msg.textContent='복사했습니다. 카톡 등에 붙여 넣으세요.';}
   catch(e){msg.textContent='복사가 막혔습니다. 이 화면을 캡처해 주세요.';}
 });
-/* 공유 저장 — 지금은 Apps Script(구글 시트). Supabase가 다시 열리면 Store 두 함수만 바꾸면 됩니다. */
+/* 공유 저장 — 지금은 Apps Script(구글 시트). Supabase가 다시 열리면 Store 두 함수만 바꾸면 됩니다.
+   로그인한 선생님은 누구나 입력할 수 있고, 바꾼 항목만 보내므로 여러 사람이 동시에 써도 서로 덮어쓰지 않습니다.
+   항목마다 마지막으로 입력한 사람과 시간이 남습니다(시트 '기록' 탭에는 전체 내역). */
 const SHARE_URL='https://script.google.com/macros/s/AKfycbxAjKbtkISOxY7X8vboasIlj_PcfD2z3kYI1a7S9zAax7reZWYelhRDs20t6ER4xoysQQ/exec';           /* Apps Script 웹 앱 /exec 주소. 비어 있으면 각자 기기에만 저장 */
-const EDITORS=['석준원','안종범','조계웅','김광현','송진우','오덕현','이유성'];   /* 결과를 입력할 수 있는 사람 */
 const LOGIN_URL='dashboard.html?next=meeting-2027.html';   /* 사이트 로그인 화면. 로그인 후 이 페이지로 돌아옴 */
+const OWNER='석준원';   /* 담당 · 기한은 이 사람만 입력. 결정 내용 · 분류는 로그인한 선생님 모두 */
 const Store={
   on:!!SHARE_URL,
   async load(){const r=await fetch(SHARE_URL,{cache:'no-store'});const j=await r.json();if(!j.ok)throw new Error(j.error||'load');return j.state||{};},
-  async save(state,key,by){const r=await fetch(SHARE_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key,by,state})});const j=await r.json();if(!j.ok)throw new Error(j.error||'save');return j.state;}
+  async patch(patch,by,pin){const r=await fetch(SHARE_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({patch,by,pin})});const j=await r.json();if(!j.ok)throw new Error(j.error||'save');return j.state;}
 };
 const me=(()=>{try{return localStorage.getItem('mock_teacher')||''}catch(e){return ''}})()||window.NSD_TEST_ME||'';
-let wkey=(()=>{try{return localStorage.getItem('nsd27-wkey')||''}catch(e){return ''}})();
-let editing=false,lastAt='',lastBy='',sstate='load',askKey=false,saving=false,gate='';
-/* 보기는 누구나. 입력할 때만 로그인 확인 (사이트 접근 코드 + 이름) */
-const loggedIn=()=>{if(!me)return false;try{return typeof window.NSD_PIN_OK==='function'?!!window.NSD_PIN_OK():true}catch(e){return false}};
+const myPin=()=>{try{return localStorage.getItem('access_pin')||''}catch(e){return ''}};
+/* 사이트에서는 로그인해야 이 페이지가 보이므로, 보이는 사람은 곧 입력할 수 있는 사람 */
+const canEdit=()=>{if(!me)return false;try{return typeof window.NSD_PIN_OK==='function'?!!window.NSD_PIN_OK():true}catch(e){return false}};
+const canWhoDue=()=>canEdit()&&me===OWNER;
+let lastAt='',lastBy='',sstate='load',saving=0;
 const shareEl=document.getElementById('share');
-const hm=iso=>{if(!iso)return '';const d=new Date(iso);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;};
 function setRO(on){document.documentElement.classList.toggle('ro',on);
   document.querySelectorAll('.csel').forEach(el=>el.disabled=on);
   document.querySelectorAll('.note').forEach(el=>{el.readOnly=on;el.placeholder=on?'아직 결정 없음':'무엇을 어떻게 하기로 했는지';});
   document.querySelectorAll('.due').forEach(el=>el.disabled=on);document.querySelectorAll('.wpick').forEach(el=>el.hidden=true);
-  if(on){sel=null;pend={};drawBoard();}}
+  if(on){sel=null;pend={};drawBoard();}
+  const wd=!on&&Store.on&&!canWhoDue();document.documentElement.classList.toggle('nowd',wd);if(wd)document.querySelectorAll('.due').forEach(el=>el.disabled=true);}
 function drawShare(){if(!Store.on){shareEl.innerHTML='';return;}
+  const last=lastAt?` · 마지막 입력 ${hm(lastAt)}${lastBy?' ('+esc(lastBy)+')':''}`:'';
   const info=sstate==='load'?'불러오는 중…':sstate==='err'?'<span class="dot off"></span>연결이 안 됩니다. 잠시 뒤 다시 시도합니다.':
-    `<span class="dot"></span>${editing?'관리자 편집 중 · 저장하면 모두의 화면에 반영됩니다':'관리자가 입력한 결과가 자동으로 반영됩니다'}${lastAt?` · 마지막 저장 ${hm(lastAt)}${lastBy?' ('+esc(lastBy)+')':''}`:''}`;
-  let btn='';
-  if(gate==='login') btn=`<span class="st">결과를 입력하려면 먼저 로그인해 주세요.</span><a class="pri" href="${LOGIN_URL}">로그인</a><button type="button" id="wkno">취소</button>`;
-  else if(gate==='deny') btn=`<span class="st">결과 입력은 운영위원(${EDITORS.join(' · ')})만 할 수 있습니다.</span><button type="button" id="wkno">닫기</button>`;
-  else if(askKey) btn=`<input type="password" id="wk" placeholder="저장 코드" aria-label="관리자 저장 코드" autocomplete="off"><button type="button" class="pri" id="wkok">확인</button><button type="button" id="wkno">취소</button>`;
-  else btn=editing?`<button type="button" id="edoff">편집 끝내기</button>`:`<button type="button" class="pri" id="edon">결과 입력</button>`;
-  shareEl.innerHTML=`<span class="st">${info}${saving?' · 저장 중…':''}</span>${btn}`;}
-function applyRemote(st){lastAt=st.at||'';lastBy=st.by||'';cur=st.cur||{};notes=st.notes||{};who=st.who||{};due=st.due||{};
-  ALL.forEach(x=>syncSel(x.k));
-  document.querySelectorAll('.note').forEach(t=>{if(!dirty.has(t.dataset.k.slice(0,2))){t.value=notes[t.dataset.k]||'';fillRes(t.dataset.k);}});
-  drawBoard();}
-async function pull(){if(!Store.on||editing)return;try{const st=await Store.load();sstate='ok';if((st.at||'')!==lastAt)applyRemote(st);}catch(e){sstate='err';}drawShare();}
-let pushT=null;
-function push(){if(!Store.on||!editing)return;clearTimeout(pushT);pushT=setTimeout(async()=>{saving=true;drawShare();
-  try{const st=await Store.save({cur,notes,who,due},wkey,me);lastAt=st.at;lastBy=st.by;sstate='ok';msg.textContent='저장했습니다. 모두의 화면에 반영됩니다.';}
-  catch(e){if(String(e.message)==='bad_key'){wkey='';try{localStorage.removeItem('nsd27-wkey')}catch(_){};editing=false;setRO(true);msg.textContent='저장 코드가 맞지 않습니다. 다시 입력해 주세요.';}
-    else{sstate='err';msg.textContent='저장하지 못했습니다. 연결을 확인한 뒤 다시 저장해 주세요.';}}
-  saving=false;drawShare();},400);}
-const _save=save;save=function(){_save();push();};
-async function startEdit(){try{const st=await Store.load();applyRemote(st);sstate='ok';}catch(e){sstate='err';drawShare();msg.textContent='불러오지 못해 편집을 시작할 수 없습니다.';return;}
-  editing=true;askKey=false;setRO(false);drawShare();msg.textContent='편집을 시작했습니다. 반영 · 저장을 누르면 모두에게 보입니다.';}
-shareEl.addEventListener('click',e=>{const id=e.target.id;
-  if(id==='edon'){if(!loggedIn()){gate='login';drawShare();return;}if(!EDITORS.includes(me)){gate='deny';drawShare();return;}
-    if(wkey)startEdit();else{askKey=true;drawShare();const i=document.getElementById('wk');if(i)i.focus();}}
-  if(id==='wkok'){const v=(document.getElementById('wk').value||'').trim();if(!v)return;wkey=v;try{localStorage.setItem('nsd27-wkey',v)}catch(_){};startEdit();}
-  if(id==='wkno'){askKey=false;gate='';drawShare();}
-  if(id==='edoff'){if(Object.keys(pend).length||dirty.size){if(!confirm('반영하지 않은 변경이 있습니다. 버리고 끝낼까요?'))return;
-      dirty.forEach(i=>setDirty(i,false));}editing=false;setRO(true);pull();}});
-shareEl.addEventListener('keydown',e=>{if(e.target.id==='wk'&&e.key==='Enter')document.getElementById('wkok').click();});
-if(Store.on){setRO(true);drawShare();pull();setInterval(()=>{if(document.visibilityState==='visible')pull();},20000);
+    canEdit()?`<span class="dot"></span><b>${esc(me)}</b> 선생님으로 입력 중 · 저장하면 모든 선생님 화면에 반영됩니다${last}`:`<span class="dot"></span>보기 전용 · 로그인하면 입력할 수 있습니다${last}`;
+  shareEl.innerHTML=`<span class="st">${info}${saving?' · 저장 중…':''}</span>${canEdit()?'':`<a class="pri" href="${LOGIN_URL}">로그인</a>`}`;}
+function applyRemote(st){lastAt=st.at||'';lastBy=st.by||'';meta=st.meta||{};
+  const keep=k=>dirty.has(k.slice(0,2));   /* 아직 저장 안 한 카드는 건드리지 않음 */
+  const nc={},nn={},nw={},nd={};
+  ALL.forEach(({k})=>{const src=keep(k);
+    const c=src?cur[k]:(st.cur||{})[k],n=src?notes[k]:(st.notes||{})[k],w=src?who[k]:(st.who||{})[k],d=src?due[k]:(st.due||{})[k];
+    if(c)nc[k]=c;if(n)nn[k]=n;if(w)nw[k]=w;if(d)nd[k]=d;});
+  cur=nc;notes=nn;who=nw;due=nd;
+  ALL.forEach(({k})=>{drawBy(k);if(keep(k))return;syncSel(k);const t=document.getElementById('n-'+k);if(t&&document.activeElement!==t)t.value=notes[k]||'';fillRes(k);});
+  if(!drag)drawBoard();}
+async function pull(){if(!Store.on||saving||drag)return;try{const st=await Store.load();sstate='ok';if((st.at||'')!==lastAt)applyRemote(st);}catch(e){sstate='err';}drawShare();}
+async function sendPatch(patch,cardId){if(!Store.on||!Object.keys(patch).length)return;
+  const dy=cardId&&document.getElementById('dy-'+cardId);
+  if(!canEdit()){msg.textContent='이 기기에만 저장했습니다. 로그인하면 모든 선생님 화면에 반영됩니다.';if(dy)dy.textContent='이 기기에만 저장했습니다.';return;}
+  if(!canWhoDue())Object.values(patch).forEach(p=>{delete p.who;delete p.due;});
+  saving++;drawShare();
+  try{const st=await Store.patch(patch,me,myPin());sstate='ok';applyRemote(st);
+    msg.textContent='저장했습니다. 모든 선생님 화면에 반영됩니다.';if(dy)dy.textContent='저장했습니다. 모든 선생님 화면에 반영됩니다.';}
+  catch(e){const m=String(e.message);
+    const t=m==='bad_key'?'접근 코드가 맞지 않아 저장하지 못했습니다. 다시 로그인해 주세요.':m==='bad_name'?'선생님 명단에 없는 이름이라 저장하지 못했습니다. 총무에게 알려 주세요.':'저장하지 못했습니다. 연결을 확인한 뒤 다시 저장해 주세요.';
+    msg.textContent=t;if(dy)dy.textContent=t;if(cardId)setDirty(cardId,true);}
+  saving--;drawShare();}
+if(Store.on){setRO(!canEdit());drawShare();pull();setInterval(()=>{if(document.visibilityState==='visible')pull();},20000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull();});}
 drawBoard();
 }
