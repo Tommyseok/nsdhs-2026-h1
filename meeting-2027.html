@@ -13,14 +13,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
+/* 색은 light-dark() 대신 미디어쿼리로 — 오래된 아이폰·카톡 안 브라우저에서도 같은 화면이 나오도록 */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f5);--sub:light-dark(#5f6772,#a3acb8);
---line:light-dark(#e4e7eb,#252b34);--soft:light-dark(#f4f6f8,#161b22);
---G:#e0408a;--E:#0a5cff;--P:#ffb400;--W:#e6261f;--M:#00a05a;--R:light-dark(#111418,#eef1f5)}
+--bg:#ffffff;--ink:#111418;--sub:#5f6772;--line:#e4e7eb;--soft:#f4f6f8;
+--G:#e0408a;--E:#0a5cff;--P:#ffb400;--W:#e6261f;--M:#00a05a;--R:#111418;
+--Wt14:rgba(230,38,31,.14);--Wt8:rgba(230,38,31,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1116;--ink:#eef1f5;--sub:#a3acb8;--line:#252b34;--soft:#161b22;--R:#eef1f5}}
+:root[data-theme=dark]{--bg:#0e1116;--ink:#eef1f5;--sub:#a3acb8;--line:#252b34;--soft:#161b22;--R:#eef1f5}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",Figtree,system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",Figtree,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip;word-break:keep-all}
 .band{padding-block:clamp(26px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1180px;margin:0 auto}
 h1,h2,h3{font-weight:800;line-height:1.2;margin:0}
@@ -88,7 +91,7 @@ nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font
 @media(max-width:560px){.tbox div{grid-template-columns:minmax(0,1fr);gap:0}}
 .need{margin:-4px 0 12px;padding:8px 10px;border-radius:8px;background:var(--soft);font-size:14.5px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
 .need b{font-size:16px}.need span{font-size:12.5px;color:var(--sub)}
-.need.on{background:color-mix(in srgb,var(--W) 14%,transparent)}
+.need.on{background:var(--Wt14);background:color-mix(in srgb,var(--W) 14%,transparent)}
 .vnum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0;text-align:center}
 .vnum div{background:var(--soft);border-radius:10px;padding:8px 4px}
 .vnum b{display:block;font:800 26px/1.1 Figtree,sans-serif}
@@ -167,7 +170,7 @@ details summary{cursor:pointer;font-weight:700;font-size:17px;padding:8px 0}
 .oblk{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:14px 16px;background:var(--bg)}
 .oblk>h3{font-size:18px}.oblk>.on{font-size:13px;color:var(--sub);margin-bottom:10px}
 .op{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:6px 8px;border-left:3px solid transparent;font-size:15.5px;line-height:1.65;white-space:pre-wrap;scroll-margin-top:90px;border-radius:4px}
-.op.used{border-left-color:var(--c);background:color-mix(in srgb,var(--c) 6%,transparent)}
+.op.used{border-left-color:var(--c);background:var(--soft);background:color-mix(in srgb,var(--c) 6%,transparent)}
 .op .rf{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;align-self:start}
 .op .rf a{font:800 12.5px Figtree,sans-serif;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:1px 7px;background:var(--bg)}
 .op.flash{animation:fl 2.2s ease}
@@ -214,7 +217,7 @@ html.ro .note{background:transparent;border-style:dashed}
 .grip{width:28px;height:32px;border:0;border-radius:6px;background:transparent;color:var(--sub);font-size:16px;line-height:1;cursor:grab;touch-action:none;padding:0}
 .grip:hover{background:var(--soft);color:var(--ink)}
 .gl li.sel{background:var(--soft);outline:2px solid var(--E);border-radius:6px}
-.gl li.moved{background:color-mix(in srgb,var(--W) 8%,transparent)}
+.gl li.moved{background:var(--Wt8);background:color-mix(in srgb,var(--W) 8%,transparent)}
 .gl li.dragging{opacity:.35}
 .mv{font-size:11.5px;font-weight:700;color:var(--W);margin-left:4px}
 .grpb.over{outline:3px dashed var(--c);outline-offset:2px;background:var(--soft)}
