@@ -74,6 +74,41 @@ nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);borde
 nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:999px;background:var(--soft)}
 @media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
 /* versions */
+.ppl{border-top:1px solid var(--line)}
+.ppl h3{font-size:19px;margin:30px 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ptag{font:700 11.5px/1.6 "Noto Sans KR",sans-serif;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--sub)}
+.ptag.k{background:var(--ink);color:var(--bg)}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ptab{width:100%;min-width:640px;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.ptab th,.ptab td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}
+.ptab th:first-child,.ptab td:first-child,.ptab .g{text-align:start}
+.ptab thead th{font-size:13px;color:var(--sub);font-weight:600}
+.ptab thead tr:first-child th{color:var(--ink);font-size:14px;font-weight:800;border-bottom:0;padding-bottom:0}
+.ptab .ar{color:var(--sub);text-align:center;width:2em}
+.ptab .y27{background:var(--soft)}
+.ptab tr.mut td{color:var(--sub)}
+.ptab tfoot td{font-weight:800;border-bottom:0;border-top:2px solid var(--ink)}
+.ptab b{font-weight:800}
+.figs.f4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){.figs.f4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.figs .dl{font-size:14px;color:var(--sub);font-weight:600;margin-left:4px}
+.arows{display:grid;gap:12px}
+.arow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 9.5em;gap:12px;align-items:center}
+@media(max-width:640px){.arow{grid-template-columns:minmax(0,1fr);gap:6px}.arow .al{display:flex;gap:8px;align-items:baseline}}
+.arow .al b{display:block}.arow .al span,.arow .an{font-size:13px;color:var(--sub)}
+.arow .an b{color:var(--ink);font-size:15px}
+.abar{display:flex;height:26px;border-radius:7px;overflow:hidden;background:var(--line)}
+.abar i{display:flex;align-items:center;justify-content:center;font:700 12.5px Figtree,sans-serif;font-style:normal;color:#fff;min-width:0}
+.abar .hi{background:var(--M)}.abar .md{background:var(--P);color:#111}.abar .lo{background:var(--W)}
+.akey{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--sub);margin-top:10px}
+.akey i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+.tcol{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tcol h4{margin:0 0 8px;font-size:15px}
+.tcol ul{margin:0;padding-left:1.1em}.tcol li{margin:3px 0}
+.tcol .rt{margin:10px 0 0;font-size:13.5px;color:var(--sub);border-top:1px dashed var(--line);padding-top:8px}
+.pnote{margin:0;padding-left:1.2em}.pnote li{margin:6px 0}
 .vers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
 @media(max-width:860px){.vers{grid-template-columns:minmax(0,1fr)}}
 .ver{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
@@ -309,7 +344,7 @@ if(!window.NSD_PIN_OK()){document.documentElement.classList.add('locked');}
 </div></section>
 
 <nav class="scroll" aria-label="바로가기">
-  <a href="#agenda">총회안건</a><a href="#t1">가장 중요</a><a href="#ver">반 구성 · 교사모집</a><a href="#t2">시급</a><a href="#t3">연간 사역</a><a href="#t4">공유</a><a href="#src">원문 · 국별</a>
+  <a href="#agenda">총회안건</a><a href="#t1">가장 중요</a><a href="#ppl">인원 현황</a><a href="#ver">반 구성 · 교사모집</a><a href="#t2">시급</a><a href="#t3">연간 사역</a><a href="#t4">공유</a><a href="#src">원문 · 국별</a>
 </nav>
 
 <section class="band soft" id="agenda"><div class="wrap">
@@ -340,6 +375,67 @@ if(!window.NSD_PIN_OK()){document.documentElement.classList.add('locked');}
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap" id="cards"></div></section>
+
+<section class="band ppl" id="ppl"><div class="wrap">
+  <p class="sub" style="margin:0">02번 안건 자료</p>
+  <h2>올해와 내년 인원 현황</h2>
+  <p class="sub">재적은 2026 4학기 반편성 기준입니다. 2027은 진급과 졸업만 반영한 추정이고, 출석률은 3학기(6/7~8월) 누적 기준입니다. 학생 이름은 싣지 않았습니다.</p>
+
+  <h3>재적현황 <span class="ptag k">가장 먼저</span><span class="ptag">2026 정확 · 2027 추정</span></h3>
+  <div class="tscroll"><table class="ptab">
+    <thead>
+      <tr><th colspan="5">2026 (지금)</th><th></th><th colspan="4" class="g y27">2027 (추정)</th></tr>
+      <tr><th>학년</th><th>재적</th><th>남 · 여</th><th>장결</th><th>출석 대상</th><th class="ar"></th><th class="g y27">학년</th><th class="y27">재적</th><th class="y27">장결</th><th class="y27">출석 예상</th></tr>
+    </thead>
+    <tbody>
+      <tr class="mut"><td>중3 (중등부)</td><td>25</td><td>15 · 10</td><td>–</td><td>–</td><td class="ar">→</td><td class="g y27"><b>고1</b></td><td class="y27"><b>25</b></td><td class="y27">1</td><td class="y27">24</td></tr>
+      <tr><td>고1</td><td><b>32</b></td><td>17 · 15</td><td>10</td><td>22</td><td class="ar">→</td><td class="g y27"><b>고2</b></td><td class="y27"><b>32</b></td><td class="y27">10</td><td class="y27">22</td></tr>
+      <tr><td>고2</td><td><b>22</b></td><td>8 · 14</td><td>6</td><td>16</td><td class="ar">→</td><td class="g y27"><b>고3</b></td><td class="y27"><b>22</b></td><td class="y27">6</td><td class="y27">16</td></tr>
+      <tr><td>고3</td><td><b>31</b></td><td>13 · 18</td><td>13</td><td>18</td><td class="ar">→</td><td class="g y27">졸업</td><td class="y27">–</td><td class="y27">–</td><td class="y27">–</td></tr>
+    </tbody>
+    <tfoot><tr><td>고등부 합계</td><td>85</td><td>38 · 47</td><td>29</td><td>56</td><td class="ar"></td><td class="g y27">합계</td><td class="y27">79</td><td class="y27">17</td><td class="y27">62</td></tr></tfoot>
+  </table></div>
+  <p class="sub" style="margin-top:8px">장결 = 장기결석 케어 대상. 출석 대상 = 재적 − 장결. 2026 반별 재적은 1~6반 9명씩(장결 2~3명), 고3 4개 반 7~8명씩(장결 3~4명)입니다.</p>
+  <div class="figs f4">
+    <div><b>85 → 79</b><span>재적 <span class="dl">−6</span></span></div>
+    <div><b>29 → 17</b><span>장결 <span class="dl">−12</span></span></div>
+    <div><b>56 → 62</b><span>출석 대상 <span class="dl">+6</span></span></div>
+    <div><b>17 → 19</b><span>섬기는 교사 (확실) <span class="dl">+2</span></span></div>
+  </div>
+
+  <h3>학년별 출석 <span class="ptag">3학기 누적 · 6/7~8월</span></h3>
+  <div class="arows">
+    <div class="arow"><div class="al"><b>고1</b><span>→ 2027 고2</span></div><div class="abar" aria-label="고1 출석률 70% 이상 17명, 30~69% 5명, 30% 미만 9명"><i class="hi" style="flex:17">17</i><i class="md" style="flex:5">5</i><i class="lo" style="flex:9">9</i></div><div class="an">평균 <b>62%</b> · 장결 빼면 86%</div></div>
+    <div class="arow"><div class="al"><b>고2</b><span>→ 2027 고3</span></div><div class="abar" aria-label="고2 출석률 70% 이상 10명, 30~69% 6명, 30% 미만 6명"><i class="hi" style="flex:10">10</i><i class="md" style="flex:6">6</i><i class="lo" style="flex:6">6</i></div><div class="an">평균 <b>55%</b> · 장결 빼면 75%</div></div>
+    <div class="arow"><div class="al"><b>고3</b><span>→ 졸업</span></div><div class="abar" aria-label="고3 출석률 70% 이상 11명, 30~69% 5명, 30% 미만 15명"><i class="hi" style="flex:11">11</i><i class="md" style="flex:5">5</i><i class="lo" style="flex:15">15</i></div><div class="an">평균 <b>45%</b> · 장결 빼면 75%</div></div>
+    <div class="arow"><div class="al"><b>전체</b><span>84명</span></div><div class="abar" aria-label="전체 출석률 70% 이상 38명, 30~69% 16명, 30% 미만 30명"><i class="hi" style="flex:38">38</i><i class="md" style="flex:16">16</i><i class="lo" style="flex:30">30</i></div><div class="an">평균 <b>54%</b> · 주일 약 46명</div></div>
+  </div>
+  <div class="akey"><span><i style="background:var(--M)"></i>출석률 70% 이상</span><span><i style="background:var(--P)"></i>30~69%</span><span><i style="background:var(--W)"></i>30% 미만</span><span>막대 안 숫자 = 학생 수 · 고1 1명은 기록 없음 · 주일 인원은 재적 × 출석률 추정</span></div>
+
+  <h3>교사현황 <span class="ptag">명단은 아래 ‘반 구성과 교사모집’</span></h3>
+  <div class="tgrid">
+    <div class="tcol"><h4>2026 · 17명</h4><ul>
+      <li>반 담당 16명 — 1~6반 담임 · 부담임 12, 고3 담임 4</li>
+      <li>반 없이 섬김 1명 — 미디어국장(찬양팀 지도)</li>
+      <li>안식 7명 · 부장집사님 · 목사님은 별도</li></ul>
+      <p class="rt">교사 1명당 재적 5.0명 · 출석 대상 3.3명</p></div>
+    <div class="tcol"><h4>2027 · 확실 19명 + 미정 8명</h4><ul>
+      <li>확실 19명 — 지금 17명 + 새로 오신 2명</li>
+      <li>미정 8명 — 안식 7명 복귀 여부, 합류 미정 1명</li>
+      <li>반 구성(A·B·C)에 따라 필요한 담임 16~21명</li></ul>
+      <p class="rt">확실 19명 기준 교사 1명당 재적 4.2명 · 출석 예상 3.3명</p></div>
+  </div>
+
+  <h3>함께 볼 점</h3>
+  <ol class="pnote">
+    <li>재적은 6명 줄지만 출석 대상은 6명 늘어납니다. 졸업하는 고3에 장결 13명이 몰려 있기 때문입니다.</li>
+    <li>2027 장결 17명 중 10명이 고2(지금 고1)입니다. 장결 케어가 가장 많이 필요한 학년입니다.</li>
+    <li>2027 고1 25명은 중3이 모두 올라온다는 가정입니다. 실제로 몇 명이 고등부에 오는지가 가장 큰 변수입니다.</li>
+    <li>학년이 올라갈수록 출석률이 낮아집니다(62 → 55 → 45%). 장결을 빼면 고1 86%, 고2 · 고3 75%입니다.</li>
+    <li>2027 고3(지금 고2)은 22명으로 가장 적고, 여학생이 더 많습니다(남 8 · 여 14).</li>
+    <li>출석률은 3학기 기록입니다. 4학기(9월~) 출석은 아직 반영하지 못했습니다.</li>
+  </ol>
+</div></section>
 
 <section class="band soft" id="ver"><div class="wrap">
   <p class="sub" style="margin:0">02번 안건 자료</p>
