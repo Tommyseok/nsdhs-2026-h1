@@ -86,6 +86,7 @@ function ldbErrorText(e) {
     bad_key: '접근 코드가 맞지 않습니다. 다시 로그인해 주세요',
     bad_name: '선생님 명단에 없는 이름입니다',
     admin_only: '교육국장단만 할 수 있습니다',
+    owner_only: '이 단계는 담당자만 확정하거나 취소할 수 있습니다',
     site_unreachable: '교사 사이트를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요',
     too_large: '초안이 너무 큽니다',
     not_found: '초안을 찾을 수 없습니다',

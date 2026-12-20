@@ -17,6 +17,8 @@
  */
 const SITE_BASE = 'https://tommyseok.github.io/nsdhs-2026-h1/';
 const STAGE_KEYS = ['1', '2', '3·4', '5', '6', '7'];
+// 단계별로 확정·확정 취소를 할 수 있는 사람을 따로 정한다 (없으면 국장단 누구나)
+const STAGE_OWNERS = { '1': ['석준원'] };
 
 function setup() {
   const props = PropertiesService.getScriptProperties();
@@ -169,6 +171,7 @@ function doPost(e) {
     if (act === 'set_stage') {
       need();
       if (STAGE_KEYS.indexOf(String(b.key)) < 0 || ['done', 'now', 'future'].indexOf(String(b.status)) < 0) throw new Error('bad_stage');
+      if (STAGE_OWNERS[String(b.key)] && STAGE_OWNERS[String(b.key)].indexOf(by) < 0) throw new Error('owner_only');
       const x = rows_('stages');
       const k = x.vals.findIndex(function (r) { return String(r[0]) === String(b.key); });
       if (k >= 0) x.sh.getRange(k + 2, 2, 1, 3).setValues([[String(b.status), by, t]]);

@@ -55,6 +55,15 @@
   .fam-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 10px; align-items: start; }
   .step-when { display:inline-block; margin-left:4px; padding:2px 8px; border-radius:999px; background:#eef2ff; color:#4338ca; font-size:11px; font-weight:700; }
   .fresh-check { margin-top: 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px; }
+  .roster-table { border-collapse: collapse; font-size: 13px; width: 100%; }
+  .roster-table th, .roster-table td { padding: 5px 10px; border-bottom: 1px solid #f1f5f9; text-align: left; }
+  .roster-table th { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .roster-table .no { width: 32px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .roster-table .st { width: 56px; color: #16a34a; font-size: 12px; }
+  .roster-table .st.rest { color: #94a3b8; }
+  .r-tag { font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; margin-left: 4px; }
+  .r-tag.new { background: #ede9fe; color: #7c3aed; }
+  .r-tag.back { background: #e0f2fe; color: #0369a1; }
   .fresh-check .no { width: 28px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
   .fresh-check .sx.m { color: #2563eb; }
   .fresh-check .sx.f { color: #db2777; }
@@ -381,6 +390,15 @@
   </div>
 </div>
 
+<!-- 2027 교사 명단 -->
+<div class="modal-ovl" id="roster-ovl" onclick="if(event.target===this)closeModal('roster-ovl')">
+  <div class="modal">
+    <h3>📋 2027 교사 명단</h3>
+    <div id="roster-meta" style="font-size:12px;color:var(--muted)"></div>
+    <div style="max-height:60vh;overflow:auto;margin-top:8px"><table class="roster-table"><thead><tr><th class="no">번호</th><th>이름</th><th>상태</th></tr></thead><tbody id="roster-list"></tbody></table></div>
+    <div class="actions"><button class="sbtn" onclick="closeModal('roster-ovl')">닫기</button></div>
+  </div>
+</div>
 <!-- 교사 배치 모달 -->
 <div class="modal-ovl" id="tch-ovl">
   <div class="modal">
@@ -865,6 +883,11 @@ const STAGE_BADGE = { done: ['done', '✅ 완료'], now: ['now', '🔵 진행 �
    저장소 키는 그대로 두고 화면 번호만 바꾼다 */
 const STAGE_NEXT = { '1': ['2'], '2': ['6'], '6': ['3·4'], '3·4': ['5'], '5': ['7'] };
 const STAGE_REQUIRES = { '7': ['5', '6'] };
+// 이 단계의 확정·확정 취소는 지정한 사람만 (서버에서도 막음)
+const STAGE_OWNERS = { '1': ['석준원'] };
+// 2027 교사 명단 최종 (명단 확인 버튼). 시트 '2027 교사 명단' 순서·번호 그대로, 활동/안식과 New(2027 신규)·복귀만 표시한다.
+const TEACHER_ROSTER_2027 = [{ n: '조계웅' }, { n: '안종범' }, { n: '석준원' }, { n: '오덕현' }, { n: '이유성' }, { n: '박대철' }, { n: '송진우' }, { n: '박승복' }, { n: '오은규' }, { n: '이승헌' }, { n: '최희승' }, { n: '전성희' }, { n: '이윤정' }, { n: '김광현' }, { n: '양지현' }, { n: '정유빈' }, { n: '변희원' }, { n: '고은솔' }, { n: '김성혁', tag: 'New' }, { n: '김세혁', tag: 'New' }, { n: '두나래', tag: 'New' }, { n: '이화영', tag: 'New' }, { n: '김다은', tag: 'New' }, { n: '김현진', tag: '복귀' }, { n: '유은희', tag: 'New' }, { n: '박진호', tag: '복귀' }, { n: '송가원', tag: 'New' }, { n: '박정향', rest: true }, { n: '박해니', rest: true }, { n: '김희원', rest: true }, { n: '이규리', rest: true }, { n: '김주영', rest: true }];
+const canSetStage = k => !STAGE_OWNERS[k] || STAGE_OWNERS[k].includes(localStorage.getItem('mock_teacher') || '');
 const STAGE_LABEL = { '1': '1', '2': '2', '6': '3', '3·4': '4', '5': '5', '7': '6' };
 async function loadStageStatus() {
   try {
@@ -901,8 +924,8 @@ function renderHub() {
   if (!el) return;
   const appCnt = APPS.length;
   const steps = [
-    { n: '1', w: '~12/20(주일)', t: '선생님 현황 파악', d: '2027 교사 명단(26/12) 기준 — 담임 16명 · 특별반 담당 1명(최희승) · 헬퍼 3명. 이 밖의 선생님도 교사 배치 단계에서 이름으로 배치할 수 있습니다.',
-      acts: `` },
+    { n: '1', w: '~12/20(주일)', t: '선생님 현황 파악', d: '2027 교사 명단 기준입니다. 담임은 교사 배치 단계에서 정합니다. [명단 확인]으로 이름과 활동/안식, New·복귀 여부를 볼 수 있습니다.',
+      acts: `<button class="sbtn" onclick="openRoster()">📋 명단 확인</button>` },
     { n: '2', w: '12/20(주일)', t: '초기 학생 라인업 구성', d: '2027 진급 명단 79명(중3에서 올라오는 25명 포함)으로 학년 혼합 16반 + 특별반 초안을 만들었습니다. 특별반 학생은 보드에서 직접 옮겨 주세요. 출석률은 2026 3텀 누적값이고, 중3 출신은 출석률이 없습니다.',
       acts: `<button class="sbtn primary" onclick="setView('board')">🧩 편성 보드 열기</button> <button class="sbtn" onclick="setView('board');setTimeout(openAuto,100)">⚙️ 자동 편성 다시 실행</button>` },
     { n: '6', w: '12/21(월) ~ 12/22(화)', t: '학생 세밀 조정', d: '초안을 보고 학생을 미세 조정합니다. 편성 보드에서 학생 카드를 끌어 다른 반에 놓거나(모바일: 학생 탭 → 반 이름 탭), 명령 칸에 "이름 N반으로" · "이름1 이름2 교환"을 입력하세요. 같은 반이 되면 안 되는 학생이 한 반에 들어가면 보드에 경고가 뜹니다. 조정이 끝나면 확정해 주세요. 선생님들은 이 명단을 보고 지망합니다.',
@@ -917,7 +940,7 @@ function renderHub() {
   el.innerHTML = steps.map(s => {
     const status = STAGE_STATUS[s.n] || 'future';
     const badge = STAGE_BADGE[status];
-    const stageBtn = status === 'now' ? `<button class="sbtn ok" onclick="confirmStage('${s.n}')">✅ 이 단계 확정</button>`
+    const stageBtn = !canSetStage(s.n) ? '' : status === 'now' ? `<button class="sbtn ok" onclick="confirmStage('${s.n}')">✅ 이 단계 확정</button>`
       : status === 'done' ? `<button class="sbtn" onclick="revertStage('${s.n}')">↩️ 확정 취소</button>` : '';
     return `
     <div class="step-card ${status}">
@@ -1491,6 +1514,15 @@ function delCons(kind, i) {
   snapshot();
   data().constraints[kind].splice(i, 1);
   markDirty(); render(); openConstraints();
+}
+function openRoster() {
+  const list = TEACHER_ROSTER_2027;
+  const rest = list.filter(x => x.rest).length;
+  const cnt = t => list.filter(x => x.tag === t).length;
+  document.getElementById('roster-meta').textContent = `총 ${list.length}명 · 활동 ${list.length - rest}명 (New ${cnt('New')} · 복귀 ${cnt('복귀')}) · 안식 ${rest}명`;
+  document.getElementById('roster-list').innerHTML = list.map((x, i) =>
+    `<tr><td class="no">${i + 1}</td><td>${esc(x.n)}${x.tag ? ` <span class="r-tag ${x.tag === 'New' ? 'new' : 'back'}">${x.tag}</span>` : ''}</td><td class="st ${x.rest ? 'rest' : ''}">${x.rest ? '안식' : '활동'}</td></tr>`).join('');
+  document.getElementById('roster-ovl').classList.add('show');
 }
 function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 
