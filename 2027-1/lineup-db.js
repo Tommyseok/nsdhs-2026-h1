@@ -48,6 +48,8 @@ const LDB = (function () {
     getApps: () => gas('get_apps'),
     getMyApp: () => gas('get_my_app'),
     saveApp: row => gas('save_app', { row }),
+    listTeachers: () => gas('list_teachers'),
+    addTeacher: (name, role) => gas('add_teacher', { name, role }),
   };
   const S = {
     listDrafts: () => sb('/lineup_drafts?active=eq.true&select=id,name,status,updated_at,updated_by&order=updated_at.desc'),
@@ -69,6 +71,8 @@ const LDB = (function () {
     getMyApp: async () => ((await sb('/lineup_applications?teacher=eq.' + encodeURIComponent(localStorage.getItem('mock_teacher') || '') + '&active=eq.true&select=*')) || [])[0] || null,
     saveApp: row => sb('/lineup_applications?on_conflict=teacher', { method: 'POST', headers: minimal('resolution=merge-duplicates'), body: JSON.stringify(row) }),
   };
+  S.listTeachers = async () => [];
+  S.addTeacher = async () => { throw new Error('admin_only'); };
   const api = LINEUP_BACKEND === 'supabase' ? S : G;
   api.ready = () => LINEUP_BACKEND === 'supabase' || !!LINEUP_GAS_URL;
   api.backend = LINEUP_BACKEND;

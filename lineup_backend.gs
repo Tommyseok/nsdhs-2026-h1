@@ -11,7 +11,8 @@
  *   내 지망 읽기 · 제출: 본인
  * GET 은 아무 데이터도 돌려주지 않는다 (연결 확인용).
  *
- * 저장 위치: '2027 라인업' 구글 시트 — drafts / stages / apps / 기록 탭
+ * 저장 위치: '2027 라인업' 구글 시트 — drafts / stages / apps / teachers / 기록 탭
+ *   teachers 탭 = 사이트 명단 밖에서 추가로 들어올 수 있는 선생님 (새로 오신 분). 이름만 공개 조회(list_teachers) 가능.
  * 처음 한 번 setup() 실행. 같은 프로젝트에 seed.gs(로컬 전용, 저장소에 올리지 않음)가 있으면 첫 초안을 넣는다.
  */
 const SITE_BASE = 'https://tommyseok.github.io/nsdhs-2026-h1/';
@@ -34,6 +35,10 @@ function setup() {
   }
   tab_(ss, 'apps', ['teacher', 'updated_at', 'json']);
   tab_(ss, '기록', ['시각', '선생님', '동작', '내용']);
+  const tt = tab_(ss, 'teachers', ['name', 'role', 'added_by', 'added_at']);
+  if (tt.getLastRow() < 2 && typeof SEED_TEACHERS !== 'undefined') {
+    tt.getRange(2, 1, SEED_TEACHERS.length, 4).setValues(SEED_TEACHERS.map(function (x) { return [x[0], x[1], 'setup', new Date().toISOString()]; }));
+  }
   const d = ss.getSheetByName('drafts');
   if (d.getLastRow() < 2 && typeof SEED_DRAFT !== 'undefined') {
     d.appendRow([SEED_DRAFT.id, SEED_DRAFT.name, 'draft', true, 'setup', new Date().toISOString(), JSON.stringify(SEED_DRAFT.data)]);
@@ -58,7 +63,8 @@ function site_(fresh) {
   if (!fresh) { const c = cache.get('site'); if (c) return JSON.parse(c); }
   try {
     const home = UrlFetchApp.fetch(SITE_BASE + 'dashboard.html', { muteHttpExceptions: true }).getContentText();
-    const studio = UrlFetchApp.fetch(SITE_BASE + 'lineup-studio.html', { muteHttpExceptions: true }).getContentText();
+    let studio = UrlFetchApp.fetch(SITE_BASE + '2027-1/lineup-studio.html', { muteHttpExceptions: true }).getContentText();
+    if (studio.indexOf('const ADMINS') < 0) studio = UrlFetchApp.fetch(SITE_BASE + 'lineup-studio.html', { muteHttpExceptions: true }).getContentText();
     const pin = (home.match(/const PRIVATE_KEY\s*=\s*['"]([^'"]+)['"]/) || [])[1] || '';
     const i = home.indexOf('const TEACHERS'), j = home.indexOf('];', i);
     const names = [];
@@ -73,6 +79,11 @@ function site_(fresh) {
   } catch (e) { return null; }
 }
 
+function dbTeachers_() {
+  const sh = ss_().getSheetByName('teachers');
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(function (r) { return String(r[0]).trim(); }).filter(String);
+}
 function rows_(name) {
   const sh = ss_().getSheetByName(name);
   const n = sh.getLastRow();
@@ -91,11 +102,12 @@ function doPost(e) {
   try {
     const b = JSON.parse(e.postData.contents || '{}');
     const by = String(b.by || '').trim().slice(0, 20);
+    if (String(b.action) === 'list_teachers') return json_({ ok: true, result: dbTeachers_() });
     let site = site_(false);
     if (site && b.pin !== site.pin) site = site_(true);
     if (!site) return json_({ ok: false, error: 'site_unreachable' });
     if (b.pin !== site.pin) return json_({ ok: false, error: 'bad_key' });
-    if (site.names.indexOf(by) < 0) return json_({ ok: false, error: 'bad_name' });
+    if (site.names.indexOf(by) < 0 && dbTeachers_().indexOf(by) < 0) return json_({ ok: false, error: 'bad_name' });
     const admin = site.admins.indexOf(by) >= 0;
     const need = function () { if (!admin) throw new Error('admin_only'); };
     const act = String(b.action || '');
@@ -162,6 +174,14 @@ function doPost(e) {
       if (k >= 0) x.sh.getRange(k + 2, 2, 1, 3).setValues([[String(b.status), by, t]]);
       else x.sh.appendRow([String(b.key), String(b.status), by, t]);
       log_(by, '단계 ' + b.key, b.status);
+      return json_({ ok: true, result: true });
+    }
+    if (act === 'add_teacher') {
+      need();
+      const n = String(b.name || '').trim();
+      if (!/^[가-힣]{2,4}$/.test(n)) throw new Error('bad_name');
+      if (dbTeachers_().indexOf(n) < 0) ss_().getSheetByName('teachers').appendRow([n, String(b.role || '2027 교사').slice(0, 30), by, t]);
+      log_(by, '선생님 추가', n);
       return json_({ ok: true, result: true });
     }
     if (act === 'save_app') {

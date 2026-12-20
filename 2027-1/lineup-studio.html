@@ -1,0 +1,1632 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<link rel="icon" type="image/svg+xml" href="../logo-runner.svg">
+<title>Runners 2027 1학기 · 라인업 편성 스튜디오</title>
+<style>
+  :root {
+    --border: #e2e8f0; --ink: #0f172a; --body: #334155; --muted: #64748b;
+    --accent: #a78bfa; --accent2: #7c3aed; --ok: #10b981; --warn: #f59e0b; --danger: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: #f4f6fa; color: var(--body);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "맑은 고딕", "Malgun Gothic", sans-serif;
+    line-height: 1.5; font-size: 14px; min-height: 100vh; }
+  .container { max-width: 1500px; margin: 0 auto; padding: 14px; }
+
+  .gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, #0b0f17 0%, #1e1b3a 100%); }
+  .gate-card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 32px 28px; max-width: 440px; width: 100%; color: #e5e7eb; }
+  .gate-card h1 { margin: 0 0 6px; font-size: 20px; color: #f1f5f9; text-align: center; }
+  .gate-card .sub { margin: 0 0 20px; font-size: 13px; color: #94a3b8; text-align: center; }
+  .gate-card input, .gate-card select { width: 100%; background: #0b0f17; color: #e5e7eb; border: 1px solid #334155; border-radius: 8px; padding: 12px; font-size: 15px; font-family: inherit; margin-bottom: 10px; }
+  .gate-card button { width: 100%; background: linear-gradient(135deg, #7c3aed, #a78bfa); color: #fff; border: none; border-radius: 8px; padding: 13px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .gate-err { color: #fca5a5; font-size: 12.5px; min-height: 18px; margin-top: 8px; text-align: center; }
+
+  header { background: linear-gradient(135deg, #1e1b3a 0%, #312e81 100%); padding: 13px 0; border-bottom: 2px solid var(--accent); position: sticky; top: 0; z-index: 100; }
+  header .container { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 0; padding-bottom: 0; }
+  header h1 { margin: 0; font-size: 17px; color: #f1f5f9; }
+  header .badge { background: rgba(245,158,11,.2); color: #fcd34d; font-size: 11px; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(245,158,11,.4); font-weight: 700; }
+  header .sp { flex: 1; }
+  header button, header a.btn { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); color: #e2e8f0; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; text-decoration: none; display: inline-block; }
+  header a.btn:hover { background: rgba(255,255,255,.15); }
+  header button.logout { background: rgba(239,68,68,.15); border-color: rgba(239,68,68,.35); color: #fca5a5; }
+
+  /* 툴바 */
+  .special-role-tag { margin-top: 12px; background: #fdf4ff; border: 1px solid #f0abfc; border-radius: 12px; padding: 9px 14px; font-size: 12.5px; font-weight: 700; color: #86198f; }
+  .special-role-tag span { font-weight: 600; color: #a21caf; }
+  .famgroup-banner { margin-top: 12px; background: linear-gradient(135deg,#fef3c7,#fde68a); border: 2px solid #f59e0b; border-radius: 14px; padding: 14px 18px; text-align: center; }
+  .famgroup-banner .main { font-size: 17px; font-weight: 900; color: #92400e; }
+  .famgroup-banner .main b { color: #b45309; }
+  .famgroup-banner .sub { margin-top: 4px; font-size: 12px; font-weight: 600; color: #a16207; }
+  .fam-group { border-radius: 20px; padding: 14px 14px 16px; margin-bottom: 16px; }
+  .fam-group.fam-a { background: rgba(244,114,182,.07); border: 2.5px solid rgba(244,114,182,.4); }
+  .fam-group.fam-b { background: rgba(96,165,250,.07); border: 2.5px solid rgba(96,165,250,.4); }
+  .fam-group.fam-c { background: rgba(52,211,153,.07); border: 2.5px solid rgba(52,211,153,.4); }
+  .fam-group.fam-d { background: rgba(167,139,250,.07); border: 2.5px solid rgba(167,139,250,.4); }
+  .fam-heading { font-size: 21px; font-weight: 900; margin: 2px 4px 12px; display: flex; align-items: baseline; gap: 10px; }
+  .fam-heading .fam-sub { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .fam-heading.fam-a { color: #be185d; }
+  .fam-heading.fam-b { color: #1d4ed8; }
+  .fam-heading.fam-c { color: #047857; }
+  .fam-heading.fam-d { color: #6d28d9; }
+  .fam-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 10px; align-items: start; }
+  .step-when { display:inline-block; margin-left:4px; padding:2px 8px; border-radius:999px; background:#eef2ff; color:#4338ca; font-size:11px; font-weight:700; }
+  .fresh-check { margin-top: 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px; }
+  .fresh-check .no { width: 28px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .fresh-check .sx.m { color: #2563eb; }
+  .fresh-check .sx.f { color: #db2777; }
+  .fresh-head { font-weight: 800; font-size: 14px; margin-bottom: 8px; }
+  .fresh-head span { font-weight: 600; font-size: 12px; color: #64748b; margin-left: 6px; }
+  .fresh-head .bad { color: #dc2626; }
+  .fresh-check table { border-collapse: collapse; font-size: 12.5px; width: 100%; max-width: 520px; }
+  .fresh-check th, .fresh-check td { text-align: left; padding: 4px 10px; border-bottom: 1px solid #f1f5f9; }
+  .fresh-check th { color: #64748b; font-weight: 700; font-size: 11.5px; }
+  .fresh-check tr.miss td { background: #fef2f2; color: #b91c1c; }
+  .pool-section { margin-top: 4px; max-width: 320px; }
+  .studio-bar { margin-top: 12px; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .studio-bar select { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; font-size: 13px; font-family: inherit; color: var(--ink); background: #fff; max-width: 260px; }
+  .sbtn { border: 1px solid #cbd5e1; background: #fff; color: #475569; border-radius: 999px; padding: 8px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .sbtn.primary { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+  .sbtn.ok { background: #059669; border-color: #059669; color: #fff; }
+  .sbtn:disabled { opacity: .45; cursor: not-allowed; }
+  .dirty-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); display: none; }
+  .dirty .dirty-dot { display: inline-block; }
+
+  /* 명령 바 */
+  .cmd-bar { margin-top: 10px; background: #0f172a; border-radius: 14px; padding: 10px 12px; display: flex; gap: 8px; align-items: center; }
+  .cmd-bar .ico { font-size: 16px; }
+  .cmd-bar input { flex: 1; background: transparent; border: none; outline: none; color: #f1f5f9; font-size: 14.5px; font-family: inherit; }
+  .cmd-bar input::placeholder { color: #64748b; }
+  .cmd-bar button { background: #7c3aed; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .cmd-hint { margin: 6px 4px 0; font-size: 11.5px; color: #94a3b8; }
+  .cmd-hint code { background: #e2e8f0; color: #334155; border-radius: 5px; padding: 1px 6px; font-family: inherit; }
+
+  /* 경고 배너 */
+  .warn-banner { margin-top: 10px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; padding: 10px 14px; font-size: 12.5px; color: #b91c1c; display: none; }
+  .warn-banner.show { display: block; }
+  .info-banner { margin-top: 8px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 8px 14px; font-size: 12px; color: #1d4ed8; display: none; }
+  .info-banner.show { display: block; }
+
+  /* 보드 */
+  .board { margin-top: 12px; }
+  .col { background: #fff; border: 1.5px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .col.viol { border-color: #fca5a5; }
+  .col.droptarget { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,.18); }
+  .col.pool-col { background: #f8fafc; border-style: dashed; }
+  .col-head { padding: 10px 12px 8px; cursor: pointer; border-bottom: 1px solid #f1f5f9; }
+  .col-head .nm { font-size: 14.5px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+  .col-head .nm .move-here { display: none; margin-left: auto; font-size: 10.5px; font-weight: 800; color: #fff; background: #7c3aed; border-radius: 999px; padding: 2px 8px; }
+  body.selecting .col-head .nm .move-here { display: inline-block; }
+  .col-head .stats { margin-top: 4px; font-size: 10.5px; color: var(--muted); line-height: 1.6; }
+  .col-head .stats b { color: var(--ink); }
+  .col-head .viol-tag { display: inline-block; margin-top: 3px; font-size: 10px; font-weight: 800; color: #b91c1c; background: #fee2e2; border-radius: 999px; padding: 1px 8px; }
+  .col-body { padding: 8px; min-height: 44px; display: flex; flex-direction: column; gap: 5px; }
+  .col-del { float: right; background: none; border: none; color: #cbd5e1; font-size: 12px; cursor: pointer; }
+
+  /* 학생 카드 */
+  .stu { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 6px 10px 6px 7px; display: flex; align-items: center; gap: 7px; cursor: grab; user-select: none; font-size: 13.5px; }
+  .stu .av { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #e2e8f0; border: 1px solid #e2e8f0; cursor: zoom-in; }
+  /* 사진 크게 보기 */
+  .photo-ovl { position: fixed; inset: 0; background: rgba(10,13,20,.88); z-index: 400; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; cursor: zoom-out; padding: 20px; }
+  .photo-ovl.show { display: flex; }
+  .photo-ovl img { max-width: min(86vw, 520px); max-height: 72vh; border-radius: 18px; box-shadow: 0 24px 70px rgba(0,0,0,.6); background: #1e293b; }
+  .photo-ovl .cap { color: #f1f5f9; font-size: 17px; font-weight: 800; }
+  .photo-ovl .cap .sub { font-size: 13px; color: #94a3b8; font-weight: 600; margin-left: 8px; }
+  .stu:active { cursor: grabbing; }
+  .stu .n { font-weight: 800; color: var(--ink); }
+  .stu .m { font-size: 11px; color: var(--muted); }
+  .stu .rt { margin-left: auto; font-size: 11px; font-weight: 800; }
+  .stu .rt.hi { color: #059669; } .stu .rt.mid { color: #b45309; } .stu .rt.lo { color: #dc2626; }
+  .stu.la { background: #fffbeb; border-color: #fde68a; }
+  .stu.la .n { color: #92400e; }
+  .stu.sel { outline: 3px solid #7c3aed; outline-offset: 1px; background: #f5f3ff; }
+  .stu.violstu { outline: 2px solid #ef4444; outline-offset: 1px; }
+  .stu.dragging { opacity: .4; }
+
+  /* 모달 */
+  .modal-ovl { position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 300; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal-ovl.show { display: flex; }
+  .modal { background: #fff; border-radius: 16px; padding: 20px; max-width: 520px; width: 100%; max-height: 88vh; overflow-y: auto; }
+  .modal h3 { margin: 0 0 12px; font-size: 16px; color: var(--ink); }
+  .modal label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin: 10px 0 4px; }
+  .modal input[type=number], .modal input[type=text] { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 11px; font-size: 14px; font-family: inherit; }
+  .modal .row { display: flex; gap: 10px; }
+  .modal .row > div { flex: 1; }
+  .modal .actions { margin-top: 16px; display: flex; gap: 8px; justify-content: flex-end; }
+  .pair-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .pair { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 700; color: #334155; }
+  .pair button { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 11px; padding: 0 0 0 4px; }
+  .pair.sepp { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+  .pair.keepp { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+
+  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: #0f172a; color: #fff; padding: 11px 20px; border-radius: 999px; font-size: 13.5px; font-weight: 700; z-index: 500; transition: transform .25s; box-shadow: 0 10px 30px rgba(0,0,0,.3); max-width: 90vw; }
+  #toast.show { transform: translateX(-50%); }
+
+  /* ===== 프로세스 허브 ===== */
+  .hub-title { margin-top: 20px; }
+  .hub-title h2 { margin: 0; font-size: 19px; color: var(--ink); }
+  .hub-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .step-card { margin-top: 12px; background: #fff; border: 1.5px solid var(--border); border-radius: 16px; padding: 16px 18px; display: flex; gap: 14px; align-items: flex-start; }
+  .step-card.now { border-color: #a78bfa; box-shadow: 0 4px 16px rgba(124,58,237,.09); }
+  .step-card.future { opacity: .75; background: #f8fafc; }
+  .step-num { flex-shrink: 0; width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; background: #ede9fe; color: #5b21b6; }
+  .step-card.done .step-num { background: #ecfdf5; color: #059669; }
+  .step-card.future .step-num { background: #f1f5f9; color: #94a3b8; }
+  .step-body { flex: 1; min-width: 0; }
+  .step-body .st { font-size: 15px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .step-badge { font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 2px 9px; }
+  .step-badge.done { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+  .step-badge.now { background: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe; }
+  .step-badge.future { background: #f1f5f9; color: #94a3b8; border: 1px solid #e2e8f0; }
+  .step-body .sd { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.6; }
+  .step-actions { margin-top: 10px; display: flex; gap: 7px; flex-wrap: wrap; }
+
+  /* ===== 교사 슬롯 ===== */
+  .tch-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; align-items: center; }
+  .tch-toggle { margin-top: 6px; font-size: 12.5px; font-weight: 800; color: #7c3aed; cursor: pointer; display: inline-block; }
+  .tch-toggle:hover { text-decoration: underline; }
+  .tch-details { margin-top: 7px; display: flex; flex-direction: column; gap: 8px; }
+  .tch-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 11px 10px; }
+  .tch-card-head { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; }
+  .tch-card-head b { color: var(--ink); font-size: 14.5px; }
+  .tch-rank { font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .tch-rank.hi { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+  .tch-rank.mid { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+  .tch-rank.lo { background: #f1f5f9; color: #94a3b8; border: 1px solid #e2e8f0; }
+  .tch-card-row { display: flex; gap: 7px; font-size: 12.5px; line-height: 1.6; margin-top: 3px; }
+  .tch-card-row .lbl { flex-shrink: 0; font-weight: 800; white-space: nowrap; }
+  .tch-card-row .val { color: var(--ink); }
+  .tch-card-row.pref .lbl { color: #be185d; }
+  .match-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .match-card { background: #fff; border: 1.5px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+  .match-head { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #f1f5f9; }
+  .match-head b { font-size: 14.5px; color: var(--ink); }
+  .match-want { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .match-list { display: flex; flex-direction: column; gap: 8px; }
+  .match-row { font-size: 12.5px; background: #f8fafc; border-radius: 8px; padding: 7px 10px; }
+  .match-row-head { margin-bottom: 3px; }
+  .match-row .mn { font-weight: 800; color: var(--ink); }
+  .match-line { display: flex; gap: 6px; align-items: flex-start; margin-top: 2px; line-height: 1.5; }
+  .match-line .mi { flex-shrink: 0; }
+  .match-line.receive { color: #0891b2; font-weight: 600; }
+  .match-line.give { color: #b45309; font-weight: 600; }
+  .match-empty { font-size: 12px; color: #cbd5e1; }
+  .stat-wrap { margin-top: 28px; padding-top: 18px; border-top: 2px solid #f1f5f9; }
+  .stat-heading { font-size: 17px; font-weight: 900; color: var(--ink); margin-bottom: 14px; }
+  .stat-section { margin-bottom: 20px; }
+  .stat-title { font-size: 13px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+  .stat-sub { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .stat-row { display: grid; grid-template-columns: 130px 1fr 40px; align-items: center; gap: 8px; font-size: 12px; margin-top: 5px; }
+  .stat-label { color: var(--ink); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat-bar { background: #f1f5f9; border-radius: 999px; height: 10px; overflow: hidden; }
+  .stat-bar-fill { background: linear-gradient(90deg, #a78bfa, #7c3aed); height: 100%; border-radius: 999px; }
+  .stat-count { color: var(--muted); font-weight: 700; text-align: right; }
+  .tch-card-row.str .lbl { color: #7c3aed; }
+  .tch-card-row.need .lbl { color: #0891b2; }
+  .tch-card-row.trait .lbl { color: #b45309; }
+  .tch { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; border-radius: 999px; padding: 2px 8px; }
+  .tch.warn { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+  .tch .x { background: none; border: none; color: #a5b4fc; cursor: pointer; font-size: 10px; padding: 0; line-height: 1; }
+  .tch-add { font-size: 10.5px; font-weight: 800; background: #fff; color: #64748b; border: 1px dashed #cbd5e1; border-radius: 999px; padding: 2px 9px; cursor: pointer; font-family: inherit; }
+  .tch-add:hover { border-color: #7c3aed; color: #7c3aed; }
+  .tpick { display: flex; flex-direction: column; gap: 5px; max-height: 50vh; overflow-y: auto; margin-top: 8px; }
+  .tpick .trow { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; cursor: pointer; font-size: 13.5px; background: #fff; }
+  .tpick .trow:hover { border-color: #a78bfa; background: #f5f3ff; }
+  .tpick .trow.off { opacity: .5; }
+  .tpick .tn { font-weight: 800; color: var(--ink); }
+  .tpick .tt2 { font-size: 11px; color: var(--muted); }
+  .tpick .star { margin-left: auto; font-size: 11.5px; font-weight: 800; color: #b45309; }
+  .app-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+  .app-table th, .app-table td { text-align: left; padding: 7px 6px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+  .app-table th { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  .st-tag { font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 999px; white-space: nowrap; display: inline-block; }
+  .st-tag.st-ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+  .st-tag.st-rest { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+  .st-tag.st-talk { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+
+  @media (max-width: 640px) {
+    body { font-size: 15px; }
+    .fam-cards { grid-template-columns: 1fr 1fr; }
+    .stu { font-size: 14px; }
+    .cmd-bar input { font-size: 15px; }
+  }
+  @media (max-width: 420px) { .fam-cards { grid-template-columns: 1fr; } .pool-section { max-width: none; } }
+</style>
+</head>
+<body>
+
+<div id="gate-root">
+  <div class="gate">
+    <div class="gate-card">
+      <div style="text-align:center;margin-bottom:14px"><img src="../logo-runner.svg" alt="Runners" style="width:56px;height:56px;border-radius:14px"></div>
+      <h1>🧩 라인업 편성 스튜디오</h1>
+      <p class="sub">텀 라인업 구성 프로세스 — 교육국장단 전용</p>
+      <input id="pin-input" type="password" placeholder="🔑 접근 코드" autocomplete="off">
+      <select id="teacher-select"></select>
+      <button onclick="mockLogin()">입장하기</button>
+      <div class="gate-err" id="gate-err"></div>
+    </div>
+  </div>
+</div>
+
+<div id="app-root" style="display:none">
+  <header>
+    <div class="container">
+      <h1>🧩 라인업 편성 스튜디오</h1>
+      <span class="badge">👑 국장단 전용</span>
+      <span class="badge" id="my-badge" style="background:rgba(167,139,250,.2);color:#c4b5fd;border-color:rgba(167,139,250,.4)"></span>
+      <span class="sp"></span>
+      <button onclick="setView('hub')" id="view-hub-btn">🗺 프로세스</button>
+      <button onclick="setView('board')" id="view-board-btn">🧩 편성 보드</button>
+      <button onclick="setView('apps')" id="view-apps-btn">🙋 지망 현황</button>
+      <button onclick="setView('match')" id="view-match-btn">🧬 성향 매칭</button>
+      <a class="btn" href="../dashboard.html">🏠 Home</a>
+      <button class="logout" onclick="logout()">로그아웃</button>
+    </div>
+  </header>
+
+  <!-- ===== 프로세스 허브 ===== -->
+  <div class="container" id="hub-root">
+    <div class="hub-title">
+      <h2>라인업 구성 프로세스 — 2027년 1학기</h2>
+      <div style="font-size:12.5px;color:#4338ca;font-weight:700;margin:4px 0 2px">📅 최종 결정 12/27(주일) · 발표 2027년 1/3(주일)</div>
+      <div class="hub-sub">텀마다 이 순서로 라인업을 완성합니다. 단계를 눌러 진행하세요.</div>
+    </div>
+    <div id="hub-steps"></div>
+  </div>
+
+  <!-- ===== 편성 보드 ===== -->
+  <div class="container" id="board-root" style="display:none">
+    <div class="studio-bar" id="studio-bar">
+      <select id="draft-sel" onchange="pickDraft(this.value)"></select>
+      <span class="dirty-dot" title="저장되지 않은 변경"></span>
+      <button class="sbtn primary" onclick="saveDraft(false)">💾 저장</button>
+      <button class="sbtn" onclick="saveDraft(true)">📄 다른 이름으로</button>
+      <button class="sbtn ok" onclick="publishDraftUrl()">🔗 URL 발행</button>
+      <button class="sbtn" onclick="toggleStudioExtra()" id="studio-extra-toggle">▸ 라인업 기능 펼치기</button>
+    </div>
+    <div class="studio-bar" id="studio-extra" style="display:none">
+      <button class="sbtn" onclick="undoMove()" id="undo-btn">↩️ 실행취소</button>
+      <button class="sbtn" onclick="openConstraints()">🔗 제약 관리</button>
+      <button class="sbtn" onclick="setView('apps')">🙋 지망 현황</button>
+      <button class="sbtn" onclick="openAuto()">⚙️ 자동 편성</button>
+      <button class="sbtn primary" onclick="confirmAutoAssignTeachers()">👨‍🏫 교사 자동배치</button>
+      <button class="sbtn" onclick="addClass()">➕ 반 추가</button>
+      <button class="sbtn ok" onclick="finalizeDraft()">✅ 확정</button>
+    </div>
+
+    <div class="cmd-bar">
+      <span class="ico">⌨️</span>
+      <input id="cmd-input" placeholder='명령 입력 — 예: "정태율 3반으로" · "민예원 김주하 교환" · "취소"'>
+      <button onclick="runCmd()">실행</button>
+    </div>
+    <div class="cmd-hint">
+      <code>이름 N반으로</code> 이동 · <code>이름1 이름2 교환</code> · <code>이름1 이름2 분리</code>/<code>같이</code> 제약 추가 · <code>취소</code> 실행취소 — 학생 카드를 끌어서(모바일: 탭 후 반 이름 탭) 옮길 수도 있습니다
+    </div>
+
+    <div class="warn-banner" id="warn-banner"></div>
+    <div class="info-banner" id="info-banner"></div>
+
+    <div class="famgroup-banner">
+      <div class="main">2027년 1학기 · 학년 혼합 <b>16개 반</b> + <b>특별반</b></div>
+      <div class="sub">대가족 묶음은 아직 정하지 않았습니다</div>
+    </div>
+    <div class="board" id="board"></div>
+
+    <div style="margin:18px 2px;font-size:11.5px;color:#94a3b8">
+      카드 = 이름 · 학년/성별 · 출석%(2026 3텀, 중3 출신은 없음). 노란 카드 = 🤍 장결. 빨간 테두리 = 분리 제약 위반.
+      학생 상세는 <a href="../students.html" target="_blank" style="color:#7c3aed;font-weight:700">👤 학생 정보</a>에서.
+    </div>
+    <div id="special-roles-banner"></div>
+  </div>
+</div>
+
+<!-- ===== 지망 현황 ===== -->
+<div class="container" id="apps-root" style="display:none">
+  <div class="hub-title">
+    <h2>🙋 교사 지망 현황 <span style="font-size:13px;color:var(--muted);font-weight:600">국장단만 열람</span></h2>
+    <div class="hub-sub">선생님들이 제출한 반 지망·강점·도움·동역자·심방·학생 코멘트를 한눈에 확인합니다.</div>
+  </div>
+  <div id="apps-body"></div>
+</div>
+
+<!-- ===== 성향 매칭 분석 ===== -->
+<div class="container" id="match-root" style="display:none">
+  <div class="hub-title">
+    <h2>🧬 선생님 성향 매칭 분석 <span style="font-size:13px;color:var(--muted);font-weight:600">국장단만 열람</span></h2>
+    <div class="hub-sub">선생님별 강점·도움받고 싶은 부분과, 그 도움을 채워줄 수 있는 다른 선생님을 계산해 보여줍니다. 배치 참고용이며 강제 규칙은 아닙니다.</div>
+  </div>
+  <div id="match-body"></div>
+</div>
+
+<!-- 자동 편성 모달 -->
+<div class="modal-ovl" id="auto-ovl">
+  <div class="modal">
+    <h3>⚙️ 자동 편성</h3>
+    <div style="font-size:12.5px;color:var(--muted)">현재 보드를 새로 편성합니다 (실행취소 가능). 분리·유지 제약과 같은 반 이력 최소화, 학년·성별·출석·장결 균형을 반영합니다.</div>
+    <div class="row">
+      <div><label>고1·2 혼합 반 수</label><input type="number" id="auto-k12" value="6" min="1" max="15"></div>
+      <div><label>고3 반 수</label><input type="number" id="auto-k3" value="4" min="0" max="8"></div>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--ink)">
+      <input type="checkbox" id="auto-g3sep" checked style="width:16px;height:16px"> 고3 별도 반 (해제 시 전 학년 혼합)
+    </label>
+    <div class="actions">
+      <button class="sbtn" onclick="closeModal('auto-ovl')">취소</button>
+      <button class="sbtn primary" onclick="runAuto()">편성 실행</button>
+    </div>
+  </div>
+</div>
+
+<!-- 제약 관리 모달 -->
+<div class="modal-ovl" id="cons-ovl">
+  <div class="modal">
+    <h3>🔗 제약 관리</h3>
+    <label>➕ 새 제약 추가 — 학생 이름 2명 이상 입력 (공백·쉼표 구분)</label>
+    <input type="text" id="cons-input" list="cons-names" placeholder="예: 김강은 정태율">
+    <datalist id="cons-names"></datalist>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="sbtn" style="background:#fef2f2;border-color:#fecaca;color:#b91c1c" onclick="addConsFromInput('sep')">🚫 분리로 추가</button>
+      <button class="sbtn" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46" onclick="addConsFromInput('keep')">🤝 유지로 추가</button>
+    </div>
+    <label>🚫 분리 (같은 반 금지) — ✕로 삭제</label>
+    <div class="pair-list" id="sep-list"></div>
+    <label>🤝 유지 (같은 반 묶기) — ✕로 삭제</label>
+    <div class="pair-list" id="keep-list"></div>
+    <div style="font-size:11.5px;color:var(--muted);margin-top:10px">명령 바에서도 가능: <b>"이름1 이름2 분리"</b> / <b>"이름1 이름2 같이"</b>. 제약은 이 초안에 저장됩니다.</div>
+    <div class="actions"><button class="sbtn primary" onclick="closeModal('cons-ovl')">닫기</button></div>
+  </div>
+</div>
+
+<!-- 교사 배치 모달 -->
+<div class="modal-ovl" id="tch-ovl">
+  <div class="modal">
+    <h3 id="tch-title">👨‍🏫 교사 배치</h3>
+    <div style="font-size:12px;color:var(--muted)">★ = 이 반 1지망 · ☆ = 2·3지망 · (배치됨) = 다른 반에 이미 배치</div>
+    <div class="tpick" id="tch-pick"></div>
+    <div style="display:flex;gap:6px;margin-top:10px;align-items:center;font-size:12px;color:var(--muted)">목록에 없는 선생님
+      <input id="tch-free" placeholder="이름" style="flex:1;padding:6px 8px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px">
+      <button class="sbtn primary" onclick="assignFreeTeacher()">배치</button></div>
+    <div class="actions"><button class="sbtn" onclick="closeModal('tch-ovl')">닫기</button></div>
+  </div>
+</div>
+
+<!-- 교사 자동배치 결과 리포트 -->
+<div class="modal-ovl" id="tchreport-ovl">
+  <div class="modal" style="max-width:920px">
+    <h3>👨‍🏫 교사 자동배치 결과</h3>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:6px">우선순위: ① 본인 1·2·3지망 → ② 상호 지명(서로 동역자로 적은 경우) → ③ 강점·도움 보완 및 성향 궁합. 아래는 참고용 초안입니다 — 반 카드의 [+ 교사]나 명령으로 언제든 조정할 수 있습니다.</div>
+    <div id="tchreport-body"></div>
+    <div class="actions">
+      <button class="sbtn" onclick="undoMove();closeModal('tchreport-ovl')">↩️ 되돌리기</button>
+      <button class="sbtn primary" onclick="closeModal('tchreport-ovl')">확인</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="photo-ovl" id="photo-ovl" onclick="this.classList.remove('show')">
+  <img src="" alt="">
+  <div class="cap"></div>
+</div>
+
+<div id="toast"></div>
+
+<script src="lineup-db.js"></script>
+<script>
+/* ===== 상수 ===== */
+const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
+const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg';
+const REST = URL_BASE + '/rest/v1';
+const H = { 'apikey': ANON, 'Authorization': 'Bearer ' + ANON, 'Content-Type': 'application/json' };
+const PRIVATE_KEY = 'runners2026@jesus';
+const ADMINS = ['안종범','조계웅','김광현','석준원','이유성','오덕현','양지현','송진우'];
+
+const STUDENTS = {
+  '곽지담':{g:1,s:'여',c:'중3 3-4반'},
+  '구서경':{g:1,s:'여',c:'중3 3-4반'},
+  '구은서':{g:1,s:'여',c:'중3 3-5반'},
+  '김다니엘A':{g:1,s:'남',c:'중3 3-2반'},
+  '김명민':{g:1,s:'남',c:'중3 3-3반'},
+  '김민찬':{g:1,s:'남',c:'중3 3-1반'},
+  '김서율':{g:1,s:'남',c:'중3 3-1반'},
+  '김온유':{g:1,s:'남',c:'중3 3-2반'},
+  '김윤지':{g:1,s:'여',c:'중3 3-5반'},
+  '김정익':{g:1,s:'남',c:'중3 3-3반'},
+  '김태율':{g:1,s:'남',c:'중3 3-2반'},
+  '명지호':{g:1,s:'남',c:'중3 3-3반'},
+  '박태희':{g:1,s:'여',c:'중3 3-4반'},
+  '백에스더':{g:1,s:'여',c:'중3 3-4반'},
+  '백찬영':{g:1,s:'남',c:'중3 3-3반'},
+  '신혜린':{g:1,s:'여',c:'중3 3-5반'},
+  '원주연':{g:1,s:'여',c:'중3 3-5반'},
+  '유재민':{g:1,s:'남',c:'중3 3-2반'},
+  '유하원':{g:1,s:'여',la:1,c:'중3 3-4반'},
+  '유하준':{g:1,s:'남',c:'중3 3-1반'},
+  '이애니':{g:1,s:'여',c:'중3 3-5반'},
+  '이재강':{g:1,s:'남',c:'중3 3-3반'},
+  '이준헌':{g:1,s:'남',c:'중3 3-1반'},
+  '최은우':{g:1,s:'남',c:'중3 3-2반'},
+  '한서진':{g:1,s:'남',c:'중3 3-1반'},
+  '고예나':{g:2,s:'여',rt:58,c:'고1 4반'},
+  '권하율':{g:2,s:'남',rt:88,c:'고1 5반'},
+  '김강은':{g:2,s:'여',rt:100,c:'고1 2반'},
+  '김강희':{g:2,s:'여',rt:0,la:1,c:'고1 3반'},
+  '김은':{g:2,s:'여',rt:0,la:1,c:'고1 5반'},
+  '김재원':{g:2,s:'남',la:1,c:'고1 4반'},
+  '김정록':{g:2,s:'남',rt:100,c:'고1 2반'},
+  '김한결':{g:2,s:'남',rt:100,c:'고1 3반'},
+  '나호윤':{g:2,s:'남',rt:83,c:'고1 6반'},
+  '박동하':{g:2,s:'남',rt:18,la:1,c:'고1 2반'},
+  '박민주':{g:2,s:'여',rt:0,la:1,c:'고1 2반'},
+  '박서연':{g:2,s:'여',c:'고1',ov:1},
+  '박시우':{g:2,s:'남',rt:0,la:1,c:'고1 6반'},
+  '박재영':{g:2,s:'남',rt:83,c:'고1 3반'},
+  '박지웅':{g:2,s:'남',rt:100,c:'고1 1반'},
+  '송준원':{g:2,s:'남',rt:55,c:'고1 4반'},
+  '안민혁':{g:2,s:'남',rt:80,c:'고1 2반'},
+  '오은수':{g:2,s:'여',rt:100,c:'고1 1반'},
+  '오현우':{g:2,s:'남',rt:100,c:'고1 4반'},
+  '윤성하':{g:2,s:'남',rt:100,c:'고1 5반'},
+  '이빛가온':{g:2,s:'남',rt:91,c:'고1 4반'},
+  '이서현':{g:2,s:'여',rt:9,la:1,c:'고1 1반'},
+  '이서후':{g:2,s:'여',rt:100,c:'고1 6반'},
+  '이소현':{g:2,s:'여',rt:0,la:1,c:'고1 1반'},
+  '이주형':{g:2,s:'여',rt:100,c:'고1 2반'},
+  '이하준':{g:2,s:'남',rt:0,la:1,c:'고1 6반'},
+  '정태율':{g:2,s:'남',rt:100,c:'고1 5반'},
+  '조한나':{g:2,s:'여',rt:67,c:'고1 3반'},
+  '최수지':{g:2,s:'여',rt:95,c:'고1 4반'},
+  '최유현':{g:2,s:'여',rt:50,c:'고1 6반'},
+  '최지은':{g:2,s:'여',rt:50,c:'고1 3반'},
+  '하어림':{g:2,s:'남',rt:0,la:1,c:'고1 4반'},
+  '하은유':{g:2,s:'여',rt:100,c:'고1 3반'},
+  '강은교':{g:3,s:'여',rt:100,c:'고2 5반'},
+  '김나현':{g:3,s:'여',rt:0,la:1,c:'고2 1반'},
+  '김도연':{g:3,s:'여',rt:100,c:'고2 6반'},
+  '김라일':{g:3,s:'남',rt:100,c:'고2 1반'},
+  '김유진':{g:3,s:'여',rt:0,la:1,c:'고2 5반'},
+  '김주하':{g:3,s:'여',rt:36,c:'고2 5반'},
+  '김채은':{g:3,s:'여',rt:36,c:'고2 1반'},
+  '민예원':{g:3,s:'여',rt:50,c:'고2 1반'},
+  '배유나':{g:3,s:'여',rt:0,la:1,c:'고2 3반'},
+  '양소희':{g:3,s:'여',rt:100,c:'고2 6반'},
+  '연해준':{g:3,s:'남',rt:100,c:'고2 4반'},
+  '원대연':{g:3,s:'남',rt:73,c:'고2 2반'},
+  '유나린':{g:3,s:'여',rt:36,c:'고2 5반'},
+  '유재희':{g:3,s:'여',rt:91,c:'고2 2반'},
+  '윤서희':{g:3,s:'여',rt:33,c:'고2 4반'},
+  '이가영':{g:3,s:'여',rt:91,c:'고2 1반'},
+  '이준호':{g:3,s:'남',rt:18,la:1,c:'고2 6반'},
+  '임태민':{g:3,s:'남',rt:0,la:1,c:'고2 5반'},
+  '장지현':{g:3,s:'여',rt:88,c:'고2 3반'},
+  '전지훈':{g:3,s:'남',rt:0,la:1,c:'고2 2반'},
+  '최민호':{g:3,s:'남',rt:67,c:'고2 3반'},
+  '홍기진':{g:3,s:'남',rt:100,c:'고2 6반'}
+};
+
+const HIST_PAIRS = [["강은교", "고예나"], ["강은교", "김유진"], ["강은교", "김주하"], ["강은교", "연해준"], ["강은교", "원대연"], ["강은교", "유나린"], ["강은교", "임태민"], ["고예나", "김재원"], ["고예나", "송준원"], ["고예나", "연해준"], ["고예나", "오현우"], ["고예나", "유나린"], ["고예나", "이빛가온"], ["고예나", "최수지"], ["고예나", "하어림"], ["곽지담", "구서경"], ["곽지담", "박태희"], ["곽지담", "백에스더"], ["곽지담", "유하원"], ["구서경", "박태희"], ["구서경", "백에스더"], ["구서경", "유하원"], ["구은서", "김윤지"], ["구은서", "신혜린"], ["구은서", "원주연"], ["구은서", "이애니"], ["권하율", "김은"], ["권하율", "윤성하"], ["권하율", "장지현"], ["권하율", "정태율"], ["권하율", "하은유"], ["권하율", "홍기진"], ["김강은", "김정록"], ["김강은", "김주하"], ["김강은", "김채은"], ["김강은", "박동하"], ["김강은", "박민주"], ["김강은", "안민혁"], ["김강은", "유재희"], ["김강은", "이서현"], ["김강은", "이주형"], ["김강희", "김나현"], ["김강희", "김도연"], ["김강희", "김유진"], ["김강희", "김재원"], ["김강희", "김한결"], ["김강희", "민예원"], ["김강희", "박서연"], ["김강희", "박재영"], ["김강희", "윤서희"], ["김강희", "조한나"], ["김강희", "최지은"], ["김강희", "하은유"], ["김나현", "김도연"], ["김나현", "김라일"], ["김나현", "김유진"], ["김나현", "김채은"], ["김나현", "민예원"], ["김나현", "윤서희"], ["김나현", "이가영"], ["김나현", "최지은"], ["김나현", "하어림"], ["김다니엘A", "김온유"], ["김다니엘A", "김태율"], ["김다니엘A", "유재민"], ["김다니엘A", "최은우"], ["김도연", "김유진"], ["김도연", "김재원"], ["김도연", "민예원"], ["김도연", "양소희"], ["김도연", "윤서희"], ["김도연", "이준호"], ["김도연", "전지훈"], ["김도연", "최지은"], ["김도연", "홍기진"], ["김라일", "김채은"], ["김라일", "민예원"], ["김라일", "안민혁"], ["김라일", "이가영"], ["김명민", "김정익"], ["김명민", "명지호"], ["김명민", "백찬영"], ["김명민", "이재강"], ["김민찬", "김서율"], ["김민찬", "유하준"], ["김민찬", "이준헌"], ["김민찬", "한서진"], ["김서율", "유하준"], ["김서율", "이준헌"], ["김서율", "한서진"], ["김온유", "김태율"], ["김온유", "유재민"], ["김온유", "최은우"], ["김유진", "김재원"], ["김유진", "김주하"], ["김유진", "민예원"], ["김유진", "박서연"], ["김유진", "유나린"], ["김유진", "윤서희"], ["김유진", "임태민"], ["김유진", "전지훈"], ["김유진", "최지은"], ["김윤지", "신혜린"], ["김윤지", "원주연"], ["김윤지", "이애니"], ["김은", "윤성하"], ["김은", "장지현"], ["김은", "정태율"], ["김은", "하은유"], ["김은", "홍기진"], ["김재원", "김한결"], ["김재원", "민예원"], ["김재원", "박서연"], ["김재원", "박지웅"], ["김재원", "송준원"], ["김재원", "오현우"], ["김재원", "이빛가온"], ["김재원", "이서후"], ["김재원", "임태민"], ["김재원", "전지훈"], ["김재원", "조한나"], ["김재원", "최수지"], ["김재원", "하어림"], ["김정록", "박동하"], ["김정록", "박민주"], ["김정록", "박시우"], ["김정록", "안민혁"], ["김정록", "이주형"], ["김정록", "정태율"], ["김정록", "최민호"], ["김정록", "하어림"], ["김정익", "명지호"], ["김정익", "백찬영"], ["김정익", "이재강"], ["김주하", "김채은"], ["김주하", "유나린"], ["김주하", "유재희"], ["김주하", "이서현"], ["김주하", "임태민"], ["김채은", "민예원"], ["김채은", "박시우"], ["김채은", "양소희"], ["김채은", "유재희"], ["김채은", "이가영"], ["김채은", "이서현"], ["김채은", "최민호"], ["김태율", "유재민"], ["김태율", "최은우"], ["김한결", "박서연"], ["김한결", "박재영"], ["김한결", "박지웅"], ["김한결", "이서후"], ["김한결", "임태민"], ["김한결", "조한나"], ["김한결", "최지은"], ["김한결", "하은유"], ["나호윤", "박민주"], ["나호윤", "박시우"], ["나호윤", "박재영"], ["나호윤", "배유나"], ["나호윤", "윤성하"], ["나호윤", "이서후"], ["나호윤", "이소현"], ["나호윤", "이주형"], ["나호윤", "이하준"], ["나호윤", "최유현"], ["명지호", "백찬영"], ["명지호", "이재강"], ["민예원", "윤서희"], ["민예원", "이가영"], ["민예원", "전지훈"], ["민예원", "최지은"], ["박동하", "박민주"], ["박동하", "송준원"], ["박동하", "안민혁"], ["박동하", "이가영"], ["박동하", "이주형"], ["박동하", "이하준"], ["박동하", "최수지"], ["박동하", "최유현"], ["박민주", "박재영"], ["박민주", "배유나"], ["박민주", "안민혁"], ["박민주", "윤성하"], ["박민주", "이서후"], ["박민주", "이소현"], ["박민주", "이주형"], ["박민주", "임태민"], ["박서연", "박지웅"], ["박서연", "이서후"], ["박서연", "임태민"], ["박서연", "조한나"], ["박시우", "양소희"], ["박시우", "이서후"], ["박시우", "이하준"], ["박시우", "정태율"], ["박시우", "최민호"], ["박시우", "최유현"], ["박시우", "하어림"], ["박재영", "배유나"], ["박재영", "윤성하"], ["박재영", "이소현"], ["박재영", "이주형"], ["박재영", "조한나"], ["박재영", "최지은"], ["박재영", "하은유"], ["박지웅", "오은수"], ["박지웅", "이서현"], ["박지웅", "이서후"], ["박지웅", "이소현"], ["박지웅", "임태민"], ["박지웅", "조한나"], ["박태희", "백에스더"], ["박태희", "유하원"], ["배유나", "윤성하"], ["배유나", "이서후"], ["배유나", "이소현"], ["배유나", "이주형"], ["배유나", "임태민"], ["배유나", "장지현"], ["배유나", "최민호"], ["백에스더", "유하원"], ["백찬영", "이재강"], ["송준원", "오현우"], ["송준원", "이가영"], ["송준원", "이빛가온"], ["송준원", "이하준"], ["송준원", "최수지"], ["송준원", "최유현"], ["송준원", "하어림"], ["신혜린", "원주연"], ["신혜린", "이애니"], ["안민혁", "이주형"], ["양소희", "오은수"], ["양소희", "이준호"], ["양소희", "최민호"], ["양소희", "홍기진"], ["연해준", "유나린"], ["연해준", "윤서희"], ["오은수", "이서현"], ["오은수", "이소현"], ["오현우", "원대연"], ["오현우", "이빛가온"], ["오현우", "이준호"], ["오현우", "전지훈"], ["오현우", "최수지"], ["오현우", "하어림"], ["원대연", "유재희"], ["원대연", "이빛가온"], ["원대연", "이준호"], ["원대연", "전지훈"], ["원주연", "이애니"], ["유나린", "임태민"], ["유재민", "최은우"], ["유재희", "이서현"], ["유재희", "전지훈"], ["유하준", "이준헌"], ["유하준", "한서진"], ["윤서희", "최지은"], ["윤성하", "이소현"], ["윤성하", "이주형"], ["윤성하", "정태율"], ["이가영", "이하준"], ["이가영", "최수지"], ["이가영", "최유현"], ["이빛가온", "이준호"], ["이빛가온", "전지훈"], ["이빛가온", "최수지"], ["이빛가온", "하어림"], ["이서현", "이소현"], ["이서현", "이하준"], ["이서후", "이하준"], ["이서후", "임태민"], ["이서후", "조한나"], ["이서후", "최유현"], ["이소현", "이주형"], ["이준헌", "한서진"], ["이준호", "전지훈"], ["이준호", "홍기진"], ["이하준", "최수지"], ["이하준", "최유현"], ["임태민", "조한나"], ["장지현", "최민호"], ["장지현", "하은유"], ["장지현", "홍기진"], ["정태율", "최민호"], ["정태율", "하어림"], ["조한나", "최지은"], ["조한나", "하은유"], ["최민호", "하어림"], ["최수지", "최유현"], ["최수지", "하어림"], ["최지은", "하은유"], ["하은유", "홍기진"]];
+
+const HIST = new Set(HIST_PAIRS.map(p => p[0] + '|' + p[1]));
+function wasTogether(a, b) { return HIST.has(a < b ? a + '|' + b : b + '|' + a); }
+
+/* ===== 학생 사진 (photos.html 규칙) ===== */
+const Photos = (() => {
+  const BUCKET = 'student-photos';
+  const SREST = URL_BASE + '/storage/v1';
+  let verMap = new Map();
+  function slug(name) { const b = new TextEncoder().encode(name); let h2 = ''; for (let i = 0; i < b.length; i++) h2 += b[i].toString(16).padStart(2, '0'); return h2; }
+  function publicUrl(name, ver) { let u = SREST + '/object/public/' + BUCKET + '/' + slug(name) + '.jpg'; if (ver) u += '?v=' + encodeURIComponent(ver); return u; }
+  function defaultAvatar(gender) {
+    const color = gender === '남' ? '%2360a5fa' : '%23f9a8d4';
+    return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f1f5f9'/%3E%3Ccircle cx='32' cy='24' r='11' fill='" + color + "'/%3E%3Cellipse cx='32' cy='52' rx='19' ry='13' fill='" + color + "'/%3E%3C/svg%3E";
+  }
+  async function load() {
+    try {
+      const r = await fetch(SREST + '/object/list/' + BUCKET, { method: 'POST', headers: H, body: JSON.stringify({ prefix: '', limit: 1000 }) });
+      if (r.ok) (await r.json()).forEach(o => verMap.set(o.name.replace(/\.jpg$/, ''), o.updated_at || '1'));
+    } catch (e) { console.warn(e); }
+  }
+  function bigSrc(name) {
+    const s = STUDENTS[name] || {};
+    const ver = verMap.get(slug(name));
+    return ver ? publicUrl(name, ver) : defaultAvatar(s.s);
+  }
+  function img(name) {
+    const s = STUDENTS[name] || {};
+    return `<img class="av" src="${bigSrc(name)}" alt="" loading="lazy" title="클릭하면 크게 보기"
+      onclick="event.stopPropagation();openPhoto('${name}')" ondragstart="event.preventDefault();event.stopPropagation()"
+      onerror="this.onerror=null;this.src='${defaultAvatar(s.s)}'">`;
+  }
+  return { load, img, bigSrc, defaultAvatar };
+})();
+function openPhoto(name) {
+  const s = STUDENTS[name] || {};
+  const ovl = document.getElementById('photo-ovl');
+  ovl.querySelector('img').src = Photos.bigSrc(name);
+  ovl.querySelector('img').onerror = function () { this.onerror = null; this.src = Photos.defaultAvatar(s.s); };
+  ovl.querySelector('.cap').innerHTML = esc(name) + `<span class="sub">고${s.g} · ${s.s}${s.rt !== undefined ? ' · 출석 ' + s.rt + '%' : ''}</span>`;
+  ovl.classList.add('show');
+}
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function josaEul(word) {
+  if (!word) return '를';
+  const code = word.charCodeAt(word.length - 1) - 0xAC00;
+  if (code < 0 || code > 11171) return '를';
+  return code % 28 === 0 ? '를' : '을';
+}
+function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2800); }
+function logAccess(teacher, page) {
+  if (!teacher) return;
+  try { const k = 'lastlog_' + page, n = Date.now(); if (n - (+(localStorage.getItem(k) || 0)) < 1800000) return; localStorage.setItem(k, String(n)); } catch (e) {}
+  fetch(REST + '/access_log', { method: 'POST', headers: Object.assign({ 'Prefer': 'return=minimal' }, H), body: JSON.stringify({ teacher, page }) }).catch(() => {});
+}
+
+/* ===== 교사 풀 (섬김 설문 기준 배정 가능 19명) ===== */
+const TEACHER_POOL = [
+  { n: '박승복', t: '헬퍼 (담임과 함께)', careOnly: true },
+  { n: '오은규', t: '헬퍼 (담임과 함께)', careOnly: true },
+  { n: '이승헌', t: '헬퍼 (담임과 함께)', careOnly: true },
+  { n: '최희승', t: '특별반 담당' },
+  { n: '전성희', t: '담임 · 2026 고3-2 담임' },
+  { n: '이윤정', t: '담임 · 2026 2반 교사1' },
+  { n: '김광현', t: '담임 · 2026 5반 교사1' },
+  { n: '양지현', t: '담임 · 2026 고3-4 담임' },
+  { n: '정유빈', t: '담임 · 2026 3반 교사1' },
+  { n: '변희원', t: '담임 · 2026 고3-4 교사2' },
+  { n: '김성혁', t: '담임 · 새로 맡음' },
+  { n: '김세혁', t: '담임 · 새로 맡음' },
+  { n: '두나래', t: '담임 · 새로 맡음' },
+  { n: '이화영', t: '담임 · 새로 맡음 · 고3 희망' },
+  { n: '김다은', t: '담임 · 새로 맡음' },
+  { n: '김현진', t: '담임 · 새로 맡음' },
+  { n: '유은희', t: '담임 · 새로 맡음' },
+  { n: '박진호', t: '담임 · 새로 맡음' },
+  { n: '송가원', t: '담임 · 새로 맡음' },
+  { n: '고은솔', t: '담임 · 2026 1반 교사2' },
+];
+// 반 배정과 무관한 특별 사역 — 허브·보드 상단에 안내용으로만 표시
+const SPECIAL_ROLES = [];
+// 대가족: 고1·2 혼합반은 홀짝 두 반씩(1·2 / 3·4 / 5·6) 한 대가족, 고3은 전체 4반이 하나의 대가족
+const FAMILIES = {}; // 2027: 대가족 미정
+const FAMILY_LABEL = { a: '1·2반', b: '3·4반', c: '5·6반', d: '고3 전체 4개 반' };
+const FAMILY_NUM = { a: 1, b: 2, c: 3, d: 4 };
+const FAMILY_ORDER = ['a', 'b', 'c', 'd'];
+const TEACHER_NAMES = TEACHER_POOL.map(x => x.n);
+// 케어 전담(담임 제외) — 이 반의 유일한 교사가 되어서는 안 됨
+const CARE_ONLY = new Set(TEACHER_POOL.filter(x => x.careOnly).map(x => x.n));
+// 교사↔학생 분리 (해당 학생이 있는 반에 배치 시 경고)
+const TEACHER_SEP = [['오은규', '오은수'], ['김주영', '홍기진']];
+let APPS = []; // lineup_applications
+function toggleStudioExtra() {
+  const el = document.getElementById('studio-extra');
+  const btn = document.getElementById('studio-extra-toggle');
+  const open = el.style.display === 'none';
+  el.style.display = open ? '' : 'none';
+  btn.textContent = open ? '▾ 라인업 기능 접기' : '▸ 라인업 기능 펼치기';
+}
+const TCH_EXPANDED = new Set(); // 펼쳐진 반 이름들 (기본: 전체 접힘)
+function toggleTchDetails(clsNm) {
+  TCH_EXPANDED.has(clsNm) ? TCH_EXPANDED.delete(clsNm) : TCH_EXPANDED.add(clsNm);
+  render();
+}
+
+/* ═══ 교사 자동배치 알고리즘 ═══
+   우선순위: ① 본인 1·2·3지망 → ② 상호 지명(서로를 동역자로 적은 경우) → ③ 강점/도움 보완·성향 궁합
+   mutualPartner=55: 상대가 최소 2지망(55)은 받는 상황에서만 "함께"가 "각자 1지망"을 이김.
+   상대가 무지망(0)이 되어야 함께할 수 있는 상황에서는 "각자 1지망"이 항상 이겨 ①이 ②를 압도하도록 함. */
+const T_SCORE = { c1: 100, c2: 55, c3: 25, mutualPartner: 55, oneWayPartner: 15, needMatch: 4, traitCombo: 6, onlyChoice: 12 };
+const TRAIT_COMPLEMENT = [['p_lead', 'p_support'], ['p_energy', 'p_steady'], ['p_listen', 'p_action']]; // 협업 성향 상호보완 궁합
+const COLLAB_CONSISTENT = ['c_role', 'c_together', 'c_freq', 'c_simple']; // 협업 방식 일치 시 소폭 가점
+function parsePartnerNames(s) { return (s || '').split(/[,·]+/).map(x => x.trim()).filter(Boolean); }
+function setOf(s) { return new Set((s || '').split(',').filter(Boolean)); }
+// 1지망끼리 정면 충돌(같은 반을 둘 다 1지망)할 때, 2·3지망 등 대안이 전혀 없는 사람(단일지망)을
+// 대안이 있는 사람보다 우선하기 위한 소폭 가점. c1-c2 격차(45)보다 훨씬 작아 지망 등급 순위는 절대 안 뒤집음.
+function choiceScore(app, cls) {
+  if (!app) return 0;
+  if (app.choice1 === cls) return T_SCORE.c1 + ((!app.choice2 && !app.choice3) ? T_SCORE.onlyChoice : 0);
+  if (app.choice2 === cls) return T_SCORE.c2;
+  if (app.choice3 === cls) return T_SCORE.c3;
+  return 0;
+}
+function choiceRank(app, cls) {
+  if (!app || !cls) return '무지망';
+  if (app.choice1 === cls) return '1지망'; if (app.choice2 === cls) return '2지망'; if (app.choice3 === cls) return '3지망';
+  return '무지망';
+}
+// 지망 목록에 없는 반에 배치된 경우, "무지망"(달성 실패처럼 보임) 대신 "이 배치는 의도된 학생지정 배치"임을 알리는 표시로 보여줌
+function rankLabel(rank) { return rank === '무지망' ? '학생지정 배치' : rank; }
+function partnerBonus(a, appA, b, appB) {
+  const aWantsB = appA && parsePartnerNames(appA.partner).includes(b);
+  const bWantsA = appB && parsePartnerNames(appB.partner).includes(a);
+  if (aWantsB && bWantsA) return T_SCORE.mutualPartner;
+  if (aWantsB || bWantsA) return T_SCORE.oneWayPartner;
+  return 0;
+}
+function isMutual(a, appA, b, appB) {
+  return !!(appA && appB && parsePartnerNames(appA.partner).includes(b) && parsePartnerNames(appB.partner).includes(a));
+}
+function pairComplementScore(a, b) {
+  if (!a || !b) return 0;
+  let s = 0;
+  const aNeeds = setOf(a.needs), bNeeds = setOf(b.needs), aStr = setOf(a.strengths), bStr = setOf(b.strengths);
+  for (const n of aNeeds) if (bStr.has(n)) s += T_SCORE.needMatch;
+  for (const n of bNeeds) if (aStr.has(n)) s += T_SCORE.needMatch;
+  const aTr = setOf(a.partner_traits), bTr = setOf(b.partner_traits);
+  for (const [x, y] of TRAIT_COMPLEMENT) if ((aTr.has(x) && bTr.has(y)) || (aTr.has(y) && bTr.has(x))) s += T_SCORE.traitCombo;
+  const aCo = setOf(a.collab_types), bCo = setOf(b.collab_types);
+  if ((aCo.has('c_mentor') && bCo.has('c_mentee')) || (aCo.has('c_mentee') && bCo.has('c_mentor'))) s += T_SCORE.traitCombo;
+  for (const c of COLLAB_CONSISTENT) if (aCo.has(c) && bCo.has(c)) s += T_SCORE.traitCombo / 2;
+  return s;
+}
+function teacherHardOk(t, cls) {
+  const stuSet = new Set(cls.students);
+  return !TEACHER_SEP.some(([tt, ss]) => tt === t && stuSet.has(ss));
+}
+function classCapacities(classes, poolLen) {
+  const cap = {};
+  for (const c of classes) cap[c.nm] = c.nm.startsWith('고3') ? 1 : 2;
+  const base = Object.values(cap).reduce((a, b) => a + b, 0);
+  const extra = Math.max(0, poolLen - base);
+  if (extra > 0) {
+    const g3 = classes.filter(c => c.nm.startsWith('고3'))
+      .map(c => ({ nm: c.nm, la: c.students.filter(n => STUDENTS[n] && STUDENTS[n].la).length }))
+      .sort((a, b) => b.la - a.la);
+    for (let i = 0; i < extra && i < g3.length; i++) cap[g3[i].nm]++;
+  }
+  return cap;
+}
+function autoAssignTeachers() {
+  snapshot();
+  const classes = data().classes;
+  const appMap = {}; APPS.forEach(a => { appMap[a.teacher] = a; });
+  const cap = classCapacities(classes, TEACHER_NAMES.length);
+  for (const c of classes) c.teachers = [];
+  const remaining = {}; for (const c of classes) remaining[c.nm] = cap[c.nm];
+
+  function totalScore() {
+    let s = 0;
+    for (const c of classes) {
+      const ts = c.teachers;
+      for (let i = 0; i < ts.length; i++) {
+        s += choiceScore(appMap[ts[i]], c.nm);
+        for (let j = i + 1; j < ts.length; j++) s += partnerBonus(ts[i], appMap[ts[i]], ts[j], appMap[ts[j]]) + pairComplementScore(appMap[ts[i]], appMap[ts[j]]);
+      }
+    }
+    return s;
+  }
+  function marginalScore(t, cls) {
+    const a = appMap[t];
+    let s = choiceScore(a, cls.nm);
+    for (const other of cls.teachers) s += partnerBonus(t, a, other, appMap[other]) + pairComplementScore(a, appMap[other]);
+    return s;
+  }
+  // 1) 개인 단위로 순서대로 배치 — 상호 지명이라도 강제로 묶지 않음 (①본인지망이 ②상호지명보다 먼저 반영되도록).
+  //    상호 지명이 있는 사람을 먼저 처리해 그 인연이 형성될 기회를 주되, 실제 배치는 marginalScore(①②③ 합산)가 결정.
+  const hasMutualSignal = t => { const a = appMap[t]; return !!(a && parsePartnerNames(a.partner).some(p => isMutual(t, a, p, appMap[p]))); };
+  const order = TEACHER_NAMES.slice().sort((a, b) => (hasMutualSignal(b) - hasMutualSignal(a)) || ((appMap[b] ? 1 : 0) - (appMap[a] ? 1 : 0)));
+  const failed = [];
+  for (const t of order) {
+    let best = null;
+    for (const c of classes) {
+      if (remaining[c.nm] <= 0) continue;
+      if (!teacherHardOk(t, c)) continue;
+      const sc = marginalScore(t, c);
+      if (!best || sc > best.score) best = { cls: c, score: sc };
+    }
+    if (!best) { failed.push([t]); continue; }
+    best.cls.teachers.push(t);
+    remaining[best.cls.nm]--;
+  }
+
+  // 2) 지역탐색 — 전원이 스왑 대상 (본인지망이 더 크면 상호지명 짝에서도 풀려나와야 하므로 제외하지 않음)
+  function individualSwapPass() {
+    let improved = true, any = false, guard = 0;
+    while (improved && guard++ < 300) {
+      improved = false;
+      outer:
+      for (const c1 of classes) for (const c2 of classes) {
+        if (c1 === c2) continue;
+        for (const t1 of c1.teachers.slice()) {
+          for (const t2 of c2.teachers.slice()) {
+            if (!teacherHardOk(t1, c2) || !teacherHardOk(t2, c1)) continue;
+            const before = totalScore();
+            c1.teachers = c1.teachers.filter(x => x !== t1).concat([t2]);
+            c2.teachers = c2.teachers.filter(x => x !== t2).concat([t1]);
+            if (totalScore() > before) { improved = true; any = true; break outer; }
+            c1.teachers = c1.teachers.filter(x => x !== t2).concat([t1]);
+            c2.teachers = c2.teachers.filter(x => x !== t1).concat([t2]);
+          }
+        }
+      }
+    }
+    return any;
+  }
+  function blockSwapPass() {
+    let improved = true, any = false, guard = 0;
+    while (improved && guard++ < 200) {
+      improved = false;
+      outer2:
+      for (const c1 of classes) for (const c2 of classes) {
+        if (c1 === c2) continue;
+        if (c1.teachers.length === 0 || c1.teachers.length !== c2.teachers.length) continue;
+        if (!c1.teachers.every(t => teacherHardOk(t, c2)) || !c2.teachers.every(t => teacherHardOk(t, c1))) continue;
+        const before = totalScore();
+        const tmp = c1.teachers; c1.teachers = c2.teachers; c2.teachers = tmp;
+        if (totalScore() > before) { improved = true; any = true; break outer2; }
+        const tmp2 = c1.teachers; c1.teachers = c2.teachers; c2.teachers = tmp2;
+      }
+    }
+    return any;
+  }
+  let round = 0, keepGoing = true;
+  while (keepGoing && round++ < 20) {
+    const i1 = individualSwapPass();
+    const i2 = blockSwapPass();
+    keepGoing = i1 || i2;
+  }
+
+  markDirty(); render();
+  showTeacherReport(appMap, failed);
+}
+function confirmAutoAssignTeachers() {
+  if (!confirm('현재 반의 교사 배치를 모두 지우고, 지망·상호지명·강점보완 기준으로 새로 자동배치할까요?\n(실행취소 가능)')) return;
+  autoAssignTeachers();
+}
+function showTeacherReport(appMap, failedUnits) {
+  const rankCount = { '1지망': 0, '2지망': 0, '3지망': 0, '무지망': 0 };
+  const rows = [];
+  for (const c of data().classes) {
+    for (const t of c.teachers) {
+      const a = appMap[t];
+      const rank = choiceRank(a, c.nm);
+      rankCount[rank]++;
+      const mates = c.teachers.filter(x => x !== t);
+      const mutualWith = mates.filter(m => isMutual(t, a, m, appMap[m]));
+      rows.push({ teacher: t, cls: c.nm, rank, mutualWith });
+    }
+  }
+  rows.sort((a, b) => a.cls.localeCompare(b.cls, 'ko') || a.teacher.localeCompare(b.teacher, 'ko'));
+  const rankBadge = { '1지망': 'ok', '2지망': 'ok', '3지망': 'rest', '무지망': 'talk' };
+  const body = document.getElementById('tchreport-body');
+  body.innerHTML = `
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px">지망 달성: 1지망 <b>${rankCount['1지망']}</b> · 2지망 <b>${rankCount['2지망']}</b> · 3지망 <b>${rankCount['3지망']}</b> · 학생지정 배치 <b>${rankCount['무지망']}</b> (총 ${rows.length}명)</div>
+    <div style="overflow-x:auto"><table class="app-table"><thead><tr><th>선생님</th><th>배치</th><th>지망</th><th>상호 지명</th><th>💪 강점</th><th>🙏 도움 필요</th><th>🤝 함께하고 싶은 동역자</th></tr></thead>
+    <tbody>${rows.map(r => { const a = appMap[r.teacher]; return `<tr><td style="font-weight:800;color:var(--ink);white-space:nowrap">${esc(r.teacher)}</td><td style="white-space:nowrap">${esc(r.cls)}</td>
+      <td><span class="st-tag st-${rankBadge[r.rank]}">${rankLabel(r.rank)}</span></td>
+      <td>${r.mutualWith.length ? '🤝 ' + r.mutualWith.map(esc).join(', ') : ''}</td>
+      <td>${a ? esc(traitNames(a.strengths)) : ''}</td>
+      <td>${a ? esc(traitNames(a.needs)) : ''}</td>
+      <td>${a ? esc(traitNames(a.partner_traits)) : ''}</td></tr>`; }).join('')}</tbody></table></div>
+    ${failedUnits && failedUnits.length ? `<div class="warn-banner show" style="margin-top:10px">⚠️ 자리가 부족해 배치 실패: ${failedUnits.map(u => u.join('+')).join(' · ')} — 반 추가 또는 정원 조정이 필요합니다.</div>` : ''}`;
+  document.getElementById('tchreport-ovl').classList.add('show');
+}
+
+/* ===== 상태 ===== */
+let MY = null;
+let DRAFT = null;      // { id, name, status, data }
+let UNDO = [];
+let SELECTED = null;
+let DIRTY = false;
+let VIEW = 'hub';
+const POOL = '__pool__';
+
+/* ===== 뷰 전환 + 프로세스 허브 ===== */
+function setView(v) {
+  VIEW = v;
+  document.getElementById('hub-root').style.display = v === 'hub' ? '' : 'none';
+  document.getElementById('board-root').style.display = v === 'board' ? '' : 'none';
+  document.getElementById('apps-root').style.display = v === 'apps' ? '' : 'none';
+  document.getElementById('match-root').style.display = v === 'match' ? '' : 'none';
+  if (v === 'hub') renderHub();
+  if (v === 'board') renderSpecialRoles();
+  if (v === 'apps') renderApps();
+  if (v === 'match') renderMatch();
+  window.scrollTo({ top: 0 });
+}
+function renderSpecialRoles() {
+  const el = document.getElementById('special-roles-banner');
+  if (!el) return;
+  el.innerHTML = SPECIAL_ROLES.map(r => `<div class="special-role-tag">${r.role} — <b>${esc(r.n)}</b> <span>(${esc(r.note)}, 반 배정 대상 아님)</span></div>`).join('');
+}
+function applyUrl() { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'lineup-apply.html'; }
+function copyApplyUrl() {
+  const url = applyUrl();
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(
+    () => showToast('🔗 지망 페이지 링크 복사됨 — 카톡에 붙여넣어 공유하세요'),
+    () => { prompt('아래 링크를 복사하세요', url); });
+}
+function boardViewUrl() { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'lineup-board.html'; }
+function copyBoardViewUrl() {
+  const url = boardViewUrl();
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(
+    () => showToast('🔗 반 편성표 링크 복사됨 — 전체 교사에게 공유하세요 (읽기 전용, 확정본만 표시)'),
+    () => { prompt('아래 링크를 복사하세요', url); });
+}
+async function publishDraftUrl() {
+  if (!DRAFT) { showToast('❓ 불러온 초안이 없습니다'); return; }
+  if (DIRTY) { if (!confirm('저장하지 않은 변경이 있습니다. 저장 후 발행할까요?')) return; await saveDraft(false); }
+  try { await LDB.setFinal(DRAFT.id); } catch (e) { showToast('⚠️ 발행 실패 — ' + ldbErrorText(e)); return; }
+  DRAFT.status = 'final';
+  await loadDraftList(DRAFT.id);
+  const url = boardViewUrl() + '?d=' + encodeURIComponent(DRAFT.id);
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(
+    () => showToast('🔗 "' + DRAFT.name + '" 링크 복사됨 — 전체 교사에게 공유하세요 (로그인 필요)'),
+    () => { prompt('아래 링크를 복사하세요', url); });
+}
+/* ===== 단계 진행 상태 (Supabase lineup_stages) ===== */
+let STAGE_STATUS = {};
+const STAGE_BADGE = { done: ['done', '✅ 완료'], now: ['now', '🔵 진행 가능'], future: ['future', '⚪ 예정'] };
+/* 2027 순서: 1 교사 현황 → 2 초기 학생 라인업 → 3 학생 세밀 조정(키 '6') → 4 교사 지망(키 '3·4') → 5 교사 배치 → 6 최종 배포(키 '7')
+   저장소 키는 그대로 두고 화면 번호만 바꾼다 */
+const STAGE_NEXT = { '1': ['2'], '2': ['6'], '6': ['3·4'], '3·4': ['5'], '5': ['7'] };
+const STAGE_REQUIRES = { '7': ['5', '6'] };
+const STAGE_LABEL = { '1': '1', '2': '2', '6': '3', '3·4': '4', '5': '5', '7': '6' };
+async function loadStageStatus() {
+  try {
+    const rows = await LDB.getStages();
+    STAGE_STATUS = {}; (rows || []).forEach(row => { STAGE_STATUS[row.key] = row.status; });
+  } catch (e) { console.warn(e); }
+}
+async function confirmStage(key) {
+  if (!confirm('"' + (STAGE_LABEL[key] || key) + '단계"를 확정하시겠습니까?\n다음 단계가 자동으로 열립니다 (필요하면 나중에 되돌릴 수 있어요).')) return;
+  try {
+    await LDB.setStage(key, 'done');
+    STAGE_STATUS[key] = 'done';
+    for (const next of (STAGE_NEXT[key] || [])) {
+      if (STAGE_STATUS[next] !== 'future') continue;
+      const requires = STAGE_REQUIRES[next] || [key];
+      if (requires.every(r => STAGE_STATUS[r] === 'done')) {
+        await LDB.setStage(next, 'now');
+        STAGE_STATUS[next] = 'now';
+      }
+    }
+    renderHub();
+  } catch (e) { alert('확정 실패: ' + ldbErrorText(e)); }
+}
+async function revertStage(key) {
+  if (!confirm('"' + (STAGE_LABEL[key] || key) + '단계" 확정을 취소하고 "진행 가능" 상태로 되돌리시겠습니까?\n(이미 자동으로 열린 다음 단계는 그대로 유지됩니다)')) return;
+  try {
+    await LDB.setStage(key, 'now');
+    STAGE_STATUS[key] = 'now';
+    renderHub();
+  } catch (e) { alert('되돌리기 실패: ' + ldbErrorText(e)); }
+}
+function renderHub() {
+  const el = document.getElementById('hub-steps');
+  if (!el) return;
+  const appCnt = APPS.length;
+  const steps = [
+    { n: '1', w: '~12/20(주일)', t: '선생님 현황 파악', d: '2027 교사 명단(26/12) 기준 — 담임 16명 · 특별반 담당 1명(최희승) · 헬퍼 3명. 이 밖의 선생님도 교사 배치 단계에서 이름으로 배치할 수 있습니다.',
+      acts: `` },
+    { n: '2', w: '12/20(주일)', t: '초기 학생 라인업 구성', d: '2027 진급 명단 79명(중3에서 올라오는 25명 포함)으로 학년 혼합 16반 + 특별반 초안을 만들었습니다. 특별반 학생은 보드에서 직접 옮겨 주세요. 출석률은 2026 3텀 누적값이고, 중3 출신은 출석률이 없습니다.',
+      acts: `<button class="sbtn primary" onclick="setView('board')">🧩 편성 보드 열기</button> <button class="sbtn" onclick="setView('board');setTimeout(openAuto,100)">⚙️ 자동 편성 다시 실행</button>` },
+    { n: '6', w: '12/21(월) ~ 12/22(화)', t: '학생 세밀 조정', d: '초안을 보고 학생을 미세 조정합니다. 편성 보드에서 학생 카드를 끌어 다른 반에 놓거나(모바일: 학생 탭 → 반 이름 탭), 명령 칸에 "이름 N반으로" · "이름1 이름2 교환"을 입력하세요. 같은 반이 되면 안 되는 학생이 한 반에 들어가면 보드에 경고가 뜹니다. 조정이 끝나면 확정해 주세요. 선생님들은 이 명단을 보고 지망합니다.',
+      acts: `<button class="sbtn primary" onclick="setView('board')">🧩 편성 보드 열기</button>` },
+    { n: '3·4', w: '12/23(수) ~ 12/25(금) 밤', t: '교사 지망 + 지원 정보 접수', d: `학생 세밀 조정이 끝난 명단을 보고 선생님들이 1~3지망 반과 강점·도움·동역자·맡고 싶은 학생·코멘트를 제출했습니다. <b>비공개(국장단만 열람)</b>.<br>최종 제출: <b>${appCnt}명</b> / 대상 ${TEACHER_POOL.length}명`,
+      acts: `<a class="sbtn" href="lineup-apply.html" target="_blank">↗ 지망 페이지 열기</a> <button class="sbtn primary" onclick="setView('apps')">🙋 지망 현황 보기</button>` },
+    { n: '5', w: '12/26(토) ~ 12/27(주일) 최종 결정', t: '교사 배치', d: '지망·지원 정보를 참고해 반마다 교사를 배치합니다 (반 카드의 [+ 교사] 또는 명령 "이름 N반 배치"). 배치가 끝나 보드에서 [✅ 확정]하면 아래 링크로 전체 교사가 확정본을 볼 수 있습니다.',
+      acts: `<button class="sbtn primary" onclick="setView('board')">👨‍🏫 보드에서 배치하기</button> <button class="sbtn" onclick="setView('apps')">🙋 지망 참고</button> <button class="sbtn" onclick="copyBoardViewUrl()">🔗 반 편성표 링크 복사 (전체 교사용)</button>` },
+    { n: '7', w: '12/28(월) ~ 1/3(주일) 발표', t: '최종 배포 · 새 텀 시작', d: '확정본을 기준으로 출석 입력·학생 정보 등 전체 시스템이 새 텀으로 전환됩니다. (원클릭 배포 기능 예정 — 확정 후 총무와 함께 반영)',
+      acts: `` },
+  ];
+  el.innerHTML = steps.map(s => {
+    const status = STAGE_STATUS[s.n] || 'future';
+    const badge = STAGE_BADGE[status];
+    const stageBtn = status === 'now' ? `<button class="sbtn ok" onclick="confirmStage('${s.n}')">✅ 이 단계 확정</button>`
+      : status === 'done' ? `<button class="sbtn" onclick="revertStage('${s.n}')">↩️ 확정 취소</button>` : '';
+    return `
+    <div class="step-card ${status}">
+      <div class="step-num">${STAGE_LABEL[s.n] || s.n}</div>
+      <div class="step-body">
+        <div class="st">${s.t} <span class="step-badge ${badge[0]}">${badge[1]}</span>${s.w ? ` <span class="step-when">📅 ${s.w}</span>` : ''}</div>
+        <div class="sd">${s.d}</div>
+        ${(s.acts || stageBtn) ? `<div class="step-actions">${s.acts}${stageBtn}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ===== 지망 데이터 ===== */
+async function loadApps() {
+  try { APPS = (await LDB.getApps()) || []; } catch (e) { console.warn(e); APPS = []; }
+}
+function appStars(clsNm) {
+  const first = APPS.filter(a => a.choice1 === clsNm).map(a => a.teacher);
+  const rest = APPS.filter(a => a.choice2 === clsNm || a.choice3 === clsNm).map(a => a.teacher);
+  return { first, rest };
+}
+const TRAIT_LBL = {
+  // 사역 영역 8은사 (신규 체계)
+  teach_word: '📖 말씀·GBS', teach_comm: '💬 눈높이 소통', care_one: '🤝 한 영혼 돌봄', care_welcome: '🌱 환대·회복',
+  spirit_pray: '🙏 기도·중보', spirit_model: '✨ 신앙 솔직 나눔', lead_event: '🎉 기획·행사', lead_admin: '📋 운영·연결',
+  // 협업 성향 6유형 (Q4②)
+  p_lead: '🧭 리더형', p_support: '🤲 서포터형', p_energy: '💡 에너지형', p_steady: '🌊 안정형', p_listen: '👂 경청형', p_action: '🔨 추진형',
+  // 협업 방식 6유형 (Q4③ — 역할구분·경험전수·운영리듬 3축)
+  c_role: '📋 역할분담', c_together: '🤝 구분없이 함께', c_mentor: '🌱 신입 이끌기 가능', c_mentee: '🧑‍🎓 배우고 싶음', c_freq: '💬 주중 소통 선호', c_simple: '⛪ 주일 중심',
+  // (구 키 호환)
+  c_alt: '🔄 교대인도', c_visit: '🏠 심방동행', c_pray: '🙏 동역기도', c_flex: '🌊 유연하게',
+  // 케어 리듬·연결 방식 (Q5 — 서술형: 현재 모습)
+  avail_yes: '🗓 주중 연결형', avail_some: '📱 가끔 연락형', avail_no: '⛪ 주일 집중형',
+  v_meal: '🍜 밥·카페', v_online: '💬 카톡·전화', v_act: '🎮 운동·게임', v_home: '🏠 가정심방', v_church: '⛪ 주일대화', v_gift: '✉️ 편지·간식',
+  // 구 키 호환
+  word: '📖 말씀·GBS', one2one: '🤝 원투원', visit: '🏠 심방', parent: '👨‍👩‍👧 학부모', newbie: '🌱 새친구', pray: '🙏 기도', event: '🎉 행사기획', worship: '🎵 찬양', admin: '📋 행정',
+};
+function traitNames(csv) { return (csv || '').split(',').filter(Boolean).map(k => TRAIT_LBL[k] || k).join(' '); }
+// a의 도움필요를 b의 강점이 채워주는 항목(bHelpsA), 반대로 a의 강점이 b의 도움필요를 채워주는 항목(aHelpsB)
+function needMatches(a, b) {
+  const aN = setOf(a.needs), bN = setOf(b.needs), aS = setOf(a.strengths), bS = setOf(b.strengths);
+  const bHelpsA = [...aN].filter(n => bS.has(n)).map(k => TRAIT_LBL[k] || k);
+  const aHelpsB = [...bN].filter(n => aS.has(n)).map(k => TRAIT_LBL[k] || k);
+  return { bHelpsA, aHelpsB };
+}
+function renderMatch() {
+  const body = document.getElementById('match-body');
+  const candidates = APPS.filter(a => a.partner_traits || a.strengths || a.needs).sort((a, b) => a.teacher.localeCompare(b.teacher, 'ko'));
+  const cards = candidates.map(a => {
+    const matches = APPS.filter(b => b.teacher !== a.teacher).map(b => {
+      const { bHelpsA, aHelpsB } = needMatches(a, b);
+      const score = bHelpsA.length + aHelpsB.length;
+      return { teacher: b.teacher, bHelpsA, aHelpsB, score };
+    }).filter(m => m.score > 0).sort((x, y) => y.score - x.score);
+    const rowsHtml = matches.map(m => {
+      const lines = [
+        m.bHelpsA.length ? `<div class="match-line receive"><span class="mi">🙏💪</span>${esc(m.teacher)}의 강점(${m.bHelpsA.map(esc).join(', ')})이 나를 채워줘요</div>` : '',
+        m.aHelpsB.length ? `<div class="match-line give"><span class="mi">💪🙏</span>나의 강점(${m.aHelpsB.map(esc).join(', ')})이 ${esc(m.teacher)}${josaEul(m.teacher)} 도와줄 수 있어요</div>` : '',
+      ].filter(Boolean).join('');
+      return `<div class="match-row"><div class="match-row-head"><span class="mn">${esc(m.teacher)}</span></div>${lines}</div>`;
+    }).join('');
+    return `<div class="match-card">
+      <div class="match-head">
+        <b>${esc(a.teacher)}</b>
+        ${a.strengths ? `<span class="match-want">💪 강점: ${traitNames(a.strengths)}</span>` : ''}
+        ${a.needs ? `<span class="match-want">🙏 도움받고 싶어요: ${traitNames(a.needs)}</span>` : ''}
+        ${a.partner_traits ? `<span class="match-want">🤝 함께하고 싶은 동역자: ${traitNames(a.partner_traits)}</span>` : ''}
+      </div>
+      ${matches.length ? `<div class="match-list">${rowsHtml}</div>` : `<div class="match-empty">강점·도움이 맞아떨어지는 선생님 없음(현재 제출 기준)</div>`}
+    </div>`;
+  }).join('');
+  body.innerHTML = `
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px">🙏💪 매칭 기준: 한쪽의 "도움받고 싶어요"를 다른쪽 "강점"이 채워주는 경우만 계산합니다. "함께하고 싶은 동역자"는 본인이 원하는 유형일 뿐 실제 성향을 뜻하지 않아 매칭 계산에는 포함하지 않고 정보로만 표시합니다.</div>
+    <div class="match-grid">${cards || '<div style="color:var(--muted)">아직 제출한 선생님이 없습니다</div>'}</div>
+    <div class="stat-wrap">
+      <div class="stat-heading">📊 전체 통계</div>
+      ${statBars('strengths', '💪', '강점이라고 한 부분 분포')}
+      ${statBars('needs', '🙏', '도움받고 싶다고 한 부분 분포')}
+      ${statBars('partner_traits', '🤝', '함께하고 싶은 동역자 분포')}
+    </div>`;
+}
+function tallyField(field) {
+  const counts = {};
+  for (const a of APPS) for (const k of setOf(a[field])) counts[k] = (counts[k] || 0) + 1;
+  return Object.entries(counts).sort((x, y) => y[1] - x[1]);
+}
+function statBars(field, icon, title) {
+  const total = APPS.filter(a => a[field]).length;
+  const tally = tallyField(field);
+  if (!tally.length) return '';
+  const max = tally[0][1];
+  const rows = tally.map(([k, n]) => `
+    <div class="stat-row">
+      <span class="stat-label">${esc(TRAIT_LBL[k] || k)}</span>
+      <div class="stat-bar"><div class="stat-bar-fill" style="width:${Math.round(n / max * 100)}%"></div></div>
+      <span class="stat-count">${n}명</span>
+    </div>`).join('');
+  return `<div class="stat-section"><div class="stat-title">${icon} ${title} <span class="stat-sub">(${total}명 제출)</span></div>${rows}</div>`;
+}
+function renderApps() {
+  const body = document.getElementById('apps-body');
+  const submitted = new Set(APPS.map(a => a.teacher));
+  const notYet = TEACHER_NAMES.filter(t => !submitted.has(t));
+  const byClass = (DRAFT ? data().classes : []).map(c => {
+    const { first, rest } = appStars(c.nm);
+    if (!first.length && !rest.length) return '';
+    return `<div style="margin-top:6px;font-size:12.5px"><b>${esc(c.nm)}</b> — ★ ${first.map(esc).join(', ') || '-'} · ☆ ${rest.map(esc).join(', ') || '-'}</div>`;
+  }).join('');
+  const rows = APPS.slice().sort((a, b) => a.teacher.localeCompare(b.teacher, 'ko')).map(a => `
+    <tr><td style="font-weight:800;color:var(--ink);white-space:nowrap">${esc(a.teacher)}</td>
+    <td style="white-space:nowrap">${esc(a.choice1 || '')}${a.choice2 ? ' → ' + esc(a.choice2) : ''}${a.choice3 ? ' → ' + esc(a.choice3) : ''}</td>
+    <td>${traitNames(a.strengths)}</td>
+    <td>${traitNames(a.needs)}</td>
+    <td>${esc(a.partner || '')}${a.partner_traits ? '<br><span style="color:var(--muted)">함께하고 싶은 동역자: ' + traitNames(a.partner_traits) + '</span>' : ''}${a.collab_types ? '<br><span style="color:var(--muted)">운영 방식: ' + traitNames(a.collab_types) + '</span>' : ''}${a.collab ? '<br><span style="color:var(--muted)">' + esc(a.collab) + '</span>' : ''}</td>
+    <td>${a.visit_avail ? traitNames(a.visit_avail) : ''}${a.visit_types ? '<br><span style="color:var(--muted)">' + traitNames(a.visit_types) + '</span>' : ''}${a.visit_etc ? '<br><span style="color:var(--muted)">기타: ' + esc(a.visit_etc) + '</span>' : ''}</td>
+    <td>${esc(a.wish || '')}${a.wish && a.comment ? '<br>' : ''}${esc(a.comment || '')}</td></tr>`).join('');
+  body.innerHTML = `
+    <div style="font-size:12.5px;color:var(--muted)">제출 ${APPS.length} / ${TEACHER_POOL.length}명</div>
+    ${byClass ? `<div style="margin-top:8px;padding:10px 12px;background:#f8fafc;border-radius:10px"><div style="font-size:11.5px;font-weight:800;color:var(--muted)">반별 지망 (★1지망 ☆2·3지망)</div>${byClass}</div>` : ''}
+    <div style="overflow-x:auto"><table class="app-table"><thead><tr><th>선생님</th><th>지망</th><th>💪 강점</th><th>🙏 도움 필요</th><th>🤝 동역자·협업</th><th>🏠 심방</th><th>학생 · 코멘트</th></tr></thead>
+    <tbody>${rows || '<tr><td colspan="7" style="color:var(--muted)">아직 제출이 없습니다</td></tr>'}</tbody></table></div>
+    <div style="margin-top:8px;font-size:12px;color:var(--muted)">⏳ 미제출: ${notYet.map(esc).join(' · ') || '없음'}</div>`;
+}
+
+/* ===== 교사 배치 ===== */
+function teacherHome(t) {
+  for (const c of data().classes) if ((c.teachers || []).includes(t)) return c.nm;
+  return null;
+}
+function assignTeacher(t, target) {
+  const c = data().classes.find(c => c.nm === target);
+  if (!c) { showToast('❓ 반을 찾을 수 없습니다: ' + target); return; }
+  snapshot();
+  for (const cc of data().classes) cc.teachers = (cc.teachers || []).filter(x => x !== t);
+  c.teachers.push(t);
+  markDirty(); render();
+  showToast('👨‍🏫 ' + t + ' → ' + target + ' 배치');
+}
+function unassignTeacher(t) {
+  if (!teacherHome(t)) { showToast(t + ' — 배치된 반이 없습니다'); return; }
+  snapshot();
+  for (const cc of data().classes) cc.teachers = (cc.teachers || []).filter(x => x !== t);
+  markDirty(); render();
+  showToast('↩️ ' + t + ' 배치 해제');
+}
+function assignFreeTeacher() {
+  const inp = document.getElementById('tch-free');
+  const n = (inp.value || '').trim();
+  if (!/^[가-힣]{2,4}$/.test(n)) { showToast('❓ 선생님 이름을 한글 2~4자로 입력해 주세요'); return; }
+  if (STUDENTS[n]) { showToast('❓ 학생 이름입니다: ' + n); return; }
+  assignTeacher(n, TCH_PICK_CLASS); inp.value = ''; closeModal('tch-ovl');
+  if (!TEACHER_NAMES.includes(n) && !DB_TEACHERS.includes(n)) {
+    LDB.addTeacher(n, '2027 교사').then(() => { DB_TEACHERS.push(n); showToast('👤 ' + n + ' 선생님을 명단에 추가했습니다 (지망·편성표 접속 가능)'); })
+      .catch(e => showToast('⚠️ 명단 추가 실패 — ' + ldbErrorText(e)));
+  }
+}
+let TCH_PICK_CLASS = null;
+let DB_TEACHERS = [];   // 저장소 teachers 탭 (새로 오신 선생님 등)
+LDB.listTeachers().then(ns => { DB_TEACHERS = ns || []; }).catch(() => {});
+function openTeacherPick(clsNm) {
+  TCH_PICK_CLASS = clsNm;
+  document.getElementById('tch-title').textContent = '👨‍🏫 ' + clsNm + ' — 교사 배치';
+  const { first, rest } = appStars(clsNm);
+  const cls = data().classes.find(c => c.nm === clsNm);
+  const stuSet = new Set(cls ? cls.students : []);
+  const pickList = TEACHER_POOL.concat(DB_TEACHERS.filter(n => !TEACHER_NAMES.includes(n)).map(n => ({ n, t: '교사' })));
+  document.getElementById('tch-pick').innerHTML = pickList.map(({ n, t }) => {
+    const home = teacherHome(n);
+    const sep = TEACHER_SEP.find(([tt, ss]) => tt === n && stuSet.has(ss));
+    const star = first.includes(n) ? '★ 1지망' : rest.includes(n) ? '☆ 지망' : '';
+    return `<div class="trow ${home && home !== clsNm ? 'off' : ''}" onclick="assignTeacher('${n}','${esc(clsNm)}');closeModal('tch-ovl')">
+      <span class="tn">${n}</span><span class="tt2">${t}${home ? ' · ' + (home === clsNm ? '이 반에 배치됨' : home + ' 배치됨') : ''}${sep ? ' · ⚠️ ' + sep[1] + ' 분리 필요' : ''}</span>
+      ${star ? `<span class="star">${star}</span>` : ''}
+    </div>`;
+  }).join('');
+  document.getElementById('tch-ovl').classList.add('show');
+}
+function teacherViols() {
+  const out = [];
+  for (const c of data().classes) {
+    const stuSet = new Set(c.students);
+    for (const t of (c.teachers || [])) {
+      for (const [tt, ss] of TEACHER_SEP) if (tt === t && stuSet.has(ss)) out.push(`${c.nm}: ${t}T↔${ss}`);
+    }
+  }
+  return out;
+}
+
+function data() { return DRAFT.data; }
+function snapshot() { UNDO.push(JSON.stringify(DRAFT.data)); if (UNDO.length > 80) UNDO.shift(); }
+function markDirty() { DIRTY = true; document.getElementById('studio-bar').classList.add('dirty'); }
+function clearDirty() { DIRTY = false; document.getElementById('studio-bar').classList.remove('dirty'); }
+window.addEventListener('beforeunload', e => { if (DIRTY) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ===== 드래프트 IO ===== */
+async function loadDraftList(selectId) {
+  let rows = [];
+  try { rows = (await LDB.listDrafts()) || []; } catch (e) { showToast('⚠️ 초안 목록을 불러오지 못했습니다 — ' + ldbErrorText(e)); }
+  const sel = document.getElementById('draft-sel');
+  sel.innerHTML = rows.map(d => `<option value="${d.id}">${d.status === 'final' ? '✅ ' : ''}${esc(d.name)} (${(d.updated_at || '').substring(5, 10)})</option>`).join('');
+  if (selectId) sel.value = selectId;
+  return rows;
+}
+async function pickDraft(id) {
+  if (DIRTY && !confirm('저장하지 않은 변경이 있습니다. 다른 초안을 불러올까요?')) { document.getElementById('draft-sel').value = DRAFT.id; return; }
+  let row = null;
+  try { row = await LDB.getDraft(id); } catch (e) { showToast('⚠️ ' + ldbErrorText(e)); return; }
+  if (!row) { showToast('초안을 찾을 수 없습니다'); return; }
+  DRAFT = row;
+  if (!DRAFT.data.constraints) DRAFT.data.constraints = { sep: [], keep: [] };
+  DRAFT.data.classes.forEach(c => { if (!Array.isArray(c.teachers)) c.teachers = []; });
+  if (!Array.isArray(DRAFT.data.pool)) DRAFT.data.pool = [];
+  UNDO = []; SELECTED = null; clearDirty();
+  render();
+  showToast('📂 "' + DRAFT.name + '" 불러옴');
+}
+async function saveDraft(saveAs) {
+  let id = DRAFT.id, name = DRAFT.name;
+  if (saveAs || !id) {
+    name = prompt('초안 이름', (DRAFT.name || '새 초안') + ' 사본');
+    if (!name) return;
+    id = 'D' + Date.now();
+  }
+  const row = { id, name, data: DRAFT.data, status: 'draft', updated_by: MY, updated_at: new Date().toISOString(), active: true };
+  try { await LDB.saveDraft(row); } catch (e) { showToast('⚠️ 저장 실패 — ' + ldbErrorText(e)); return; }
+  DRAFT.id = id; DRAFT.name = name;
+  clearDirty();
+  await loadDraftList(id);
+  showToast('💾 저장 완료 — ' + name);
+}
+async function finalizeDraft() {
+  if (!confirm('이 초안을 확정본으로 표시할까요?\n(다른 초안의 확정 표시는 해제됩니다)')) return;
+  if (DIRTY) await saveDraft(false);
+  try { await LDB.setFinal(DRAFT.id); DRAFT.status = 'final'; await loadDraftList(DRAFT.id); showToast('✅ 확정본으로 표시했습니다'); }
+  catch (e) { showToast('⚠️ 실패 — ' + ldbErrorText(e)); }
+}
+
+/* ===== 이동 로직 ===== */
+function findHome(name) {
+  for (const c of data().classes) if (c.students.includes(name)) return c.nm;
+  if (data().pool.includes(name)) return POOL;
+  return null;
+}
+function removeFrom(name) {
+  for (const c of data().classes) { const i = c.students.indexOf(name); if (i >= 0) { c.students.splice(i, 1); return; } }
+  const i = data().pool.indexOf(name); if (i >= 0) data().pool.splice(i, 1);
+}
+function moveStudent(name, target, silent) {
+  if (!STUDENTS[name]) { showToast('❓ 학생을 찾을 수 없습니다: ' + name); return false; }
+  const from = findHome(name);
+  const targetLabel = target === POOL ? '미배정' : target;
+  if (from === target) { if (!silent) showToast(name + ' — 이미 ' + targetLabel + '에 있습니다'); return false; }
+  snapshot();
+  removeFrom(name);
+  if (target === POOL) data().pool.push(name);
+  else {
+    const c = data().classes.find(c => c.nm === target);
+    if (!c) { UNDO.pop(); showToast('❓ 반을 찾을 수 없습니다: ' + target); return false; }
+    c.students.push(name);
+  }
+  markDirty();
+  if (!silent) showToast('➡️ ' + name + ' → ' + targetLabel);
+  render();
+  return true;
+}
+function swapStudents(a, b) {
+  const ha = findHome(a), hb = findHome(b);
+  if (!ha || !hb) { showToast('❓ 학생 위치를 찾을 수 없습니다'); return; }
+  if (ha === hb) { showToast('두 학생이 이미 같은 반입니다'); return; }
+  snapshot();
+  removeFrom(a); removeFrom(b);
+  const put = (n, t) => t === POOL ? data().pool.push(n) : data().classes.find(c => c.nm === t).students.push(n);
+  put(a, hb); put(b, ha);
+  markDirty();
+  showToast('🔄 ' + a + ' ↔ ' + b + ' 교환');
+  render();
+}
+function undoMove() {
+  if (!UNDO.length) { showToast('되돌릴 작업이 없습니다'); return; }
+  DRAFT.data = JSON.parse(UNDO.pop());
+  markDirty();
+  render();
+  showToast('↩️ 실행취소');
+}
+function addClass() {
+  const nm = prompt('새 반 이름 (예: 7반, 고3-5)');
+  if (!nm) return;
+  if (data().classes.some(c => c.nm === nm)) { showToast('이미 있는 반 이름입니다'); return; }
+  snapshot();
+  data().classes.push({ nm, students: [], teachers: [] });
+  markDirty(); render();
+}
+function removeClass(nm) {
+  const c = data().classes.find(c => c.nm === nm);
+  if (!c) return;
+  if (c.students.length) { showToast('반이 비어 있어야 삭제할 수 있습니다'); return; }
+  snapshot();
+  data().classes = data().classes.filter(x => x.nm !== nm);
+  markDirty(); render();
+}
+
+/* ===== 검증·집계 ===== */
+function classStats(students) {
+  let att = 0, la = 0, hi = 0, boys = 0; const g = { 1: 0, 2: 0, 3: 0 };
+  for (const n of students) {
+    const s = STUDENTS[n]; if (!s) continue;
+    if (s.la) la++; else att++;
+    if (!s.la && (s.rt || 0) >= 80) hi++;
+    if (s.s === '남') boys++;
+    g[s.g] = (g[s.g] || 0) + 1;
+  }
+  return { total: students.length, att, la, hi, boys, g };
+}
+function classSepViols(students) {
+  const set = new Set(students);
+  return (data().constraints.sep || []).filter(([a, b]) => set.has(a) && set.has(b));
+}
+function keepSplits() {
+  const out = [];
+  for (const grp of (data().constraints.keep || [])) {
+    const homes = new Set(grp.map(findHome).filter(h => h && h !== POOL));
+    if (homes.size > 1) out.push(grp);
+  }
+  return out;
+}
+
+/* ===== 렌더 ===== */
+function sortStudents(names) {
+  return names.slice().sort((a, b) => {
+    const sa = STUDENTS[a] || {}, sb = STUDENTS[b] || {};
+    const laA = sa.la ? 1 : 0, laB = sb.la ? 1 : 0;
+    if (laA !== laB) return laA - laB;
+    if (laA) return (sb.rt || 0) - (sa.rt || 0); // 장결자: 출석률 높은 순
+    return (sa.g || 0) - (sb.g || 0); // 출석자: 학년순
+  });
+}
+function stuCard(name, violNames) {
+  const s = STUDENTS[name] || {};
+  const rtCls = (s.rt || 0) >= 80 ? 'hi' : (s.rt || 0) >= 50 ? 'mid' : 'lo';
+  return `<div class="stu ${s.la ? 'la' : ''} ${SELECTED === name ? 'sel' : ''} ${violNames.has(name) ? 'violstu' : ''}"
+    draggable="true" data-name="${esc(name)}"
+    ondragstart="dragStart(event)" ondragend="dragEnd(event)" onclick="tapStu('${esc(name)}')">
+    ${Photos.img(name)}
+    <span class="n">${esc(name)}</span>
+    <span class="m">${s.g}${s.s}${s.la ? ' 🤍' : ''}</span>
+    <span class="rt ${rtCls}">${s.rt === undefined ? '' : s.rt + '%'}</span>
+  </div>`;
+}
+/* ===== 고1 신입생(중3 출신) 배치 확인 — 누락 방지용 대조표 ===== */
+function freshmenCheckHtml() {
+  const names = Object.keys(STUDENTS).filter(n => STUDENTS[n].g === 1 && !STUDENTS[n].ov);
+  const rows = names.map(n => ({ n, sx: STUDENTS[n].s || '', from: STUDENTS[n].c || '', home: findHome(n) }))
+    .sort((a, b) => a.from.localeCompare(b.from, 'ko') || a.n.localeCompare(b.n, 'ko'));
+  const placed = rows.filter(r => r.home && r.home !== POOL).length;
+  const body = rows.map((r, i) => {
+    const miss = !r.home || r.home === POOL;
+    const where = !r.home ? '누락' : r.home === POOL ? '미배정' : r.home;
+    return `<tr class="${miss ? 'miss' : ''}"><td class="no">${i + 1}</td><td>${esc(r.n)}</td><td class="sx ${r.sx === '남' ? 'm' : r.sx === '여' ? 'f' : ''}">${esc(r.sx)}</td><td>${esc(r.from.replace(/^중3\s*/, ''))}</td><td><b>${esc(where)}</b></td></tr>`;
+  }).join('');
+  return `<div class="fresh-check">
+    <div class="fresh-head">🆕 고1 신입생 배치 확인 <span>남 ${rows.filter(r => r.sx === '남').length} · 여 ${rows.filter(r => r.sx === '여').length} · 배치 ${placed} / ${rows.length}명${placed < rows.length ? ` · <b class="bad">빠진 학생 ${rows.length - placed}명</b>` : ' · 모두 배치됨'}</span></div>
+    <table><thead><tr><th class="no">#</th><th>이름</th><th>성별</th><th>중3 반</th><th>2027 반</th></tr></thead><tbody>${body}</tbody></table>
+  </div>`;
+}
+function render() {
+  const board = document.getElementById('board');
+  if (!DRAFT) return;
+  const allViol = [];
+  const violNameSet = new Set();
+  for (const c of data().classes) {
+    for (const [a, b] of classSepViols(c.students)) { allViol.push(`${c.nm}: ${a}↔${b}`); violNameSet.add(a); violNameSet.add(b); }
+  }
+  const cols = data().classes.map(c => {
+    const st = classStats(c.students);
+    const viols = classSepViols(c.students);
+    const stuSet = new Set(c.students);
+    const tchHtml = (c.teachers || []).map(t => {
+      const warn = TEACHER_SEP.some(([tt, ss]) => tt === t && stuSet.has(ss));
+      return `<span class="tch ${warn ? 'warn' : ''}" title="${warn ? '⚠️ 분리 필요 학생과 같은 반' : ''}">👨‍🏫 ${esc(t)}<button class="x" onclick="event.stopPropagation();unassignTeacher('${esc(t)}')">✕</button></span>`;
+    }).join('');
+    const tViol = (c.teachers || []).some(t => TEACHER_SEP.some(([tt, ss]) => tt === t && stuSet.has(ss)));
+    const tchExpanded = TCH_EXPANDED.has(c.nm);
+    const tchCards = (c.teachers || []).map(t => {
+      const a = APPS.find(x => x.teacher === t);
+      const rank = choiceRank(a, c.nm);
+      const rankCls = rank === '1지망' ? 'hi' : rank === '무지망' ? 'lo' : 'mid';
+      const choiceChain = a && (a.choice1 || a.choice2 || a.choice3)
+        ? [a.choice1, a.choice2, a.choice3].filter(Boolean).map(esc).join(' → ') : '';
+      const rows = [
+        choiceChain ? `<div class="tch-card-row pref"><span class="lbl">🙋 지망</span><span class="val">${choiceChain}</span></div>` : '',
+        a && a.strengths ? `<div class="tch-card-row str"><span class="lbl">💪 강점</span><span class="val">${esc(traitNames(a.strengths))}</span></div>` : '',
+        a && a.needs ? `<div class="tch-card-row need"><span class="lbl">🙏 도움받고 싶어요</span><span class="val">${esc(traitNames(a.needs))}</span></div>` : '',
+        a && a.partner_traits ? `<div class="tch-card-row trait"><span class="lbl">🤝 함께하고 싶은 동역자</span><span class="val">${esc(traitNames(a.partner_traits))}</span></div>` : '',
+      ].filter(Boolean).join('');
+      return `<div class="tch-card">
+        <div class="tch-card-head"><b>${esc(t)}</b><span class="tch-rank ${rankCls}">${rankLabel(rank)}</span></div>
+        ${rows || '<div class="tch-card-row"><span class="val" style="color:var(--muted)">지망 응답 없음</span></div>'}
+      </div>`;
+    }).join('');
+    const fam = FAMILIES[c.nm];
+    return { fam, html: `<div class="col ${viols.length || tViol ? 'viol' : ''}" data-target="${esc(c.nm)}"
+      ondragover="event.preventDefault();this.classList.add('droptarget')" ondragleave="this.classList.remove('droptarget')" ondrop="dropOn(event,'${esc(c.nm)}')">
+      <div class="col-head" onclick="tapCol('${esc(c.nm)}')">
+        <button class="col-del" onclick="event.stopPropagation();removeClass('${esc(c.nm)}')" title="빈 반 삭제">✕</button>
+        <div class="nm">${esc(c.nm)} <span style="font-size:11px;color:var(--muted);font-weight:600">${st.total}명</span><span class="move-here">여기로</span></div>
+        <div class="stats">출석 <b>${st.att}</b> · 장결 <b>${st.la}</b> · 80%+ <b>${st.hi}</b> · 남 <b>${st.boys}</b> · 학년 <b>${st.g[1] || 0}/${st.g[2] || 0}/${st.g[3] || 0}</b></div>
+        <div class="tch-row">${tchHtml}<button class="tch-add" onclick="event.stopPropagation();openTeacherPick('${esc(c.nm)}')">+ 교사</button></div>
+        ${tchCards ? `<div class="tch-toggle" onclick="event.stopPropagation();toggleTchDetails('${esc(c.nm)}')">${tchExpanded ? '▾ 교사 상세 접기' : '▸ 교사 상세 보기'}</div>${tchExpanded ? `<div class="tch-details">${tchCards}</div>` : ''}` : ''}
+        ${viols.length ? `<span class="viol-tag">🚫 분리 위반 ${viols.length}건</span>` : ''}
+      </div>
+      <div class="col-body">${sortStudents(c.students).map(n => stuCard(n, violNameSet)).join('') || '<div style="font-size:11px;color:#cbd5e1;text-align:center;padding:6px">비어 있음</div>'}</div>
+    </div>` };
+  });
+  const grouped = {}; for (const id of FAMILY_ORDER) grouped[id] = [];
+  const ungrouped = [];
+  for (const col of cols) { if (col.fam) grouped[col.fam].push(col.html); else ungrouped.push(col.html); }
+  let boardHtml = '';
+  for (const id of FAMILY_ORDER) {
+    if (!grouped[id].length) continue;
+    boardHtml += `<div class="fam-group fam-${id}">
+      <div class="fam-heading fam-${id}">🏠 대가족 ${FAMILY_NUM[id]} <span class="fam-sub">${esc(FAMILY_LABEL[id])}</span></div>
+      <div class="fam-cards">${grouped[id].join('')}</div>
+    </div>`;
+  }
+  if (ungrouped.length) boardHtml += `<div class="fam-cards" style="margin-top:4px">${ungrouped.join('')}</div>`;
+  const poolSt = classStats(data().pool);
+  boardHtml += `<div class="pool-section"><div class="col pool-col" data-target="${POOL}"
+    ondragover="event.preventDefault();this.classList.add('droptarget')" ondragleave="this.classList.remove('droptarget')" ondrop="dropOn(event,'${POOL}')">
+    <div class="col-head" onclick="tapCol('${POOL}')">
+      <div class="nm">📥 미배정 <span style="font-size:11px;color:var(--muted);font-weight:600">${poolSt.total}명</span><span class="move-here">여기로</span></div>
+    </div>
+    <div class="col-body">${sortStudents(data().pool).map(n => stuCard(n, violNameSet)).join('') || '<div style="font-size:11px;color:#cbd5e1;text-align:center;padding:6px">없음</div>'}</div>
+  </div></div>`;
+  boardHtml += freshmenCheckHtml();
+  board.innerHTML = boardHtml;
+  // 배너 (학생 분리 + 교사 하드제약)
+  const wb = document.getElementById('warn-banner');
+  const tv = teacherViols();
+  const warnParts = [];
+  if (allViol.length) warnParts.push('🚫 <b>분리 제약 위반:</b> ' + allViol.map(esc).join(' · '));
+  if (tv.length) warnParts.push('⚠️ <b>교사 하드제약:</b> ' + tv.map(esc).join(' · '));
+  if (warnParts.length) { wb.classList.add('show'); wb.innerHTML = warnParts.join('<br>'); }
+  else wb.classList.remove('show');
+  const ib = document.getElementById('info-banner');
+  const splits = keepSplits();
+  const missing = Object.keys(STUDENTS).filter(n => !STUDENTS[n].ov && !findHome(n));
+  const infoParts = [];
+  if (splits.length) infoParts.push('🤝 유지 그룹이 나뉘어 있음: ' + splits.map(g => g.join('+')).join(' · '));
+  if (missing.length) infoParts.push('📥 편성 누락: ' + missing.join(', '));
+  if (infoParts.length) { ib.classList.add('show'); ib.innerHTML = infoParts.map(esc).join('<br>'); }
+  else ib.classList.remove('show');
+  document.getElementById('undo-btn').disabled = !UNDO.length;
+  document.body.classList.toggle('selecting', !!SELECTED);
+}
+
+/* ===== 인터랙션 ===== */
+let DRAGGED = null;
+function dragStart(e) { DRAGGED = e.target.dataset.name; e.target.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', DRAGGED); } catch (err) {} }
+function dragEnd(e) { e.target.classList.remove('dragging'); document.querySelectorAll('.droptarget').forEach(el => el.classList.remove('droptarget')); }
+function dropOn(e, target) {
+  e.preventDefault();
+  document.querySelectorAll('.droptarget').forEach(el => el.classList.remove('droptarget'));
+  const name = DRAGGED || e.dataTransfer.getData('text/plain');
+  DRAGGED = null;
+  if (name) moveStudent(name, target);
+}
+function tapStu(name) {
+  SELECTED = SELECTED === name ? null : name;
+  render();
+}
+function tapCol(target) {
+  if (!SELECTED) return;
+  const n = SELECTED; SELECTED = null;
+  moveStudent(n, target);
+}
+
+/* ===== 명령 파서 ===== */
+function extractNames(txt) {
+  const names = [];
+  let s = txt;
+  for (const n of Object.keys(STUDENTS).sort((a, b) => b.length - a.length)) {
+    const i = s.indexOf(n);
+    if (i >= 0) { names.push(n); s = s.slice(0, i) + ' '.repeat(n.length) + s.slice(i + n.length); }
+  }
+  return names;
+}
+function matchClass(txt) {
+  const cands = data().classes.map(c => c.nm).sort((a, b) => b.length - a.length);
+  for (const nm of cands) if (txt.includes(nm)) return nm;
+  if (/미배정|풀|보류/.test(txt)) return POOL;
+  return null;
+}
+function runCmd() {
+  const inp = document.getElementById('cmd-input');
+  const txt = (inp.value || '').trim();
+  if (!txt) return;
+  if (/^(취소|되돌리기|undo)$/i.test(txt)) { undoMove(); inp.value = ''; return; }
+  // 교사 배치 명령: "이름 N반 배치" / "이름 배치 해제"
+  const tMatch = TEACHER_NAMES.slice().sort((a, b) => b.length - a.length).find(t => txt.includes(t));
+  if (tMatch && /(배치 *해제|해제)/.test(txt)) { unassignTeacher(tMatch); inp.value = ''; return; }
+  // 명단에 없는 선생님: "이름 N반 배치" (학생 이름이 아닐 때) / 배치된 선생님 해제
+  if (!tMatch) {
+    const assigned = data().classes.flatMap(c => c.teachers || []);
+    const aMatch = assigned.find(t => txt.includes(t));
+    if (aMatch && /(배치 *해제|해제)/.test(txt)) { unassignTeacher(aMatch); inp.value = ''; return; }
+    const m = txt.match(/^([가-힣]{2,4})\s+.*배치$/);
+    if (m && !STUDENTS[m[1]]) {
+      const tgt = matchClass(txt);
+      if (!tgt || tgt === POOL) { showToast('❓ 배치할 반을 찾지 못했습니다 — 예: "' + m[1] + ' 3반 배치"'); return; }
+      assignTeacher(m[1], tgt); inp.value = ''; return;
+    }
+  }
+  if (tMatch && /배치/.test(txt)) {
+    const tgt = matchClass(txt);
+    if (!tgt || tgt === POOL) { showToast('❓ 배치할 반을 찾지 못했습니다 — 예: "' + tMatch + ' 3반 배치"'); return; }
+    assignTeacher(tMatch, tgt); inp.value = ''; return;
+  }
+  const names = extractNames(txt);
+  const target = matchClass(txt);
+  if (names.length >= 2 && /(교환|서로 *바꿔|스왑|맞바꿔)/.test(txt)) { swapStudents(names[0], names[1]); inp.value = ''; return; }
+  if (names.length >= 2 && /(분리|떼어|떨어)/.test(txt)) {
+    snapshot(); data().constraints.sep.push([names[0], names[1]]); markDirty(); render();
+    showToast('🚫 분리 제약 추가: ' + names[0] + '↔' + names[1]); inp.value = ''; return;
+  }
+  if (names.length >= 2 && /(같이|함께|묶어)/.test(txt)) {
+    snapshot(); data().constraints.keep.push([names[0], names[1]]); markDirty(); render();
+    showToast('🤝 유지 제약 추가: ' + names[0] + '+' + names[1]); inp.value = ''; return;
+  }
+  if (names.length && target) {
+    let moved = 0;
+    for (const n of names) if (moveStudent(n, target, names.length > 1)) moved++;
+    if (names.length > 1) showToast('➡️ ' + moved + '명 → ' + (target === POOL ? '미배정' : target));
+    inp.value = ''; return;
+  }
+  if (names.length && !target) { showToast('❓ 옮길 반을 찾지 못했습니다 — 예: "' + names[0] + ' 3반으로"'); return; }
+  showToast('❓ 명령을 이해하지 못했습니다 — 힌트를 참고해 주세요');
+}
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('cmd-input').addEventListener('keydown', e => { if (e.key === 'Enter') runCmd(); });
+});
+
+/* ===== 제약 모달 ===== */
+function addConsFromInput(kind) {
+  const inp = document.getElementById('cons-input');
+  const names = extractNames(inp.value || '');
+  if (names.length < 2) { showToast('학생 이름을 2명 이상 정확히 입력해 주세요'); return; }
+  snapshot();
+  if (kind === 'sep') {
+    // 3명 이상이면 모든 쌍으로 등록
+    for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) data().constraints.sep.push([names[i], names[j]]);
+    showToast('🚫 분리 제약 추가: ' + names.join(' · '));
+  } else {
+    data().constraints.keep.push(names);
+    showToast('🤝 유지 제약 추가: ' + names.join('+'));
+  }
+  inp.value = '';
+  markDirty(); render(); openConstraints();
+}
+function openConstraints() {
+  const dl = document.getElementById('cons-names');
+  if (dl && !dl.children.length) dl.innerHTML = Object.keys(STUDENTS).sort((a, b) => a.localeCompare(b, 'ko')).map(n => `<option value="${n}">`).join('');
+  const sep = data().constraints.sep || [], keep = data().constraints.keep || [];
+  document.getElementById('sep-list').innerHTML = sep.map((p, i) =>
+    `<span class="pair sepp">${p.join('↔')}<button onclick="delCons('sep',${i})">✕</button></span>`).join('') || '<span style="font-size:12px;color:var(--muted)">없음</span>';
+  document.getElementById('keep-list').innerHTML = keep.map((p, i) =>
+    `<span class="pair keepp">${p.join('+')}<button onclick="delCons('keep',${i})">✕</button></span>`).join('') || '<span style="font-size:12px;color:var(--muted)">없음</span>';
+  document.getElementById('cons-ovl').classList.add('show');
+}
+function delCons(kind, i) {
+  snapshot();
+  data().constraints[kind].splice(i, 1);
+  markDirty(); render(); openConstraints();
+}
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+/* ===== 자동 편성 ===== */
+function openAuto() { document.getElementById('auto-ovl').classList.add('show'); }
+function autoPartition(pool, k, useHist) {
+  // KEEP 클러스터를 유닛으로 병합
+  const keep = (data().constraints.keep || []).map(g => g.filter(n => pool.includes(n))).filter(g => g.length > 1);
+  const inUnit = new Set(keep.flat());
+  const units = keep.map(g => [...g]);
+  for (const n of pool) if (!inUnit.has(n)) units.push([n]);
+  const sep = data().constraints.sep || [];
+  const sepBad = (n, arr) => arr.some(x => sep.some(([a, b]) => (a === n && b === x) || (b === n && a === x)));
+  const size = Math.ceil(pool.length / k);
+  const bins = Array.from({ length: k }, () => []);
+  const conf = (n, arr) => useHist ? arr.reduce((s, x) => s + (wasTogether(n, x) ? 1 : 0), 0) : 0;
+  const isHi = n => !STUDENTS[n].la && (STUDENTS[n].rt || 0) >= 80;
+  // 유닛 큰 것부터, 장결·성별·학년 균형 고려 배치
+  const cmpArr = (x, y) => { for (let i = 0; i < x.length; i++) { if (x[i] !== y[i]) return x[i] - y[i]; } return 0; };
+  units.sort((a, b) => b.length - a.length || (STUDENTS[a[0]].la ? 1 : 0) - (STUDENTS[b[0]].la ? 1 : 0));
+  for (const u of units) {
+    let best = null;
+    for (let i = 0; i < k; i++) {
+      const b = bins[i];
+      if (b.length + u.length > size + 1) continue;
+      if (u.some(n => sepBad(n, b.concat(u.filter(x => x !== n))))) continue;
+      const c = u.reduce((s, n) => s + conf(n, b), 0);
+      const la = b.filter(n => STUDENTS[n].la).length;
+      const hi = b.filter(isHi).length;
+      const boys = b.filter(n => STUDENTS[n].s === '남').length;
+      const g1 = b.filter(n => STUDENTS[n].g === 1).length;
+      const uLa = u.filter(n => STUDENTS[n].la).length;
+      const uHi = u.filter(isHi).length;
+      const score = [c, uLa ? la : 0, uHi ? hi : 0, Math.abs(boys - b.length / 2) + Math.abs(g1 - b.length / 2), b.length];
+      if (!best || cmpArr(score, best.score) < 0) best = { i, score };
+    }
+    if (!best) { // 사이즈 제한 완화 재시도
+      for (let i = 0; i < k; i++) {
+        const b = bins[i];
+        if (u.some(n => sepBad(n, b))) continue;
+        if (!best || b.length < bins[best.i].length) best = { i, score: [0] };
+      }
+    }
+    if (best) bins[best.i].push(...u);
+  }
+  // 개선 스왑 (이력 겹침 감소)
+  if (useHist) {
+    const unitMembers = new Set(keep.flat());
+    const totalConf = () => bins.reduce((s, b) => { let c = 0; for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) if (wasTogether(b[i], b[j])) c++; return s + c; }, 0);
+    let improved = true, guard = 0;
+    while (improved && guard++ < 200) {
+      improved = false;
+      outer:
+      for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) {
+        for (const a of [...bins[i]]) {
+          if (unitMembers.has(a)) continue;
+          for (const b2 of [...bins[j]]) {
+            if (unitMembers.has(b2)) continue;
+            const before = totalConf();
+            bins[i] = bins[i].filter(x => x !== a); bins[j] = bins[j].filter(x => x !== b2);
+            if (!sepBad(a, bins[j]) && !sepBad(b2, bins[i])) {
+              bins[j].push(a); bins[i].push(b2);
+              if (totalConf() < before) { improved = true; break outer; }
+              bins[j] = bins[j].filter(x => x !== a); bins[i] = bins[i].filter(x => x !== b2);
+            }
+            bins[i].push(a); bins[j].push(b2);
+          }
+        }
+      }
+    }
+  }
+  return bins;
+}
+function runAuto() {
+  const k12 = Math.max(1, +document.getElementById('auto-k12').value || 6);
+  const k3 = Math.max(0, +document.getElementById('auto-k3').value || 4);
+  const g3sep = document.getElementById('auto-g3sep').checked;
+  const all = Object.keys(STUDENTS).filter(n => !STUDENTS[n].ov);
+  snapshot();
+  let classes = [];
+  if (g3sep && k3 > 0) {
+    const g12 = all.filter(n => STUDENTS[n].g !== 3);
+    const g3 = all.filter(n => STUDENTS[n].g === 3);
+    autoPartition(g12, k12, true).forEach((b, i) => classes.push({ nm: (i + 1) + '반', students: sortRoster(b), teachers: [] }));
+    autoPartition(g3, k3, false).forEach((b, i) => classes.push({ nm: '고3-' + (i + 1), students: sortRoster(b), teachers: [] }));
+  } else {
+    autoPartition(all, k12, true).forEach((b, i) => classes.push({ nm: (i + 1) + '반', students: sortRoster(b), teachers: [] }));
+  }
+  DRAFT.data = { classes, pool: [], constraints: data().constraints };
+  markDirty();
+  closeModal('auto-ovl');
+  render();
+  showToast('⚙️ 자동 편성 완료 — 실행취소 가능');
+}
+function sortRoster(arr) {
+  return arr.slice().sort((a, b) => (STUDENTS[a].la ? 1 : 0) - (STUDENTS[b].la ? 1 : 0) || STUDENTS[a].g - STUDENTS[b].g || a.localeCompare(b, 'ko'));
+}
+
+/* ===== 인증 ===== */
+function fillSelect() {
+  const sel = document.getElementById('teacher-select');
+  sel.innerHTML = '<option value="">— 본인 이름 선택 —</option>' + ADMINS.slice().sort((a, b) => a.localeCompare(b, 'ko')).map(t => `<option value="${t}">${t}</option>`).join('');
+  const saved = localStorage.getItem('mock_teacher');
+  if (saved && ADMINS.includes(saved)) sel.value = saved;
+}
+function mockLogin() {
+  const pin = (document.getElementById('pin-input').value || '').trim();
+  const name = document.getElementById('teacher-select').value;
+  const err = document.getElementById('gate-err');
+  if (pin !== PRIVATE_KEY) { err.textContent = '❌ 접근 코드가 일치하지 않습니다'; return; }
+  if (!name) { err.textContent = '❌ 본인 이름을 선택해 주세요'; return; }
+  if (!ADMINS.includes(name)) { err.textContent = '🔒 이 페이지는 교육국장단만 사용할 수 있습니다.'; return; }
+  localStorage.setItem('mock_teacher', name);
+  localStorage.setItem('access_pin', pin);
+  showApp();
+}
+function logout() { localStorage.removeItem('mock_teacher'); location.reload(); }
+async function showApp() {
+  MY = localStorage.getItem('mock_teacher');
+  if (!MY || !ADMINS.includes(MY)) { document.getElementById('gate-root').style.display = ''; document.getElementById('app-root').style.display = 'none'; return; }
+  document.getElementById('gate-root').style.display = 'none';
+  document.getElementById('app-root').style.display = '';
+  document.getElementById('my-badge').textContent = MY;
+  logAccess(MY, 'lineup-studio');
+  if (!LDB.ready()) showToast('⚠️ 라인업 저장소가 아직 연결되지 않았습니다 (설정 전)');
+  await Promise.all([Photos.load().catch(() => {}), loadApps(), loadStageStatus()]);
+  const rows = await loadDraftList();
+  if (rows.length) await pickDraft(rows.find(d => d.status === 'final')?.id || rows[0].id);
+  else { DRAFT = { id: null, name: '새 초안', status: 'draft', data: { classes: [{ nm: '1반', students: [], teachers: [] }], pool: Object.keys(STUDENTS).filter(n => !STUDENTS[n].ov), constraints: { sep: [], keep: [] } } }; render(); }
+  setView('hub');
+}
+fillSelect();
+const savedPin = localStorage.getItem('access_pin');
+const savedName = localStorage.getItem('mock_teacher');
+if (savedPin === PRIVATE_KEY && savedName && ADMINS.includes(savedName)) showApp();
+document.getElementById('pin-input').addEventListener('keydown', e => { if (e.key === 'Enter') mockLogin(); });
+</script>
+</body>
+</html>

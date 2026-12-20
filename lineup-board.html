@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <link rel="icon" type="image/svg+xml" href="logo-runner.svg">
-<title>Runners 2027 · 반 편성표</title>
+<title>Runners 2026 · 반 편성표</title>
 <style>
   :root {
     --border: #e2e8f0; --ink: #0f172a; --body: #334155; --muted: #64748b; --accent: #7c3aed;
@@ -80,7 +80,7 @@
     <div class="gate-card">
       <div style="text-align:center;margin-bottom:14px"><img src="logo-runner.svg" alt="Runners" style="width:56px;height:56px;border-radius:14px"></div>
       <h1>🧩 반 편성표</h1>
-      <p class="sub">2027년 1번째 텀 — 확정 편성 (읽기 전용)</p>
+      <p class="sub">2026년 3번째 텀 — 확정 편성 (읽기 전용)</p>
       <input id="pin-input" type="password" placeholder="🔑 접근 코드" autocomplete="off">
       <select id="teacher-select"></select>
       <button onclick="mockLogin()">입장하기</button>
@@ -104,7 +104,6 @@
 
 <div id="toast"></div>
 
-<script src="lineup-db.js"></script>
 <script>
 const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg';
@@ -116,95 +115,101 @@ const ALL_TEACHERS = [
   '이윤정','정명경','전성희','박대철','이수지','정유빈','양지현','최희승','고은솔',
   '이승헌','조세경','김희원','박해니','이규리','김주영','오은규',
   '박진호','송가원',
-  '김현진','안강훈','김시내','정귀희','문석주','박정향',
-  '박승복','변희원','김성혁','김세혁','두나래','이화영','김다은','유은희'
+  '김현진','안강훈','김시내','정귀희','문석주','박정향'
 ];
 
 const STUDENTS = {
-  '곽지담':{g:1,s:'여',c:'중3 3-4반'},
-  '구서경':{g:1,s:'여',c:'중3 3-4반'},
-  '구은서':{g:1,s:'여',c:'중3 3-5반'},
-  '김다니엘A':{g:1,s:'남',c:'중3 3-2반'},
-  '김명민':{g:1,s:'남',c:'중3 3-3반'},
-  '김민찬':{g:1,s:'남',c:'중3 3-1반'},
-  '김서율':{g:1,s:'남',c:'중3 3-1반'},
-  '김온유':{g:1,s:'남',c:'중3 3-2반'},
-  '김윤지':{g:1,s:'여',c:'중3 3-5반'},
-  '김정익':{g:1,s:'남',c:'중3 3-3반'},
-  '김태율':{g:1,s:'남',c:'중3 3-2반'},
-  '명지호':{g:1,s:'남',c:'중3 3-3반'},
-  '박태희':{g:1,s:'여',c:'중3 3-4반'},
-  '백에스더':{g:1,s:'여',c:'중3 3-4반'},
-  '백찬영':{g:1,s:'남',c:'중3 3-3반'},
-  '신혜린':{g:1,s:'여',c:'중3 3-5반'},
-  '원주연':{g:1,s:'여',c:'중3 3-5반'},
-  '유재민':{g:1,s:'남',c:'중3 3-2반'},
-  '유하원':{g:1,s:'여',la:1,c:'중3 3-4반'},
-  '유하준':{g:1,s:'남',c:'중3 3-1반'},
-  '이애니':{g:1,s:'여',c:'중3 3-5반'},
-  '이재강':{g:1,s:'남',c:'중3 3-3반'},
-  '이준헌':{g:1,s:'남',c:'중3 3-1반'},
-  '최은우':{g:1,s:'남',c:'중3 3-2반'},
-  '한서진':{g:1,s:'남',c:'중3 3-1반'},
-  '고예나':{g:2,s:'여',rt:58,c:'고1 4반'},
-  '권하율':{g:2,s:'남',rt:88,c:'고1 5반'},
-  '김강은':{g:2,s:'여',rt:100,c:'고1 2반'},
-  '김강희':{g:2,s:'여',rt:0,la:1,c:'고1 3반'},
-  '김은':{g:2,s:'여',rt:0,la:1,c:'고1 5반'},
-  '김재원':{g:2,s:'남',la:1,c:'고1 4반'},
-  '김정록':{g:2,s:'남',rt:100,c:'고1 2반'},
-  '김한결':{g:2,s:'남',rt:100,c:'고1 3반'},
-  '나호윤':{g:2,s:'남',rt:83,c:'고1 6반'},
-  '박동하':{g:2,s:'남',rt:18,la:1,c:'고1 2반'},
-  '박민주':{g:2,s:'여',rt:0,la:1,c:'고1 2반'},
-  '박서연':{g:2,s:'여',c:'고1',ov:1},
-  '박시우':{g:2,s:'남',rt:0,la:1,c:'고1 6반'},
-  '박재영':{g:2,s:'남',rt:83,c:'고1 3반'},
-  '박지웅':{g:2,s:'남',rt:100,c:'고1 1반'},
-  '송준원':{g:2,s:'남',rt:55,c:'고1 4반'},
-  '안민혁':{g:2,s:'남',rt:80,c:'고1 2반'},
-  '오은수':{g:2,s:'여',rt:100,c:'고1 1반'},
-  '오현우':{g:2,s:'남',rt:100,c:'고1 4반'},
-  '윤성하':{g:2,s:'남',rt:100,c:'고1 5반'},
-  '이빛가온':{g:2,s:'남',rt:91,c:'고1 4반'},
-  '이서현':{g:2,s:'여',rt:9,la:1,c:'고1 1반'},
-  '이서후':{g:2,s:'여',rt:100,c:'고1 6반'},
-  '이소현':{g:2,s:'여',rt:0,la:1,c:'고1 1반'},
-  '이주형':{g:2,s:'여',rt:100,c:'고1 2반'},
-  '이하준':{g:2,s:'남',rt:0,la:1,c:'고1 6반'},
-  '정태율':{g:2,s:'남',rt:100,c:'고1 5반'},
-  '조한나':{g:2,s:'여',rt:67,c:'고1 3반'},
-  '최수지':{g:2,s:'여',rt:95,c:'고1 4반'},
-  '최유현':{g:2,s:'여',rt:50,c:'고1 6반'},
-  '최지은':{g:2,s:'여',rt:50,c:'고1 3반'},
-  '하어림':{g:2,s:'남',rt:0,la:1,c:'고1 4반'},
-  '하은유':{g:2,s:'여',rt:100,c:'고1 3반'},
-  '강은교':{g:3,s:'여',rt:100,c:'고2 5반'},
-  '김나현':{g:3,s:'여',rt:0,la:1,c:'고2 1반'},
-  '김도연':{g:3,s:'여',rt:100,c:'고2 6반'},
-  '김라일':{g:3,s:'남',rt:100,c:'고2 1반'},
-  '김유진':{g:3,s:'여',rt:0,la:1,c:'고2 5반'},
-  '김주하':{g:3,s:'여',rt:36,c:'고2 5반'},
-  '김채은':{g:3,s:'여',rt:36,c:'고2 1반'},
-  '민예원':{g:3,s:'여',rt:50,c:'고2 1반'},
-  '배유나':{g:3,s:'여',rt:0,la:1,c:'고2 3반'},
-  '양소희':{g:3,s:'여',rt:100,c:'고2 6반'},
-  '연해준':{g:3,s:'남',rt:100,c:'고2 4반'},
-  '원대연':{g:3,s:'남',rt:73,c:'고2 2반'},
-  '유나린':{g:3,s:'여',rt:36,c:'고2 5반'},
-  '유재희':{g:3,s:'여',rt:91,c:'고2 2반'},
-  '윤서희':{g:3,s:'여',rt:33,c:'고2 4반'},
-  '이가영':{g:3,s:'여',rt:91,c:'고2 1반'},
-  '이준호':{g:3,s:'남',rt:18,la:1,c:'고2 6반'},
-  '임태민':{g:3,s:'남',rt:0,la:1,c:'고2 5반'},
-  '장지현':{g:3,s:'여',rt:88,c:'고2 3반'},
-  '전지훈':{g:3,s:'남',rt:0,la:1,c:'고2 2반'},
-  '최민호':{g:3,s:'남',rt:67,c:'고2 3반'},
-  '홍기진':{g:3,s:'남',rt:100,c:'고2 6반'}
+  '강은교':{g:2,s:'여',rt:100,c:'셀2'},
+  '고예나':{g:1,s:'여',rt:58,c:'Sp1'},
+  '곽지원':{g:3,s:'남',rt:60,c:'셀9'},
+  '권하율':{g:1,s:'남',rt:88,c:'셀1'},
+  '김강은':{g:1,s:'여',rt:100,c:'셀12'},
+  '김강희':{g:1,s:'여',rt:0,la:1,c:'Sp3'},
+  '김나현':{g:2,s:'여',rt:0,la:1,c:'셀5'},
+  '김다은':{g:3,s:'여',rt:80,c:'셀9'},
+  '김도연':{g:2,s:'여',rt:100,c:'셀5'},
+  '김도헌':{g:3,s:'남',rt:0,la:1,c:'Sp6'},
+  '김라일':{g:2,s:'남',rt:100,c:'셀3'},
+  '김민채':{g:3,s:'여',rt:0,la:1,c:'Sp1'},
+  '김유진':{g:2,s:'여',rt:0,la:1,c:'Sp3'},
+  '김은':{g:1,s:'여',rt:0,la:1,c:'셀1'},
+  '김은우':{g:3,s:'여',rt:38,c:'셀8'},
+  '김재원':{g:1,s:'남',la:1,c:'Sp3'},
+  '김정록':{g:1,s:'남',rt:100,c:'셀7'},
+  '김주하':{g:2,s:'여',rt:36,c:'셀12'},
+  '김준수':{g:3,s:'남',rt:60,c:'셀3'},
+  '김채은':{g:2,s:'여',rt:36,c:'셀12'},
+  '김한결':{g:1,s:'남',rt:100,c:'셀6'},
+  '나정인':{g:3,s:'여',rt:80,c:'셀9'},
+  '나호윤':{g:1,s:'남',rt:83,c:'셀10'},
+  '명주원':{g:3,s:'남',rt:100,c:'셀2'},
+  '민예원':{g:2,s:'여',rt:50,c:'셀5'},
+  '박동하':{g:1,s:'남',rt:18,la:1,c:'셀11'},
+  '박민주':{g:1,s:'여',rt:0,la:1,c:'Sp5'},
+  '박서연':{g:1,s:'여',c:'Sp3',ov:1},
+  '박시우':{g:1,s:'남',rt:0,la:1,c:'Sp4'},
+  '박재영':{g:1,s:'남',rt:83,c:'셀10'},
+  '박지웅':{g:1,s:'남',rt:100,c:'셀6'},
+  '박지호':{g:3,s:'여',rt:95,c:'셀3'},
+  '박진서':{g:3,s:'여',rt:12,la:1,c:'Sp4'},
+  '배유나':{g:2,s:'여',rt:0,la:1,c:'셀10'},
+  '백결':{g:3,s:'남',rt:0,la:1,c:'Sp2'},
+  '서이수':{g:3,s:'여',rt:100,c:'셀1'},
+  '송성모':{g:3,s:'남',rt:0,la:1,c:'Sp1'},
+  '송준원':{g:1,s:'남',rt:55,c:'셀11'},
+  '심희은':{g:3,s:'여',rt:88,c:'셀8'},
+  '안민혁':{g:1,s:'남',rt:80,c:'셀3'},
+  '양소희':{g:2,s:'여',rt:100,c:'셀8'},
+  '양인혁':{g:3,s:'남',rt:100,c:'셀9'},
+  '연해준':{g:2,s:'남',rt:100,c:'셀2'},
+  '오은수':{g:1,s:'여',rt:100,c:'셀8'},
+  '오현우':{g:1,s:'남',rt:100,c:'셀4'},
+  '오희수':{g:3,s:'여',rt:0,la:1,c:'Sp5'},
+  '원대연':{g:2,s:'남',rt:73,c:'셀4'},
+  '유나린':{g:2,s:'여',rt:36,c:'셀2'},
+  '유재희':{g:2,s:'여',rt:91,c:'셀12'},
+  '윤서희':{g:2,s:'여',rt:33,c:'셀5'},
+  '윤성하':{g:1,s:'남',rt:100,c:'셀10'},
+  '이가영':{g:2,s:'여',rt:91,c:'셀11'},
+  '이빛가온':{g:1,s:'남',rt:91,c:'셀4'},
+  '이서현':{g:1,s:'여',rt:9,la:1,c:'Sp6'},
+  '이서후':{g:1,s:'여',rt:100,c:'셀6'},
+  '이소민':{g:3,s:'여',rt:27,c:'Sp6'},
+  '이소현':{g:1,s:'여',rt:0,la:1,c:'셀10'},
+  '이에녹':{g:3,s:'남',rt:100,c:'셀7'},
+  '이주형':{g:1,s:'여',rt:100,c:'셀10'},
+  '이준호':{g:2,s:'남',rt:18,la:1,c:'셀4'},
+  '이하준':{g:1,s:'남',rt:0,la:1,c:'Sp6'},
+  '임소명':{g:3,s:'여',rt:25,c:'Sp4'},
+  '임태민':{g:2,s:'남',rt:0,la:1,c:'셀6'},
+  '장세민':{g:3,s:'남',rt:0,la:1,c:'Sp5'},
+  '장지현':{g:2,s:'여',rt:88,c:'셀1'},
+  '전지훈':{g:2,s:'남',rt:0,la:1,c:'셀4'},
+  '정승빈':{g:3,s:'여',rt:100,c:'셀12'},
+  '정원영':{g:3,s:'남',rt:0,la:1,c:'Sp5'},
+  '정태율':{g:1,s:'남',rt:100,c:'셀7'},
+  '조강인':{g:3,s:'남',rt:33,c:'셀7'},
+  '조인상':{g:3,s:'여',rt:100,c:'셀2'},
+  '조한나':{g:1,s:'여',rt:67,c:'셀6'},
+  '조혁준':{g:3,s:'남',rt:0,la:1,c:'Sp2'},
+  '주성':{g:3,s:'남',rt:0,la:1,c:'셀9'},
+  '최가은':{g:3,s:'여',rt:62,c:'셀8'},
+  '최민호':{g:2,s:'남',rt:67,c:'셀7'},
+  '최서윤':{g:3,s:'여',rt:10,la:1,c:'Sp2'},
+  '최수지':{g:1,s:'여',rt:95,c:'셀11'},
+  '최승아':{g:3,s:'여',rt:0,la:1,c:'Sp1'},
+  '최유현':{g:1,s:'여',rt:50,c:'셀11'},
+  '최지윤':{g:3,s:'여',rt:10,la:1,c:'Sp2'},
+  '최지은':{g:1,s:'여',rt:50,c:'셀5'},
+  '하어림':{g:1,s:'남',rt:0,la:1,c:'Sp4'},
+  '하은유':{g:1,s:'여',rt:100,c:'셀1'},
+  '한채은':{g:3,s:'여',rt:100,c:'셀3'},
+  '홍기진':{g:2,s:'남',rt:100,c:'셀1'}
 };
 
-const SPECIAL_ROLES = [{ n: '오덕현', role: '🎵 예배국장 · 찬양팀장', note: '2027' }];
-const FAMILIES = {}; // 2027: 대가족 미정
+const SPECIAL_ROLES = [{ n: '오덕현', role: '🎵 찬양팀 지도교사', note: '이번 텀 한정' }];
+const FAMILIES = { '1반':'a','2반':'a', '3반':'b','4반':'b', '5반':'c','6반':'c',
+  '고3-1':'d','고3-2':'d','고3-3':'d','고3-4':'d' };
 const FAMILY_LABEL = { a: '1·2반', b: '3·4반', c: '5·6반', d: '고3 전체 4개 반' };
 const FAMILY_NUM = { a: 1, b: 2, c: 3, d: 4 };
 const FAMILY_ORDER = ['a', 'b', 'c', 'd'];
@@ -262,8 +267,8 @@ function renderBoard(data) {
   const ungrouped = [];
   for (const c of data.classes) { const fam = FAMILIES[c.nm]; if (fam) grouped[fam].push(c); else ungrouped.push(c); }
   let html = `<div class="famgroup-banner">
-    <div class="main">2027년 1번째 텀 · 학년 혼합 <b>16개 반</b> + <b>특별반</b></div>
-    <div class="sub">대가족 묶음은 아직 정하지 않았습니다</div>
+    <div class="main">🏠 이번 텀은 <b>대가족</b>이 <b>2개 반 · 4명 교사</b>로 구성됩니다</div>
+    <div class="sub">1·2반 / 3·4반 / 5·6반 — 홀짝 두 반씩 한 대가족 · 고3은 4개 반 전체가 하나의 대가족</div>
   </div>`;
   for (const id of FAMILY_ORDER) {
     if (!grouped[id].length) continue;
@@ -273,15 +278,18 @@ function renderBoard(data) {
     </div>`;
   }
   if (ungrouped.length) html += `<div class="fam-cards" style="margin-top:4px">${ungrouped.map(classCol).join('')}</div>`;
-  html += `<div style="margin:18px 2px;font-size:11.5px;color:#94a3b8">카드 = 이름 · 학년/성별 · 출석%(2026 3텀, 중3 출신은 없음). 노란 카드 = 🤍 장결.</div>`;
+  html += `<div style="margin:18px 2px;font-size:11.5px;color:#94a3b8">카드 = 이름 · 학년/성별 · 출석%(2학기). 노란 카드 = 🤍 장결.</div>`;
   html += special;
   wrap.innerHTML = html;
 }
 async function loadBoard() {
   try {
     const pinnedId = new URLSearchParams(location.search).get('d');
-    const row = await LDB.getFinal(pinnedId || '');
-    const rows = row ? [row] : [];
+    const q = pinnedId
+      ? '/lineup_drafts?id=eq.' + encodeURIComponent(pinnedId) + '&select=name,data'
+      : '/lineup_drafts?active=eq.true&status=eq.final&select=name,data&order=updated_at.desc&limit=1';
+    const r = await fetch(REST + q, { headers: H });
+    const rows = r.ok ? await r.json() : [];
     const vb = document.getElementById('ver-badge');
     if (pinnedId && rows[0]) { vb.textContent = '📌 ' + rows[0].name; vb.style.display = ''; }
     renderBoard(rows[0] ? rows[0].data : null);
