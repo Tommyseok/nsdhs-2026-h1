@@ -18,8 +18,10 @@
   var basePath = BASE ? new URL(BASE).pathname : '/';
   var CUR = location.pathname.indexOf(basePath) === 0 ? location.pathname.slice(basePath.length) : location.pathname.split('/').pop();
   if (!CUR) CUR = 'dashboard.html';
+  var STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 
   var P = {
+    phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M10.5 18.5h3"/>',
     home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/>',
     check: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
     users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.4 3.5 5.2"/>',
@@ -139,7 +141,10 @@
         '<div class="r-sheet-head"><b>전체 메뉴</b>' + (u ? '<span class="r-sheet-who">' + esc(u.name) + ' 선생님</span>' : '') +
           '<button type="button" class="r-sheet-close" data-r-close aria-label="닫기">' + ic('close', 18) + '</button></div>' +
         groups +
-        (u ? '<div class="r-sheet-foot"><button type="button" class="r-btn r-btn-ghost r-btn-block" data-r-logout>' + ic('logout', 18) + '로그아웃</button></div>' : '') +
+        ((u || !STANDALONE) ? '<div class="r-sheet-foot">' +
+          (STANDALONE ? '' : '<a class="r-btn r-btn-soft r-btn-block" href="' + BASE + 'install.html">' + ic('phone', 18) + '홈 화면에 앱 추가</a>') +
+          (u ? '<button type="button" class="r-btn r-btn-ghost r-btn-block" data-r-logout>' + ic('logout', 18) + '로그아웃</button>' : '') +
+          '</div>' : '') +
       '</div>';
 
     m.innerHTML = top + tabs + sheet;
@@ -206,4 +211,9 @@
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
+
+  // 오프라인 기본 화면(서비스 워커) — 사이트 루트의 sw.js
+  if ('serviceWorker' in navigator && BASE && location.protocol !== 'file:') {
+    window.addEventListener('load', function () { navigator.serviceWorker.register(BASE + 'sw.js').catch(function () {}); });
+  }
 })();
