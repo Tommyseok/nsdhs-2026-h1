@@ -280,6 +280,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="assets/janggyeol.js"></script>
 <script src="assets/runners-nav.js?v=6"></script>
 <script>
 /* ============================================================
@@ -438,7 +439,7 @@ function familyCells(famNum) {
 }
 
 // 장결(장기결석) 케어 대상 — Sp 특별반은 폐지했지만 라벨로 표시 (students.html STUDENTS의 la:1과 동일 명단)
-const JANGGYEOL = new Set(['김강희','김나현','김도헌','김민채','김유진','김은','김재원','박동하','박민주','박시우','박진서','배유나','백결','송성모','오희수','이서현','이소현','이준호','이하준','임태민','장세민','전지훈','정원영','조혁준','주성','최서윤','최승아','최지윤','하어림']); // students.html la:1 기준
+const JANGGYEOL = new Set(window.RUNNERS_JANGGYEOL || []); // assets/janggyeol.js 한 곳에서 관리
 function specialTag(name) {
   if (!JANGGYEOL.has(name)) return '';
   return '<span class="r-tag r-tag-note" title="장기결석(장결) 케어 대상" style="margin-left:5px">장결</span>';

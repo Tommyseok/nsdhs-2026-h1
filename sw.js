@@ -1,8 +1,9 @@
 /* Runners 서비스 워커
    - 페이지(HTML): 인터넷 먼저 → 안 되면 저장해 둔 화면 → 그것도 없으면 offline.html
    - 디자인 파일·아이콘·글꼴: 저장본을 바로 쓰고 뒤에서 새로 받아 둔다
+   - 장결 명단(assets/janggyeol.js): 고치면 바로 보이도록 인터넷 먼저
    - 데이터 요청(Supabase·Apps Script 등 다른 주소, GET 아닌 요청)은 건드리지 않는다 */
-var VERSION = 'runners-v3';
+var VERSION = 'runners-v4';
 var SHELL = [
   'offline.html',
   'assets/runners.css?v=4',
@@ -42,6 +43,14 @@ self.addEventListener('fetch', function (e) {
     }).catch(function () {
       return caches.match(pageKey(url)).then(function (hit) { return hit || caches.match('offline.html'); });
     }));
+    return;
+  }
+
+  if (same && /\/assets\/janggyeol\.js$/.test(url.pathname)) {
+    e.respondWith(fetch(req).then(function (res) {
+      if (res && res.ok) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put(req, copy); }); }
+      return res;
+    }).catch(function () { return caches.match(req); }));
     return;
   }
 
