@@ -4,232 +4,226 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
-<link rel="icon" type="image/svg+xml" href="logo-runner.svg">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="내수동 경주자 2026">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · 아웃팅 기록</title>
+<link rel="stylesheet" href="assets/runners.css?v=3">
 <style>
-  :root {
-    --bg: #0b0f17; --bg2: #111827; --card: #1e293b; --border: #334155;
-    --text: #e5e7eb; --muted: #94a3b8; --accent: #a78bfa; --accent2: #7c3aed;
-    --grade1: #fbbf24; --grade2: #60a5fa; --grade3: #34d399;
-    --ok: #10b981; --warn: #f59e0b; --danger: #ef4444;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  /* 아웃팅 기록 — 페이지 전용 (색은 runners.css 변수 사용) */
   html, body { overscroll-behavior-y: none; }
-  body {
-    margin: 0;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    background: linear-gradient(180deg, #0b0f17 0%, #0a0d14 100%);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "맑은 고딕", "Malgun Gothic", sans-serif;
-    line-height: 1.55; font-size: 15px; min-height: 100vh;
+  .o-lead { margin: 6px 0 0; font-size: 14px; color: var(--r-muted); font-weight: 500; line-height: 1.55; }
+  #my-cell-badge { margin-right: 6px; }
+
+  /* 입력 칸 (반 선택은 JS가 다시 그림) */
+  .form-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; }
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; min-width: 0; }
+  .field label { font-size: 13px; font-weight: 700; color: var(--r-ink2); }
+  .field input, .field select, .field textarea {
+    width: 100%; min-width: 0; background: var(--r-sunken); color: var(--r-ink); border: 1.5px solid transparent;
+    border-radius: 12px; padding: 12px 14px; font-size: 16px; transition: border-color .2s, background .2s;
   }
-  .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  .field input[type=date] { min-height: 48px; -webkit-appearance: none; appearance: none; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--r-accent); background: #fff; }
+  .field textarea { resize: vertical; min-height: 84px; line-height: 1.55; }
+  .field textarea::placeholder { color: var(--r-faint); }
+  .field .cell-fixed {
+    display: flex; align-items: center; min-height: 48px; background: var(--r-accent-soft); color: var(--r-accent-ink);
+    border-radius: 12px; padding: 12px 14px; font-size: 15px; font-weight: 800;
+  }
+  .post-empty { font-size: 14px; color: var(--r-muted); text-align: center; padding: 10px 4px; }
 
-  /* ============== Gate ============== */
-  .gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 20px; background: linear-gradient(135deg, #0b0f17 0%, #1e1b3a 100%); }
-  .gate-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 32px 28px; max-width: 460px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
-  .gate-card .lock { font-size: 48px; text-align: center; margin-bottom: 16px; }
-  .gate-card h1 { margin: 0 0 6px; font-size: 20px; color: #f1f5f9; text-align: center; }
-  .gate-card .gate-sub { margin: 0 0 24px; font-size: 13px; color: var(--muted); text-align: center; }
-  .gate-card select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 15px; font-family: inherit; margin-bottom: 12px; }
-  .gate-card button { width: 100%; background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%); color: #fff; border: none; border-radius: 8px; padding: 13px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; margin-top: 4px; }
-  .gate-card .gate-note { font-size: 11.5px; color: var(--muted); margin-top: 16px; padding: 10px 12px; background: rgba(255,255,255,.03); border-radius: 6px; border-left: 2px solid var(--accent); line-height: 1.6; }
-  .gate-card .gate-note strong { color: #c4b5fd; }
-
-  /* ============== Header ============== */
-  header { background: linear-gradient(135deg, #1e1b3a 0%, #312e81 100%); padding: 18px 0; border-bottom: 2px solid var(--accent); position: sticky; top: 0; z-index: 100; }
-  header .container { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  header .greeting { flex: 1; min-width: 0; }
-  header h1 { margin: 0; font-size: 18px; color: #f1f5f9; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  header h1 .my-cell { background: rgba(167,139,250,.2); color: #c4b5fd; font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(167,139,250,.4); font-weight: 700; }
-  header h1 .my-admin { background: rgba(245,158,11,.2); color: #fcd34d; font-size: 11px; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(245,158,11,.4); font-weight: 700; }
-  header .header-actions { display: flex; gap: 6px; }
-  header button, header a.btn { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); color: #e2e8f0; padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; text-decoration: none; display: inline-block; }
-  header button:hover, header a.btn:hover { background: rgba(255,255,255,.15); }
-  header button.logout { background: rgba(239,68,68,.15); border-color: rgba(239,68,68,.35); color: #fca5a5; }
-
-  /* ============== Intro ============== */
-  .intro { margin-top: 18px; padding: 14px 16px; background: linear-gradient(135deg, rgba(167,139,250,.12) 0%, rgba(124,58,237,.08) 100%); border: 1px solid rgba(167,139,250,.35); border-radius: 12px; font-size: 13px; color: #ddd6fe; line-height: 1.6; }
-  .intro strong { color: #c4b5fd; }
-
-  /* ============== Upload form ============== */
-  .post-card { margin-top: 20px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px 16px; }
-  .post-card h2 { margin: 0 0 14px; font-size: 16px; color: #f1f5f9; display: flex; align-items: center; gap: 8px; }
-  .form-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
-  .field { flex: 1; min-width: 150px; }
-  .field label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
-  .field input, .field select, .field textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 14px; font-family: inherit; }
-  .field textarea { resize: vertical; min-height: 64px; line-height: 1.5; }
-  .field .cell-fixed { display: inline-block; background: rgba(167,139,250,.18); color: #c4b5fd; border: 1px solid rgba(167,139,250,.4); border-radius: 8px; padding: 10px 14px; font-size: 14px; font-weight: 700; }
-
-  .photo-pick { margin: 6px 0 12px; }
-  .photo-pick .pick-btn { display: inline-flex; align-items: center; gap: 8px; background: rgba(124,58,237,.15); border: 1px dashed var(--accent); color: #c4b5fd; padding: 11px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
-  .photo-pick .pick-btn:hover { background: rgba(124,58,237,.25); }
+  /* 사진 고르기 */
+  .photo-pick { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 2px 0 4px; }
+  .photo-pick .pick-btn {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--r-card); color: var(--r-ink);
+    border: 1.5px dashed #C9D0C9; padding: 11px 16px; border-radius: 14px; font-size: 14px; font-weight: 700; cursor: pointer;
+    transition: border-color .2s, color .2s, background .2s, transform .16s var(--r-ease);
+  }
+  .photo-pick .pick-btn:hover { border-color: var(--r-accent); color: var(--r-accent-ink); background: var(--r-accent-soft); }
+  .photo-pick .pick-btn:active { transform: scale(.96); }
   .photo-pick input[type=file] { display: none; }
-  .photo-pick .pick-hint { font-size: 11.5px; color: var(--muted); margin-left: 10px; }
+  .photo-pick .pick-hint { font-size: 12.5px; color: var(--r-muted); font-weight: 600; }
 
-  .preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 9px; margin-top: 12px; }
-  .preview-cell { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #0f172a; border: 1px solid var(--border); }
+  .preview-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .preview-grid:empty { display: none; }
+  .preview-cell { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: var(--r-sunken); animation: o-pop .3s var(--r-ease) both; }
   .preview-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .preview-cell .rm { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; background: rgba(15,23,42,.85); border: 1px solid rgba(255,255,255,.25); color: #fff; font-size: 13px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-  .preview-cell .rm:hover { background: var(--danger); }
+  .preview-cell .rm {
+    position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; border-radius: 9px; border: 0;
+    background: rgba(255,255,255,.92); color: var(--r-ink); cursor: pointer; display: grid; place-items: center; padding: 0;
+    box-shadow: 0 2px 8px rgba(24,32,27,.2);
+  }
+  .preview-cell .rm:hover { background: var(--r-warn); color: #fff; }
 
-  .save-row { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
-  .save-btn { background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%); color: #fff; border: none; border-radius: 10px; padding: 12px 22px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
-  .save-btn:disabled { opacity: .5; cursor: not-allowed; }
-  .save-state { font-size: 12.5px; color: var(--muted); }
-  .save-state.ok { color: var(--ok); } .save-state.err { color: #fca5a5; }
+  .save-row { display: flex; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .save-row .r-btn { min-height: 46px; padding: 11px 22px; }
+  .save-state { font-size: 13px; color: var(--r-muted); font-weight: 600; }
+  .save-state.ok { color: var(--r-accent-ink); }
+  .save-state.err { color: var(--r-warn-ink); }
 
-  /* ============== Gallery ============== */
-  .gallery-head { margin-top: 26px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-  .gallery-head h2 { margin: 0; font-size: 16px; color: #f1f5f9; }
-  .cell-filter { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-top: 12px; scrollbar-width: thin; }
-  .cell-filter button { flex: 0 0 auto; white-space: nowrap; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); color: #cbd5e1; border-radius: 999px; padding: 6px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
-  .cell-filter button.active { background: linear-gradient(135deg, #7c3aed, #a78bfa); color: #fff; border-color: #a78bfa; }
+  /* 갤러리 */
+  .gallery-head { display: flex; align-items: center; gap: 10px; margin: 24px 2px 10px; }
+  .gallery-head h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.03em; }
+  .gallery-head .r-btn { margin-left: auto; padding: 8px 13px; font-size: 13px; background: var(--r-card); }
+  .cell-filter .r-chip:not(.on) { background: var(--r-card); }
+  .cell-filter { margin: 0 -16px; padding: 0 16px 2px; }
 
-  #gallery { margin-top: 16px; display: flex; flex-direction: column; gap: 16px; }
-  .outing-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
-  .oc-head { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 4px; }
-  .oc-cell { background: rgba(167,139,250,.2); color: #c4b5fd; font-size: 12.5px; font-weight: 800; padding: 3px 11px; border-radius: 999px; border: 1px solid rgba(167,139,250,.4); }
-  .oc-date { font-size: 14px; font-weight: 800; color: #f1f5f9; }
-  .oc-author { font-size: 12px; color: var(--muted); }
-  .oc-del { margin-left: auto; background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.3); color: #fca5a5; border-radius: 8px; padding: 5px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
-  .oc-del:hover { background: rgba(239,68,68,.25); }
-  .oc-text { font-size: 13.5px; color: #d8dee9; line-height: 1.6; margin: 8px 0 12px; white-space: pre-wrap; word-break: break-word; }
-  .oc-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
-  .oc-photos .thumb { aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #0f172a; border: 1px solid var(--border); cursor: pointer; }
-  .oc-photos .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .15s; }
-  .oc-photos .thumb:hover img { transform: scale(1.05); }
+  #gallery { margin-top: 12px; display: grid; gap: 12px; align-items: start; }
+  .outing-card { background: var(--r-card); border-radius: var(--r-radius); padding: 16px; min-width: 0; }
+  .oc-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .oc-cell { font-size: 12.5px; font-weight: 800; padding: 3px 9px; border-radius: 8px; background: var(--r-accent-soft); color: var(--r-accent-ink); white-space: nowrap; }
+  .oc-date { font-size: 15px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .oc-author { font-size: 12.5px; color: var(--r-muted); font-weight: 600; }
+  .oc-del {
+    margin-left: auto; border: 0; background: transparent; color: var(--r-muted); border-radius: 10px;
+    padding: 6px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; box-shadow: inset 0 0 0 1px var(--r-line);
+  }
+  .oc-del:hover { background: var(--r-warn-soft); color: var(--r-warn-ink); box-shadow: none; }
+  .oc-text { font-size: 14.5px; color: var(--r-ink2); line-height: 1.65; margin: 10px 0 0; white-space: pre-wrap; word-break: break-word; }
+  .oc-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+  .oc-photos .thumb { aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--r-sunken); cursor: pointer; transition: transform .16s var(--r-ease); }
+  .oc-photos .thumb:active { transform: scale(.95); }
+  .oc-photos .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s var(--r-ease); }
+  .oc-photos .thumb:hover img { transform: scale(1.06); }
 
-  .empty { text-align: center; padding: 44px 20px; color: var(--muted); font-size: 14px; }
-  .footnote { margin-top: 28px; font-size: 11.5px; color: var(--muted); line-height: 1.6; padding: 12px; background: rgba(255,255,255,.02); border-radius: 8px; border-left: 2px solid var(--border); }
-  .spin { display:inline-block; width:14px; height:14px; border:2px solid rgba(196,181,253,.3); border-top-color:#c4b5fd; border-radius:50%; animation:sp .7s linear infinite; vertical-align:-2px; margin-right:6px; }
+  .empty { text-align: center; padding: 40px 20px; color: var(--r-muted); font-size: 14px; background: var(--r-card); border-radius: var(--r-radius); grid-column: 1 / -1; }
+  .o-note { margin: 22px 2px 0; font-size: 12.5px; color: var(--r-muted); line-height: 1.65; }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--r-line); border-top-color: var(--r-accent); border-radius: 50%; animation: sp .7s linear infinite; vertical-align: -2px; margin-right: 6px; }
   @keyframes sp { to { transform: rotate(360deg); } }
+  @keyframes o-pop { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: none; } }
+  @keyframes o-fade { from { opacity: 0; } to { opacity: 1; } }
 
-  /* ============== Lightbox ============== */
-  #lb { position: fixed; inset: 0; background: rgba(0,0,0,.92); z-index: 1000; display: none; align-items: center; justify-content: center; flex-direction: column; }
-  #lb.show { display: flex; }
-  #lb img { max-width: 94vw; max-height: 80vh; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
-  #lb .lb-bar { position: absolute; top: env(safe-area-inset-top); left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; }
-  #lb .lb-caption { color: #e5e7eb; font-size: 13px; font-weight: 700; }
-  #lb .lb-close { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); color: #fff; width: 38px; height: 38px; border-radius: 50%; font-size: 18px; cursor: pointer; }
-  #lb .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); color: #fff; width: 46px; height: 46px; border-radius: 50%; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-  #lb .lb-prev { left: 14px; } #lb .lb-next { right: 14px; }
-  #lb .lb-count { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 18px); color: #cbd5e1; font-size: 13px; }
+  /* 사진 크게 보기 */
+  #lb { position: fixed; inset: 0; background: rgba(24,32,27,.94); z-index: 1000; display: none; align-items: center; justify-content: center; flex-direction: column; }
+  #lb.show { display: flex; animation: o-fade .2s ease-out; }
+  #lb.show img { animation: o-pop .3s var(--r-ease); }
+  #lb img { max-width: 94vw; max-height: 78vh; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+  #lb .lb-bar { position: absolute; top: env(safe-area-inset-top); left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; }
+  #lb .lb-caption { color: #fff; font-size: 14px; font-weight: 700; }
+  #lb .lb-close, #lb .lb-nav {
+    background: rgba(255,255,255,.14); border: 0; color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0;
+  }
+  #lb .lb-close { width: 42px; height: 42px; border-radius: 14px; flex: none; }
+  #lb .lb-nav { position: absolute; top: 50%; margin-top: -24px; width: 48px; height: 48px; border-radius: 16px; }
+  #lb .lb-close:hover, #lb .lb-nav:hover { background: rgba(255,255,255,.26); }
+  #lb .lb-prev { left: 12px; } #lb .lb-next { right: 12px; }
+  #lb .lb-count { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 22px); color: rgba(255,255,255,.8); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 380px) {
+    .form-row { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (min-width: 700px) {
+    .preview-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  }
+  @media (min-width: 880px) {
+    .post-card { padding: 22px 24px; }
+    .form-row { grid-template-columns: 260px 220px; }
+    .cell-filter { margin: 0; padding: 0 0 2px; }
+    #gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .outing-card { padding: 18px 20px; }
+    .oc-photos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
 </style>
 </head>
-<body>
+<body class="r-body">
 
-<!-- =================================================== -->
-<!--  Gate (mock login)                                    -->
-<!-- =================================================== -->
+<!-- 로그인 화면 -->
 <div id="gate-root">
-  <div class="gate">
-    <div class="gate-card">
-      <div class="lock"><img src="logo-runner.svg" alt="Runners" style="width:62px;height:62px;border-radius:16px;box-shadow:0 8px 24px rgba(124,58,237,.4)"></div>
-      <div style="text-align:center;font-weight:800;letter-spacing:1px;color:#c4b5fd;font-size:13px;margin-bottom:10px">RUNNERS 2026</div>
+  <div class="r-gate">
+    <div class="r-gate-card">
+      <span class="r-lane" aria-hidden="true"></span>
       <h1>아웃팅 기록</h1>
-      <p class="gate-sub">2026년 4학기 · 매달 셀 모임 사진과 이야기를 남겨요</p>
-      <input id="pin-input" type="password" placeholder="🔑 접근 코드" autocomplete="off" style="width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:15px;font-family:inherit;margin-bottom:12px;text-align:center;letter-spacing:2px;">
-      <select id="teacher-select"></select>
-      <button onclick="mockLogin()">접속</button>
-      <div id="gate-err" style="color:#fca5a5;font-size:12px;margin-top:10px;min-height:16px;text-align:center;"></div>
-      <div class="gate-note">
-        <strong>📌 안내</strong><br>
-        • 접근 코드는 관리자가 카톡으로 안내합니다 (학기마다 변경됨)<br>
-        • 선생님은 <strong>본인 반</strong>, 관리자는 <strong>전체 반</strong> 아웃팅을 올릴 수 있습니다<br>
-        • 올린 기록은 모든 선생님이 함께 볼 수 있어요
+      <p class="r-gate-sub">2026년 4학기 · 매달 셀 모임 사진과 이야기를 남겨요.</p>
+      <div class="r-field">
+        <label for="pin-input">접근 코드</label>
+        <input id="pin-input" class="r-input" type="password" autocomplete="off" placeholder="관리자가 카톡으로 안내한 코드">
+      </div>
+      <div class="r-field">
+        <label for="teacher-select">이름</label>
+        <select id="teacher-select" class="r-select"></select>
+      </div>
+      <button class="r-btn r-btn-accent r-btn-block" onclick="mockLogin()">들어가기</button>
+      <div class="r-err" id="gate-err" style="margin-top:10px;text-align:center"></div>
+      <div class="r-gate-note">
+        접근 코드는 관리자가 카톡으로 알려줘요 (학기마다 바뀜).<br>
+        선생님은 본인 반, 관리자는 모든 반 아웃팅을 올릴 수 있어요.<br>
+        올린 기록은 모든 선생님이 함께 봐요.
       </div>
     </div>
   </div>
 </div>
 
-<!-- =================================================== -->
-<!--  Main App                                             -->
-<!-- =================================================== -->
+<!-- 메인 -->
 <div id="app-root" style="display:none">
-  <header>
-    <div class="container">
-      <div class="greeting">
-        <h1>
-          <span>🎒 아웃팅 기록</span>
-          <span id="my-cell-badge" class="my-cell"></span>
-          <span id="my-admin-badge" class="my-admin" style="display:none">👑 전체</span>
-        </h1>
-      </div>
-      <div class="header-actions">
-        <a class="btn" href="dashboard.html">🏠 Home</a>
-        <button onclick="location.reload()">🔄 새로고침</button>
-        <button class="logout" onclick="logout()">🚪 로그아웃</button>
-      </div>
-    </div>
-  </header>
-
-  <div class="container">
-    <div class="intro">
-      <strong>🎒 아웃팅 기록</strong> — 한 달에 한 번 셀 모임을 남겨요. <strong>날짜 · 사진(여러 장) · 간단한 이야기</strong>를 올리면
-      모든 선생님이 함께 추억을 볼 수 있습니다. 사진은 자동으로 압축돼 빠르게 올라가요.
+  <div data-r-nav></div>
+  <main class="r-wrap">
+    <div class="r-hello">
+      <div class="r-hello-sub"><span id="my-cell-badge"></span><span id="my-admin-badge" class="r-tag r-tag-note" style="display:none">전체 반</span></div>
+      <h1>아웃팅 기록</h1>
+      <p class="o-lead">한 달에 한 번 셀 모임을 남겨요. 날짜, 사진, 짧은 이야기를 올리면 모든 선생님이 함께 봐요.</p>
     </div>
 
     <!-- 등록 폼 -->
-    <div class="post-card" id="post-card">
-      <h2>📝 새 아웃팅 올리기</h2>
+    <section class="r-tile post-card" id="post-card">
+      <h2 class="r-tile-h">새 아웃팅 올리기</h2>
       <div class="form-row">
         <div class="field" id="cell-field">
           <label>반</label>
           <select id="f-cell"></select>
         </div>
-        <div class="field" style="max-width:200px">
-          <label>모임 날짜</label>
+        <div class="field">
+          <label for="f-date">모임 날짜</label>
           <input id="f-date" type="date">
         </div>
       </div>
       <div class="field">
-        <label>간단한 이야기 (선택)</label>
-        <textarea id="f-text" placeholder="예) 한강공원에서 치킨 먹고 보드게임! 다들 신났어요 😄" maxlength="500"></textarea>
+        <label for="f-text">짧은 이야기 (선택)</label>
+        <textarea id="f-text" placeholder="예) 한강공원에서 치킨 먹고 보드게임 했어요" maxlength="500"></textarea>
       </div>
       <div class="photo-pick">
-        <label class="pick-btn">📷 사진 선택<input id="f-photos" type="file" accept="image/*" multiple></label>
-        <span class="pick-hint">여러 장 한 번에 선택 가능 · 최대 10장</span>
+        <label class="pick-btn"><span data-ic="camera"></span>사진 고르기<input id="f-photos" type="file" accept="image/*" multiple></label>
+        <span class="pick-hint">여러 장 한 번에 · 최대 10장 · 자동으로 줄여서 올라가요</span>
       </div>
       <div class="preview-grid" id="preview-grid"></div>
       <div class="save-row">
-        <button class="save-btn" id="save-btn" onclick="saveOuting()">저장하기</button>
+        <button class="r-btn r-btn-accent save-btn" id="save-btn" onclick="saveOuting()">저장하기</button>
         <span class="save-state" id="save-state"></span>
       </div>
-    </div>
+    </section>
 
     <!-- 갤러리 -->
-    <div class="gallery-head">
-      <h2>📸 아웃팅 갤러리</h2>
-    </div>
-    <div class="cell-filter" id="cell-filter"></div>
-    <div id="gallery"></div>
-
-    <div class="footnote">
-      🔒 사진은 우리 고등부 전용 저장소(Supabase Storage)에 보관됩니다. 모임 기록 목적으로만 사용해 주세요.<br>
-      삭제는 올린 본인 또는 관리자만 가능합니다. 문제가 있으면 총무(석준원)에게 알려주세요.
-    </div>
-  </div>
+    <section>
+      <div class="gallery-head">
+        <h2>갤러리</h2>
+        <button class="r-btn r-btn-soft" onclick="location.reload()">새로고침</button>
+      </div>
+      <div class="r-seg cell-filter" id="cell-filter"></div>
+      <div id="gallery"></div>
+      <p class="o-note">
+        사진은 고등부 전용 저장소(Supabase Storage)에 보관돼요. 모임 기록 용도로만 써 주세요.<br>
+        삭제는 올린 본인이나 관리자만 할 수 있어요. 문제가 있으면 총무(석준원)에게 알려 주세요.
+      </p>
+    </section>
+  </main>
 </div>
 
-<!-- Lightbox -->
+<!-- 사진 크게 보기 -->
 <div id="lb" onclick="if(event.target.id==='lb')closeLb()">
   <div class="lb-bar">
     <span class="lb-caption" id="lb-caption"></span>
-    <button class="lb-close" onclick="closeLb()">✕</button>
+    <button class="lb-close" onclick="closeLb()" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
-  <button class="lb-nav lb-prev" onclick="stepLb(-1)">‹</button>
+  <button class="lb-nav lb-prev" onclick="stepLb(-1)" aria-label="이전 사진"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
   <img id="lb-img" src="" alt="">
-  <button class="lb-nav lb-next" onclick="stepLb(1)">›</button>
+  <button class="lb-nav lb-next" onclick="stepLb(1)" aria-label="다음 사진"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   <div class="lb-count" id="lb-count"></div>
 </div>
 
+<script src="assets/runners-nav.js?v=3"></script>
 <script>
 /* ============================================================
  * 0. Supabase 헬퍼 (SDK 없이 REST) — 아웃팅 전용
@@ -375,9 +369,9 @@ function fillSelect() {
   const sel = document.getElementById('teacher-select');
   sel.innerHTML = '<option value="">— 본인 이름 선택 —</option>';
   const groups = [
-    {label:'👑 관리자 (국장단·목사)', filter: t => t.admin},
-    {label:'📚 고3 담임', filter: t => !t.admin && t.role.includes('담임')},
-    {label:'🌟 교사', filter: t => !t.admin && !t.role.includes('담임')},
+    {label:'관리자 (국장단·목사)', filter: t => t.admin},
+    {label:'고3 담임', filter: t => !t.admin && t.role.includes('담임')},
+    {label:'교사', filter: t => !t.admin && !t.role.includes('담임')},
   ];
   groups.forEach(g => {
     const og = document.createElement('optgroup');
@@ -400,8 +394,8 @@ function showErr(msg) { const el = document.getElementById('gate-err'); if (el) 
 function mockLogin() {
   const pin = (document.getElementById('pin-input').value || '').trim();
   const name = document.getElementById('teacher-select').value;
-  if (pin !== PRIVATE_KEY) { showErr('❌ 접근 코드가 일치하지 않습니다'); return; }
-  if (!name) { showErr('❌ 본인 이름을 선택해 주세요'); return; }
+  if (pin !== PRIVATE_KEY) { showErr('접근 코드가 맞지 않아요'); return; }
+  if (!name) { showErr('이름을 골라 주세요'); return; }
   showErr('');
   localStorage.setItem('mock_teacher', name);
   localStorage.setItem('access_pin', pin);
@@ -453,9 +447,11 @@ async function showApp() {
 
   document.getElementById('gate-root').style.display = 'none';
   document.getElementById('app-root').style.display = '';
+  if (window.RunnersNav) { RunnersNav.setUser({ name: me.name, admin: !!me.admin }); RunnersNav.onLogout = logout; }
+  document.querySelectorAll('[data-ic]').forEach(el => { if (window.RunnersNav) el.innerHTML = RunnersNav.icon(el.getAttribute('data-ic'), 18); });
 
   const cellBadge = document.getElementById('my-cell-badge');
-  cellBadge.textContent = me.cell ? (me.name + ' · ' + me.cell) : me.name;
+  cellBadge.textContent = me.cell ? (me.name + ' 선생님 · ' + me.cell) : (me.name + ' 선생님');
   cellBadge.style.display = '';
   document.getElementById('my-admin-badge').style.display = me.admin ? '' : 'none';
 
@@ -474,7 +470,7 @@ function setupForm() {
 
   if (postCells.length === 0) {
     document.getElementById('post-card').innerHTML =
-      '<div style="font-size:13px;color:#fca5a5;text-align:center;padding:8px">배정된 셀이 없어 아웃팅을 올릴 수 없습니다. 아래 갤러리는 볼 수 있어요.</div>';
+      '<div class="post-empty">배정된 반이 없어서 아웃팅을 올릴 수 없어요. 아래 갤러리는 볼 수 있어요.</div>';
     return;
   }
   if (MY.admin) {
@@ -512,7 +508,7 @@ async function handlePick(e) {
   for (const file of files) {
     if (PENDING.length >= MAX_PHOTOS) {
       stateEl.className = 'save-state err';
-      stateEl.textContent = '⚠️ 사진은 최대 ' + MAX_PHOTOS + '장까지예요';
+      stateEl.textContent = '사진은 최대 ' + MAX_PHOTOS + '장까지예요';
       break;
     }
     try {
@@ -521,16 +517,17 @@ async function handlePick(e) {
     } catch (err) {
       console.error(err);
       stateEl.className = 'save-state err';
-      stateEl.textContent = '❌ ' + (err.message || '사진 처리 실패');
+      stateEl.textContent = (err.message || '사진을 처리하지 못했어요');
     }
   }
   renderPreview();
 }
 
+const RM_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 function renderPreview() {
   const grid = document.getElementById('preview-grid');
   grid.innerHTML = PENDING.map((p, i) =>
-    '<div class="preview-cell"><img src="' + p.url + '" alt=""><button class="rm" title="제거" onclick="removePending(' + i + ')">✕</button></div>'
+    '<div class="preview-cell"><img src="' + p.url + '" alt=""><button class="rm" title="빼기" aria-label="사진 빼기" onclick="removePending(' + i + ')">' + RM_ICON + '</button></div>'
   ).join('');
 }
 
@@ -548,9 +545,9 @@ async function saveOuting() {
   const stateEl = document.getElementById('save-state');
   const btn = document.getElementById('save-btn');
 
-  if (!cell) { stateEl.className = 'save-state err'; stateEl.textContent = '❌ 반을 선택해 주세요'; return; }
-  if (!date) { stateEl.className = 'save-state err'; stateEl.textContent = '❌ 모임 날짜를 골라 주세요'; return; }
-  if (PENDING.length === 0 && !text) { stateEl.className = 'save-state err'; stateEl.textContent = '❌ 사진이나 이야기 중 하나는 있어야 해요'; return; }
+  if (!cell) { stateEl.className = 'save-state err'; stateEl.textContent = '반을 골라 주세요'; return; }
+  if (!date) { stateEl.className = 'save-state err'; stateEl.textContent = '모임 날짜를 골라 주세요'; return; }
+  if (PENDING.length === 0 && !text) { stateEl.className = 'save-state err'; stateEl.textContent = '사진이나 이야기 중 하나는 있어야 해요'; return; }
 
   btn.disabled = true;
   stateEl.className = 'save-state';
@@ -571,13 +568,13 @@ async function saveOuting() {
     renderPreview();
     document.getElementById('f-text').value = '';
     stateEl.className = 'save-state ok';
-    stateEl.textContent = '✅ 저장 완료 — 모든 선생님에게 공유됨';
+    stateEl.textContent = '저장했어요. 모든 선생님이 볼 수 있어요.';
     OUTINGS.unshift({ id, cell, date, text: text || null, photos: keys, teacher: MY.name, active: true });
     renderGallery();
   } catch (e) {
     console.error(e);
     stateEl.className = 'save-state err';
-    stateEl.textContent = '❌ ' + (e.message || '저장 실패 — 인터넷 확인 후 다시 시도');
+    stateEl.textContent = (e.message || '저장하지 못했어요. 인터넷 확인 후 다시 해 주세요.');
   } finally {
     btn.disabled = false;
   }
@@ -591,8 +588,8 @@ function renderCellFilter() {
   const cells = ['all'].concat(OUTING_CELLS);
   wrap.innerHTML = cells.map(c => {
     const label = c === 'all' ? '전체' : c;
-    const active = c === FILTER_CELL ? ' active' : '';
-    return '<button class="' + active.trim() + '" onclick="setFilter(\'' + c + '\')">' + label + '</button>';
+    const active = c === FILTER_CELL ? ' on' : '';
+    return '<button class="r-chip' + active + '" onclick="setFilter(\'' + c + '\')">' + label + '</button>';
   }).join('');
 }
 
@@ -642,7 +639,7 @@ function renderGallery() {
 
   if (list.length === 0) {
     gal.innerHTML = '<div class="empty">' + (FILTER_CELL === 'all'
-      ? '아직 등록된 아웃팅이 없어요. 첫 모임을 남겨보세요! 🎒'
+      ? '아직 올린 아웃팅이 없어요. 첫 모임을 남겨 보세요.'
       : FILTER_CELL + ' 아웃팅이 아직 없어요.') + '</div>';
     return;
   }
@@ -659,7 +656,7 @@ function renderGallery() {
         '<span class="oc-cell">' + escapeHtml(o.cell) + '</span>' +
         '<span class="oc-date">' + fmtDate(o.date) + '</span>' +
         (o.teacher ? '<span class="oc-author">' + escapeHtml(o.teacher) + ' 선생님</span>' : '') +
-        (canDelete(o) ? '<button class="oc-del" onclick="deleteOuting(\'' + escapeHtml(o.id) + '\')">🗑 삭제</button>' : '') +
+        (canDelete(o) ? '<button class="oc-del" onclick="deleteOuting(\'' + escapeHtml(o.id) + '\')">삭제</button>' : '') +
       '</div>' +
       (o.text ? '<div class="oc-text">' + escapeHtml(o.text) + '</div>' : '') +
       (photos.length ? '<div class="oc-photos">' + thumbs + '</div>' : '') +
@@ -724,75 +721,6 @@ if (savedPin === PRIVATE_KEY && savedName && TEACHERS.find(t => t.name === saved
 document.getElementById('pin-input').addEventListener('keydown', e => {
   if (e.key === 'Enter') mockLogin();
 });
-</script>
-
-<script>
-/* 공통 페이지 네비게이션 — 모든 교사 페이지 연결 (현재 페이지=아웃팅) */
-(function () {
-  const KEY = 'runners2026@jesus';
-  const PRIMARY = [
-    ['dashboard.html', '🏠 Home', ''],
-    ['attendance.html', '📝 출석 입력', ''],
-    ['prayer.html', '🙏 학생상황·기도', ''],
-    ['students.html', '👤 학생 정보', ''],
-  ];
-  const GROUPS = [
-    { label: '운영', items: [
-      ['council.html', '🏛 국장단 포털', ''],
-      ['meeting-2027.html', '🗓 2027 교사총회', ''],
-      ['menu.html', '🍱 메뉴신청', ''],
-      ['2027-1/lineup-studio.html', '🧩 2027 1학기 라인업', ''],
-      ['lineup-studio.html', '🧩 2026 라인업 (기록)', ''],
-      ['term3.html', '🗳 새학기 편성', ''],
-    ] },
-    { label: '자료', items: [
-      ['lessons.html', '📖 공과공부', ''],
-      ['worship-duty.html', '⛪ 예배위원', ''],
-      ['teachers.html', '🗂 셀편성', '?key=' + KEY],
-      ['relations.html', '🕸 관계도', '?key=' + KEY],
-      ['attendance-overview.html', '📊 전체 출석현황', ''],
-      ['photos.html', '📸 사진 등록', ''],
-      ['outings.html', '🎒 아웃팅', ''],
-    ] },
-  ];
-  const ALL_ITEMS = PRIMARY.concat(GROUPS.flatMap(function (g) { return g.items; }));
-  const cur = location.pathname.split('/').pop() || 'dashboard.html';
-  const curItem = ALL_ITEMS.find(function (it) { return it[0] === cur; });
-  const curInGroup = GROUPS.some(function (g) { return g.items.some(function (it) { return it[0] === cur; }); });
-
-  function link(it, disabled) {
-    if (disabled && disabled.has(it[0])) return '';
-    return '<a class="site-nav-link' + (it[0] === cur ? ' active' : '') + '" href="' + it[0] + it[2] + '">' + it[1] + '</a>';
-  }
-  const nav = document.createElement('nav');
-  nav.className = 'site-nav';
-  function renderNav(disabled) {
-    const primaryHtml = PRIMARY.map(function (it) { return link(it, disabled); }).join('');
-    const moreLabel = curInGroup && curItem ? '📍 ' + curItem[1] : '더보기';
-    const groupsHtml = GROUPS.map(function (g) {
-      const itemsHtml = g.items.map(function (it) { return link(it, disabled); }).join('');
-      return itemsHtml ? '<div class="site-nav-group"><span class="site-nav-group-label">' + g.label + '</span>' + itemsHtml + '</div>' : '';
-    }).join('');
-    nav.innerHTML =
-      '<div class="site-nav-row">' + primaryHtml +
-        '<button type="button" class="site-nav-more' + (curInGroup ? ' active' : '') + '" id="site-nav-more-btn">' + moreLabel + ' <span class="site-nav-caret">▾</span></button>' +
-      '</div>' +
-      '<div class="site-nav-panel" id="site-nav-panel">' + groupsHtml + '</div>';
-    const btn = nav.querySelector('#site-nav-more-btn');
-    if (btn) btn.addEventListener('click', function () { nav.querySelector('#site-nav-panel').classList.toggle('show'); });
-  }
-  renderNav(null);
-  fetch('https://hycwzggbgnimuuhporwf.supabase.co/rest/v1/nav_settings?select=key&enabled=eq.false', { headers: { apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg' } })
-    .then(function (r) { return r.ok ? r.json() : []; })
-    .then(function (rows) { const d = new Set((rows || []).map(function (r) { return r.key; })); if (d.size) renderNav(d); })
-    .catch(function () {});
-  const style = document.createElement('style');
-  style.textContent = '.site-nav{background:rgba(12,16,24,.96);border-bottom:1px solid rgba(167,139,250,.22)}.site-nav-row{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:9px 14px;scrollbar-width:thin}.site-nav-row::-webkit-scrollbar{height:4px}.site-nav-link{flex-shrink:0;white-space:nowrap;text-decoration:none;font-size:12.5px;font-weight:700;color:#cbd5e1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;font-family:inherit}.site-nav-link:hover{background:rgba(167,139,250,.15);border-color:#a78bfa;color:#fff}.site-nav-link.active{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border-color:#a78bfa}.site-nav-more{flex-shrink:0;white-space:nowrap;margin-left:auto;cursor:pointer;font-size:12.5px;font-weight:700;color:#fcd34d;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);border-radius:999px;padding:6px 12px;font-family:inherit}.site-nav-more:hover{background:rgba(245,158,11,.22)}.site-nav-more.active{background:rgba(167,139,250,.18);color:#c4b5fd;border-color:#a78bfa}.site-nav-caret{font-size:10px}.site-nav-panel{display:none;flex-wrap:wrap;gap:14px;padding:10px 14px;border-top:1px solid rgba(255,255,255,.08)}.site-nav-panel.show{display:flex}.site-nav-group{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.site-nav-group-label{font-size:11px;color:#64748b;margin-right:2px;white-space:nowrap}';
-  document.head.appendChild(style);
-  const header = document.querySelector('header');
-  if (header) header.insertAdjacentElement('afterend', nav);
-  else document.body.insertBefore(nav, document.body.firstChild);
-})();
 </script>
 </body>
 </html>

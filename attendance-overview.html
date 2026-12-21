@@ -5,371 +5,288 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="googlebot" content="noindex, nofollow">
-<link rel="icon" type="image/svg+xml" href="logo-runner.svg">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="내수동 경주자 2026">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · 전체 출석현황</title>
+<link rel="stylesheet" href="assets/runners.css?v=3">
 <style>
-  :root {
-    --bg: #0b0f17; --card: #1e293b; --border: #334155;
-    --text: #e5e7eb; --muted: #94a3b8;
-    --accent: #a78bfa; --accent2: #7c3aed;
-    --ok: #10b981; --warn: #f59e0b; --danger: #ef4444;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    background: linear-gradient(180deg, #0b0f17 0%, #0a0d14 100%);
-    color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "맑은 고딕", "Malgun Gothic", sans-serif;
-    line-height: 1.55; font-size: 15px; min-height: 100vh;
-  }
-  .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  /* 전체 출석현황 — 페이지 전용 (색은 runners.css 변수 사용) */
+  .ov-hello .r-hello-sub { margin-top: 2px; }
 
-  .gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, #0b0f17 0%, #1e1b3a 100%); }
-  .gate-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 30px 26px; max-width: 380px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,.5); text-align: center; }
-  .gate-card .lock { font-size: 44px; margin-bottom: 14px; }
-  .gate-card h1 { margin: 0 0 6px; font-size: 18px; color: #f1f5f9; }
-  .gate-card .gate-sub { margin: 0 0 22px; font-size: 13px; color: var(--muted); }
-  .gate-card input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 15px; font-family: inherit; margin-bottom: 12px; text-align: center; }
-  .gate-card button { width: 100%; background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%); color: #fff; border: none; border-radius: 8px; padding: 13px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
-  .gate-card .gate-err { color: #fca5a5; font-size: 12px; margin-top: 10px; min-height: 16px; }
+  /* 보기 전환 · 검색 · 정렬 */
+  .filter-bar { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 14px; }
+  .view-toggle { display: flex; gap: 6px; }
+  .vm-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; font-size: 13.5px; }
+  .vm-btn.active { background: var(--r-ink); color: #fff; }
+  .filter-bar input[type=search] { -webkit-appearance: none; appearance: none; padding: 11px 14px; }
+  #summary-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #summary-controls .fsel { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .filter-label { font-size: 12px; color: var(--r-muted); font-weight: 700; padding-left: 2px; }
+  .filter-bar .r-select { padding: 10px 12px; font-size: 14px; }
+  #h1-toggle { align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--r-ink2); cursor: pointer; white-space: nowrap; padding: 4px 2px; }
+  #h1-toggle:not([style*="none"]) { display: inline-flex; }
+  #h1-toggle input { width: 18px; height: 18px; accent-color: var(--r-accent); margin: 0; }
 
-  header { background: linear-gradient(135deg, #1e1b3a 0%, #312e81 100%); padding: 16px 0; border-bottom: 2px solid var(--accent); position: sticky; top: 0; z-index: 100; }
-  header h1 { margin: 0; font-size: 18px; color: #f1f5f9; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .back-link { color: #cbd5e1; text-decoration: none; background: rgba(255,255,255,.06); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,.12); margin-left: auto; }
+  /* 위쪽 숫자 */
+  .top-stats { margin-top: 12px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat-card { background: var(--r-card); border-radius: 18px; padding: 14px 16px; min-width: 0; }
+  .stat-card .stat-num { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--r-ink); }
+  .stat-card .stat-num.ok { color: var(--r-accent-ink); }
+  .stat-card .stat-num.low { color: var(--r-warn-ink); }
+  .stat-card .stat-num.note { color: var(--r-note); }
+  .stat-card .stat-label { display: block; font-size: 12.5px; color: var(--r-muted); font-weight: 600; margin-top: 2px; }
 
-  /* Filter / Sort */
-  .filter-bar {
-    margin-top: 16px;
-    display: flex; gap: 8px; flex-wrap: wrap;
-    background: var(--card); border: 1px solid var(--border);
-    padding: 10px 12px; border-radius: 10px;
-    align-items: center;
-  }
-  .filter-bar input[type=search] {
-    flex: 1;
-    min-width: 180px;
-    background: var(--bg); color: var(--text);
-    border: 1px solid var(--border); border-radius: 8px;
-    padding: 8px 12px; font-size: 13px; font-family: inherit;
-  }
-  .filter-bar select {
-    background: var(--bg); color: var(--text);
-    border: 1px solid var(--border); border-radius: 8px;
-    padding: 8px 10px; font-size: 13px; font-family: inherit;
-  }
-  .filter-bar .filter-label {
-    font-size: 11.5px; color: var(--muted); font-weight: 700;
-  }
-  .view-toggle { display: inline-flex; gap: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; flex: 0 0 auto; }
-  .vm-btn {
-    background: var(--bg); color: var(--muted); border: none;
-    padding: 8px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit;
-  }
-  .vm-btn + .vm-btn { border-left: 1px solid var(--border); }
-  .vm-btn.active { background: linear-gradient(135deg, #7c3aed, #a78bfa); color: #fff; }
+  /* 관리가 필요한 학생 */
+  .risk-section { margin-top: 12px; }
+  .risk-header { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .risk-title { font-size: 16px; font-weight: 700; }
+  .risk-meta { font-size: 13px; color: var(--r-muted); font-weight: 600; }
+  .risk-empty { padding: 14px 4px 6px; text-align: center; color: var(--r-muted); font-size: 14px; }
+  .risk-list { display: grid; gap: 0; }
+  .risk-row { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "ph nm bd" "ph mt mt"; column-gap: 12px; row-gap: 2px; align-items: center;
+    padding: 11px 8px; margin: 0 -8px; border-radius: 14px; cursor: pointer; transition: background .2s, transform .16s var(--r-ease); min-width: 0; position: relative; }
+  .risk-row + .risk-row::before { content: ""; position: absolute; left: 8px; right: 8px; top: 0; height: 1px; background: var(--r-line); }
+  .risk-row:hover { background: var(--r-sunken); }
+  .risk-row:active { transform: scale(.985); background: var(--r-sunken); }
+  .risk-row > img.stu-photo { grid-area: ph; width: 40px !important; height: 40px !important; }
+  .risk-row .rname { grid-area: nm; font-weight: 700; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .risk-row .rmeta { grid-area: mt; font-size: 12.5px; color: var(--r-muted); min-width: 0; }
+  .risk-row .risk-cum { display: none; }
+  .risk-badge { grid-area: bd; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; white-space: nowrap; justify-self: end; }
+  .risk-badge.sudden { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .risk-badge.chronic { background: var(--r-sunken); color: var(--r-ink2); }
 
-  /* ===== 주차별 매트릭스 ===== */
-  .matrix-card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 10px; padding: 12px; margin-bottom: 10px;
-  }
-  .matrix-wrap { overflow-x: auto; scrollbar-width: thin; }
-  table.matrix { border-collapse: collapse; min-width: 100%; font-size: 12.5px; }
-  table.matrix th, table.matrix td {
-    padding: 5px 7px; text-align: center; white-space: nowrap;
-    border-bottom: 1px dotted rgba(255,255,255,.06);
-  }
-  table.matrix thead th {
-    font-size: 10.5px; color: var(--muted); font-weight: 700;
-    border-bottom: 1px solid rgba(255,255,255,.14);
-  }
-  table.matrix .col-student {
-    position: sticky; left: 0; background: var(--card); z-index: 2;
-    text-align: left; min-width: 118px;
-    font-weight: 700; color: #f1f5f9;
-  }
-  table.matrix tbody tr:hover td { background: rgba(167,139,250,.06); }
-  table.matrix tbody tr:hover .col-student { background: #26334a; }
-  table.matrix .st-full { color: #6ee7b7; }
-  table.matrix .st-partial { color: #fcd34d; }
-  table.matrix .st-absent { color: #fca5a5; }
-  table.matrix .st-none { opacity: .3; }
-  table.matrix .col-cum { font-weight: 800; }
-  table.matrix .col-cum.ok { color: #6ee7b7; } table.matrix .col-cum.mid { color: #fcd34d; }
-  table.matrix .col-cum.low { color: #fca5a5; } table.matrix .col-cum.none { color: var(--muted); }
-  table.matrix tfoot td {
-    font-size: 10.5px; color: #c4b5fd; font-weight: 700;
-    border-top: 1px solid rgba(255,255,255,.14); border-bottom: none;
-  }
+  /* 범례 */
+  .legend { margin: 16px 2px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 12.5px; color: var(--r-muted); font-weight: 600; }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+  .legend-item i { display: inline-block; width: 8px; height: 14px; border-radius: 3px; background: var(--r-line); }
 
-  /* Family blocks */
-  .family-section {
-    margin-top: 16px;
-    border: 2px solid #6d28d9;
-    border-radius: 14px;
-    padding: 14px;
-    background: linear-gradient(180deg, rgba(91,33,182,.12) 0%, rgba(76,29,149,.06) 100%);
-  }
-  .family-header {
-    padding: 8px 12px;
-    background: #2e1065;
-    border-radius: 8px;
-    margin-bottom: 12px;
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  }
-  .family-name { font-size: 15px; font-weight: 800; color: #f1f5f9; }
-  .family-meta { font-size: 11px; color: var(--muted); margin-left: auto; }
+  /* 출석 막대 (Home 6주 막대와 같은 색) */
+  .att-dots { display: flex; gap: 3px; flex: none; }
+  .att-dots i, .legend-item i.f, .legend-item i.p, .legend-item i.a { width: 7px; height: 20px; border-radius: 3px; background: var(--r-line); }
+  .legend-item i { height: 14px; }
+  .att-dots i.f, .legend-item i.f { background: var(--r-accent); }
+  .att-dots i.p, .legend-item i.p { background: linear-gradient(var(--r-line) 50%, var(--r-accent) 50%); }
+  .att-dots i.a, .legend-item i.a { background: var(--r-warn-soft); box-shadow: inset 0 0 0 1.5px #F3B4B6; }
 
-  .cell-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 10px;
-  }
-  .cell-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
-  }
-  .cell-head {
-    display: flex; align-items: center; gap: 6px;
-    padding-bottom: 8px; margin-bottom: 8px;
-    border-bottom: 1px solid rgba(255,255,255,.06);
-    flex-wrap: wrap;
-  }
-  .cell-name { font-size: 14px; font-weight: 800; color: #f1f5f9; }
-  .cell-teachers { font-size: 11px; color: var(--muted); }
-  .cell-rate {
-    margin-left: auto;
-    font-size: 12px; font-weight: 800;
-    padding: 2px 8px; border-radius: 999px;
-  }
-  .cell-rate.ok   { background: rgba(16,185,129,.15);  color: #6ee7b7; border: 1px solid rgba(16,185,129,.35); }
-  .cell-rate.mid  { background: rgba(245,158,11,.15); color: #fcd34d; border: 1px solid rgba(245,158,11,.35); }
-  .cell-rate.low  { background: rgba(239,68,68,.15);  color: #fca5a5; border: 1px solid rgba(239,68,68,.35); }
+  /* 대가족 · 반 카드 */
+  .family-section { margin-top: 22px; }
+  .family-header { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 0 4px; margin-bottom: 10px; }
+  .family-name { font-size: 18px; font-weight: 800; letter-spacing: -.03em; }
+  .family-meta { font-size: 13px; color: var(--r-muted); font-weight: 600; }
+  .cell-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .cell-card { background: var(--r-card); border-radius: var(--r-radius); padding: 14px 16px 6px; min-width: 0; }
+  .cell-head { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--r-line); }
+  .cell-name { font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
+  .cell-teachers { font-size: 12.5px; color: var(--r-muted); font-weight: 600; }
+  .cell-rate { margin-left: auto; font-size: 12.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; font-variant-numeric: tabular-nums; }
+  .cell-rate.ok, .cum-rate.ok { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .cell-rate.mid, .cum-rate.mid { background: var(--r-note-soft); color: var(--r-note); }
+  .cell-rate.low, .cum-rate.low { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .cell-rate.none, .cum-rate.none { background: var(--r-sunken); color: var(--r-faint); }
 
-  .student-row {
-    display: grid;
-    grid-template-columns: 1fr auto auto;
-    gap: 8px;
-    align-items: center;
-    padding: 5px 0;
-    font-size: 13px;
-    border-bottom: 1px dotted rgba(255,255,255,.05);
-  }
-  .student-row:last-child { border-bottom: none; }
-  .student-row .sname {
-    font-weight: 700; color: #f1f5f9;
-    display: flex; align-items: center; gap: 6px;
-  }
-  .gender-pill {
-    font-size: 9.5px; font-weight: 700;
-    padding: 1px 5px; border-radius: 3px;
-  }
-  .gender-pill.male  { color: #93c5fd; background: rgba(96,165,250,.12); border: 1px solid rgba(96,165,250,.3); }
-  .gender-pill.female{ color: #fbcfe8; background: rgba(244,114,182,.12); border: 1px solid rgba(244,114,182,.3); }
-  .grade-meta { font-size: 10px; color: var(--muted); margin-left: 2px; }
-  .att-dots {
-    font-family: monospace; font-size: 14px;
-    letter-spacing: 0.5px; color: #6ee7b7;
-  }
-  .att-dots .miss { color: #fca5a5; }
-  .att-dots .partial { color: #fcd34d; }
-  .att-dots .empty { color: var(--muted); opacity: 0.4; }
-  .cum-rate {
-    font-size: 11px; font-weight: 800;
-    padding: 2px 7px; border-radius: 4px;
-    min-width: 50px; text-align: center;
-  }
-  .cum-rate.ok   { background: rgba(16,185,129,.15);  color: #6ee7b7; border: 1px solid rgba(16,185,129,.35); }
-  .cum-rate.mid  { background: rgba(245,158,11,.15); color: #fcd34d; border: 1px solid rgba(245,158,11,.35); }
-  .cum-rate.low  { background: rgba(239,68,68,.15);  color: #fca5a5; border: 1px solid rgba(239,68,68,.35); }
-  .cum-rate.none { background: rgba(148,163,184,.08); color: var(--muted); border: 1px solid rgba(148,163,184,.2); }
+  .student-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; min-width: 0; }
+  .student-row + .student-row { border-top: 1px solid var(--r-line); }
+  .student-row .sname { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 3px 6px; font-weight: 700; font-size: 14.5px; }
+  .student-row .sname img.stu-photo { width: 34px !important; height: 34px !important; border-radius: 12px !important; margin-right: 2px; }
+  .gender-pill { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+  .gender-pill.male { background: #E6EEF8; color: #3D679E; }
+  .gender-pill.female { background: #FBE9EE; color: #B0466A; }
+  .grade-meta { font-size: 12px; color: var(--r-muted); font-weight: 600; white-space: nowrap; }
+  .cum-rate { flex: none; min-width: 48px; text-align: center; font-size: 12.5px; font-weight: 800; padding: 3px 8px; border-radius: 99px; font-variant-numeric: tabular-nums; }
+  .sp-tag { margin-left: 2px; }
 
-  /* Top stats */
-  .top-stats {
-    margin-top: 14px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 10px;
-  }
-  .stat-card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 10px; padding: 14px;
-    text-align: center;
-  }
-  .stat-card .stat-num {
-    font-size: 24px; font-weight: 800;
-    color: #f1f5f9; display: block;
-  }
-  .stat-card .stat-label {
-    font-size: 11px; color: var(--muted); font-weight: 600;
-  }
+  /* 정렬 목록 (셀 순서 외) */
+  .flat-card { background: var(--r-card); border-radius: var(--r-radius); padding: 4px 16px; }
 
-  /* Legend */
-  .legend {
-    margin-top: 14px;
-    background: rgba(0,0,0,.2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 14px;
-    display: flex; flex-wrap: wrap; gap: 12px;
-    font-size: 11.5px;
-  }
-  .legend-item { display: flex; align-items: center; gap: 5px; color: var(--muted); }
-  .legend-item .legend-icon { font-family: monospace; }
+  /* 주차별 표 — 카드 안에서만 가로 스크롤, 이름 칸 고정 */
+  .matrix-card { background: var(--r-card); border-radius: var(--r-radius); padding: 14px 0 8px; margin-bottom: 10px; min-width: 0; overflow: hidden; }
+  .matrix-card .cell-head { margin: 0 16px 4px; }
+  .matrix-wrap { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: var(--r-line) transparent; padding: 0 0 4px; }
+  table.matrix { border-collapse: separate; border-spacing: 0; min-width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  table.matrix th, table.matrix td { padding: 5px 3px; text-align: center; white-space: nowrap; }
+  table.matrix thead th { font-size: 11px; color: var(--r-muted); font-weight: 700; padding-top: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--r-line); }
+  table.matrix tbody td { border-bottom: 1px solid var(--r-sunken); }
+  table.matrix tbody tr:last-child td { border-bottom: 0; }
+  table.matrix td i { display: block; width: 10px; height: 20px; border-radius: 3px; margin: 0 auto; background: var(--r-line); }
+  table.matrix td.st-full i { background: var(--r-accent); }
+  table.matrix td.st-partial i { background: linear-gradient(var(--r-line) 50%, var(--r-accent) 50%); }
+  table.matrix td.st-absent i { background: var(--r-warn-soft); box-shadow: inset 0 0 0 1.5px #F3B4B6; }
+  table.matrix .col-student { position: sticky; left: 0; z-index: 2; background: var(--r-card); text-align: left; padding: 5px 10px 5px 16px; min-width: 124px; max-width: 168px;
+    font-weight: 700; font-size: 13.5px; color: var(--r-ink); box-shadow: 1px 0 0 var(--r-line); }
+  table.matrix td.col-student { display: table-cell; }
+  table.matrix td.col-student img.stu-photo { width: 24px !important; height: 24px !important; border-radius: 8px !important; margin-right: 4px; }
+  table.matrix td.col-student .r-tag { font-size: 10.5px; padding: 1px 5px; margin-left: 4px; }
+  table.matrix tbody tr { transition: background .15s; }
+  table.matrix tbody tr:hover td { background: var(--r-sunken); }
+  table.matrix .col-cum { font-weight: 800; padding: 5px 16px 5px 10px; font-size: 12.5px; }
+  table.matrix .col-cum.ok { color: var(--r-accent-ink); } table.matrix .col-cum.mid { color: var(--r-note); }
+  table.matrix .col-cum.low { color: var(--r-warn-ink); } table.matrix .col-cum.none { color: var(--r-faint); }
+  table.matrix tfoot td { font-size: 11px; color: var(--r-muted); font-weight: 700; padding-top: 8px; border-top: 1px solid var(--r-line); }
+  table.matrix tfoot td.col-student { font-size: 12px; color: var(--r-muted); }
 
-  /* ===== 관리가 필요한 학생 ===== */
-  .risk-section {
-    margin-top: 16px;
-    border: 2px solid #b45309;
-    border-radius: 14px;
-    padding: 14px;
-    background: linear-gradient(180deg, rgba(245,158,11,.10) 0%, rgba(245,158,11,.04) 100%);
-  }
-  .risk-header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-  .risk-title { font-size: 15px; font-weight: 800; color: #fde68a; }
-  .risk-meta { font-size: 11.5px; color: var(--muted); }
-  .risk-empty { padding: 16px; text-align: center; color: var(--muted); font-size: 13px; }
-  .risk-list { display: grid; gap: 8px; }
-  .risk-row {
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-    padding: 10px 12px; cursor: pointer; transition: box-shadow .15s;
-  }
-  .risk-row:hover { box-shadow: 0 4px 16px rgba(0,0,0,.3); border-color: #b45309; }
-  .risk-row .rname { font-weight: 800; color: #f1f5f9; display: flex; align-items: center; gap: 6px; }
-  .risk-row .rmeta { font-size: 11.5px; color: var(--muted); }
-  .risk-badge { font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 999px; margin-left: auto; white-space: nowrap; }
-  .risk-badge.sudden { background: rgba(239,68,68,.18); color: #fca5a5; border: 1px solid rgba(239,68,68,.4); }
-  .risk-badge.chronic { background: rgba(148,163,184,.15); color: #cbd5e1; border: 1px solid rgba(148,163,184,.35); }
-  .risk-cum { font-size: 11px; color: var(--muted); }
-
-  /* ===== 상세 패널 (students.html과 동일 패턴) ===== */
-  .ovl { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 200; display: none; }
+  /* 상세 패널 */
+  .ovl { position: fixed; inset: 0; background: rgba(24,32,27,.35); z-index: 200; display: none; }
   .ovl.show { display: block; }
-  .rpanel { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100%); background: #0b0f17; z-index: 201; transform: translateX(105%); transition: transform .25s ease; overflow-y: auto; box-shadow: -12px 0 40px rgba(0,0,0,.5); }
-  .rpanel.show { transform: none; }
-  .rpanel-head { background: linear-gradient(135deg, #1e1b3a, #312e81); padding: 20px 18px; color: #f1f5f9; display: flex; gap: 14px; align-items: center; position: sticky; top: 0; z-index: 5; }
-  .rpanel-head .nm { font-size: 20px; font-weight: 800; }
-  .rpanel-head .meta { font-size: 12.5px; color: #c7d2fe; margin-top: 3px; }
-  .rpanel-head .close { margin-left: auto; background: rgba(255,255,255,.12); border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; cursor: pointer; flex-shrink: 0; }
-  .rpsec { margin: 14px 14px 0; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
-  .rpsec h3 { margin: 0 0 10px; font-size: 14px; color: #f1f5f9; display: flex; align-items: center; gap: 8px; }
+  .rpanel { position: fixed; top: 0; right: 0; bottom: 0; width: min(540px, 100%); background: var(--r-bg); z-index: 201; transform: translateX(105%);
+    transition: transform .3s var(--r-ease); overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  .rpanel.show { transform: none; box-shadow: -20px 0 50px -20px rgba(24,32,27,.3); }
+  .rpanel-head { background: var(--r-card); padding: 16px; display: flex; gap: 14px; align-items: center; position: sticky; top: 0; z-index: 5; box-shadow: 0 1px 0 var(--r-line); }
+  .rpanel-head img.stu-photo { width: 60px !important; height: 60px !important; border-radius: 20px !important; }
+  .rpanel-head .nm { font-size: 20px; font-weight: 800; letter-spacing: -.03em; }
+  .rpanel-head .meta { font-size: 13px; color: var(--r-muted); margin-top: 3px; }
+  .rpanel-head .close { margin-left: auto; width: 38px; height: 38px; border-radius: 12px; border: 0; background: var(--r-sunken); color: var(--r-ink); display: grid; place-items: center; cursor: pointer; flex: none; align-self: flex-start; font-size: 15px; font-weight: 700; }
+  .rpsec { margin: 12px 12px 0; background: var(--r-card); border-radius: var(--r-radius); padding: 18px; }
+  .rpsec h3 { margin: 0 0 12px; font-size: 15.5px; font-weight: 700; color: var(--r-ink); display: flex; align-items: center; gap: 8px; }
   .rpsec h3 .sp { flex: 1; }
-  .rpsec .mini-btn { background: rgba(255,255,255,.06); border: 1px solid var(--border); color: #cbd5e1; border-radius: 999px; padding: 4px 12px; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .rpsec .mini-btn { background: var(--r-sunken); border: 0; color: var(--r-ink2); border-radius: 10px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .rstrip-sum { font-size: 13.5px; color: var(--r-ink2); font-weight: 600; margin-bottom: 10px; }
   .rstrip { display: flex; gap: 4px; flex-wrap: wrap; }
-  .rstrip .dot { width: 26px; height: 26px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #fff; }
-  .rstrip .dot.p { background: #10b981; } .rstrip .dot.a { background: rgba(148,163,184,.15); color: #94a3b8; border: 1px solid var(--border); } .rstrip .dot.e { background: #f59e0b; }
+  .rstrip .dot { min-width: 40px; height: 26px; padding: 0 4px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--r-line); color: var(--r-muted); }
+  .rstrip .dot.p { background: var(--r-accent); color: #fff; }
+  .rstrip .dot.e { background: linear-gradient(var(--r-line) 50%, var(--r-accent-soft) 50%); color: var(--r-accent-ink); }
+  .rstrip .dot.a { background: var(--r-warn-soft); color: var(--r-warn-ink); box-shadow: inset 0 0 0 1.5px #F3B4B6; }
+  .rstrip .dot.n { background: var(--r-sunken); color: var(--r-faint); }
 
-  .vault-lock { text-align: center; padding: 10px 0; }
-  .vault-lock input { border: 1px solid var(--border); background: #0b0f17; color: #e5e7eb; border-radius: 8px; padding: 10px 12px; font-size: 14px; font-family: inherit; width: 60%; min-width: 180px; }
-  .vault-lock button { background: #7c3aed; color: #fff; border: none; border-radius: 8px; padding: 10px 16px; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit; margin-left: 6px; }
-  .vault-lock .hint { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
-  .vault-err { color: #fca5a5; font-size: 12px; min-height: 16px; margin-top: 6px; }
-  .rct-grid { display: grid; grid-template-columns: 88px 1fr; gap: 7px 10px; font-size: 13.5px; }
-  .rct-grid .k { color: var(--muted); font-weight: 700; font-size: 12.5px; }
-  .rct-grid .v { color: #e5e7eb; word-break: break-all; }
-  .rct-grid .v a { color: #a78bfa; text-decoration: none; font-weight: 700; }
-  .rct-edit textarea, .rct-edit input { width: 100%; border: 1px solid var(--border); background: #0b0f17; color: #e5e7eb; border-radius: 8px; padding: 8px 10px; font-size: 13.5px; font-family: inherit; margin-bottom: 6px; }
+  .vault-lock { text-align: center; padding: 4px 0; }
+  .vault-ic { width: 48px; height: 48px; border-radius: 16px; background: var(--r-sunken); color: var(--r-ink2); display: grid; place-items: center; margin: 0 auto 12px; }
+  .vault-row { display: flex; gap: 8px; max-width: 360px; margin: 0 auto; }
+  .vault-row .r-input { flex: 1; min-width: 0; }
+  .vault-lock .hint { font-size: 12.5px; color: var(--r-muted); margin-top: 10px; line-height: 1.6; }
+  .vault-err { color: var(--r-warn-ink); font-size: 12.5px; font-weight: 600; min-height: 18px; margin-top: 6px; }
+  .s-muted { font-size: 13.5px; color: var(--r-muted); }
+  .rct-grid { display: grid; grid-template-columns: 92px 1fr; gap: 9px 12px; font-size: 14.5px; }
+  .rct-grid .k { color: var(--r-muted); font-weight: 600; font-size: 13px; padding-top: 1px; }
+  .rct-grid .v { color: var(--r-ink); word-break: break-all; }
+  .rct-grid .v a { color: var(--r-accent-ink); font-weight: 700; }
 
-  .rnote { border-left: 3px solid var(--border); padding: 7px 12px; margin-top: 8px; background: rgba(255,255,255,.03); border-radius: 0 10px 10px 0; font-size: 13.5px; color: #e5e7eb; }
-  .rnote .nt { font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 1px 8px; margin-right: 6px; background: rgba(255,255,255,.08); color: #cbd5e1; }
-  .rnote.alert { border-color: #ef4444; background: rgba(239,68,68,.08); } .rnote.alert .nt { background: rgba(239,68,68,.18); color: #fca5a5; }
-  .rnote.health { border-color: #f59e0b; } .rnote.spirit { border-color: #a78bfa; } .rnote.family { border-color: #60a5fa; } .rnote.attend { border-color: #f97316; }
-  .rnote .nm2 { font-size: 11px; color: var(--muted); margin-top: 4px; }
-  .rnote .del { float: right; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 12px; }
-  .rnote-form { margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
-  .rnote-form select { border: 1px solid var(--border); background: #0b0f17; color: #e5e7eb; border-radius: 8px; padding: 8px; font-size: 13px; font-family: inherit; }
-  .rnote-form textarea { flex: 1; min-width: 200px; border: 1px solid var(--border); background: #0b0f17; color: #e5e7eb; border-radius: 8px; padding: 8px 10px; font-size: 13.5px; font-family: inherit; min-height: 40px; }
-  .rnote-form button { background: #7c3aed; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .rnote { border-left: 3px solid var(--r-line); padding: 10px 12px; margin-top: 8px; background: var(--r-sunken); border-radius: 4px 14px 14px 4px; font-size: 14.5px; color: var(--r-ink); white-space: pre-wrap; word-break: break-word; }
+  .rnote:first-child { margin-top: 0; }
+  .rnote .nt { display: inline-block; font-size: 11.5px; font-weight: 700; border-radius: 7px; padding: 1px 7px; margin-right: 6px; background: var(--r-card); color: var(--r-ink2); vertical-align: 1px; white-space: nowrap; }
+  .rnote.alert { border-color: var(--r-warn); background: var(--r-warn-soft); } .rnote.alert .nt { color: var(--r-warn-ink); }
+  .rnote.health { border-color: var(--r-note); } .rnote.spirit { border-color: var(--r-accent); } .rnote.family { border-color: #8DAAD3; } .rnote.attend { border-color: #E9C77E; }
+  .rnote .nm2 { font-size: 12px; color: var(--r-muted); margin-top: 4px; white-space: normal; }
+  .rnote .del { float: right; background: none; border: 0; color: var(--r-faint); cursor: pointer; font-size: 12.5px; font-weight: 600; padding: 0 0 4px 8px; }
+  .rnote .del:hover { color: var(--r-warn-ink); }
+  .rnote-form { margin-top: 14px; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .rnote-form select { grid-column: 1 / -1; padding: 10px 12px; font-size: 14.5px; }
+  .rnote-form textarea { min-height: 48px; padding: 10px 12px; font-size: 15px; resize: vertical; }
+  .rnote-form .r-btn { align-self: stretch; }
+
+  /* 토스트 */
+  #risk-toast { position: fixed; left: 50%; bottom: calc(var(--r-tabs-h) + 24px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none;
+    background: var(--r-ink); color: #fff; padding: 11px 20px; border-radius: 99px; font-size: 14px; font-weight: 700; z-index: 500; transition: transform .25s var(--r-ease), opacity .2s;
+    box-shadow: var(--r-shadow); max-width: calc(100% - 32px); width: max-content; text-align: center; }
+  #risk-toast.show { transform: translateX(-50%); opacity: 1; }
+
+  @media (min-width: 700px) {
+    .top-stats { grid-template-columns: repeat(4, 1fr); }
+    .cell-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .risk-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+    .risk-row:nth-child(2)::before { display: none; }
+  }
+  @media (min-width: 880px) {
+    .filter-bar { grid-template-columns: auto minmax(200px, 1fr) auto; align-items: end; padding: 14px 16px; }
+    .view-toggle .vm-btn { flex: none; }
+    #summary-controls { grid-template-columns: 190px 170px; }
+    #h1-toggle { align-self: center; }
+    .stat-card { padding: 16px 20px; }
+    .stat-card .stat-num { font-size: 30px; }
+    .rpsec { margin: 14px 16px 0; }
+    .rpanel-head { padding: 18px 20px; }
+    #risk-toast { bottom: 28px; }
+    table.matrix th, table.matrix td { padding-left: 4px; padding-right: 4px; }
+  }
 </style>
 </head>
-<body>
+<body class="r-body">
 
-<!-- Gate -->
+<!-- 로그인 화면 -->
 <div id="gate-root">
-  <div class="gate">
-    <div class="gate-card">
-      <div class="lock"><img src="logo-runner.svg" alt="Runners" style="width:62px;height:62px;border-radius:16px;box-shadow:0 8px 24px rgba(124,58,237,.4)"></div>
-      <div style="text-align:center;font-weight:800;letter-spacing:1px;color:#c4b5fd;font-size:13px;margin-bottom:10px">RUNNERS 2026</div>
-      <h1>전체 출석 현황</h1>
-      <p class="gate-sub">모든 셀 학생의 출석률·최근 4주</p>
-      <input id="pin-input" type="password" placeholder="🔑 접근 코드" autocomplete="off" style="letter-spacing: 2px;">
-      <button onclick="login()">접속</button>
-      <div class="gate-err" id="gate-err"></div>
+  <div class="r-gate">
+    <div class="r-gate-card">
+      <span class="r-lane" aria-hidden="true"></span>
+      <h1>전체 출석현황</h1>
+      <p class="r-gate-sub">모든 반 학생의 출석률과 최근 4주 기록을 봅니다.</p>
+      <div class="r-field">
+        <label for="pin-input">접근 코드</label>
+        <input id="pin-input" class="r-input" type="password" placeholder="관리자가 카톡으로 안내한 코드" autocomplete="off">
+      </div>
+      <button class="r-btn r-btn-accent r-btn-block" onclick="login()">들어가기</button>
+      <div class="r-err" id="gate-err" style="margin-top:10px;text-align:center"></div>
     </div>
   </div>
 </div>
 
-<!-- App -->
+<!-- 메인 -->
 <div id="app-root" style="display:none">
-  <header>
-    <div class="container">
-      <h1>📊 전체 출석 현황
-        <a class="back-link" href="dashboard.html">🏠 Home</a>
-      </h1>
+  <div data-r-nav></div>
+  <main class="r-wrap">
+    <div class="r-hello ov-hello">
+      <h1>전체 출석현황</h1>
+      <div class="r-hello-sub">반별 출석률과 주차별 기록</div>
     </div>
-  </header>
 
-  <div class="container">
-    <div class="filter-bar">
-      <span class="view-toggle">
-        <button id="vm-summary" class="vm-btn active" onclick="setViewMode('summary')">📊 요약</button>
-        <button id="vm-matrix" class="vm-btn" onclick="setViewMode('matrix')">📅 주차별</button>
-      </span>
-      <input id="search" type="search" placeholder="🔍 학생 이름 검색...">
-      <span id="summary-controls">
-        <span class="filter-label">정렬:</span>
-        <select id="sort" onchange="renderAll()">
-          <option value="cell">셀 순서</option>
-          <option value="cumAsc">누적 출석률 ↑ (낮은순)</option>
-          <option value="cumDesc">누적 출석률 ↓ (높은순)</option>
-          <option value="recentAsc">최근 4주 ↑ (낮은순)</option>
-        </select>
-        <span class="filter-label">필터:</span>
-        <select id="filterRate" onchange="renderAll()">
-          <option value="all">전체</option>
-          <option value="low">⚠️ 50% 미만</option>
-          <option value="absent4">🚨 최근 4주 결석자</option>
-          <option value="newOnly">🆕 신규 학생</option>
-        </select>
-      </span>
-      <label id="h1-toggle" style="display:none;font-size:12.5px;color:#cbd5e1;cursor:pointer;white-space:nowrap">
-        <input type="checkbox" id="includeH1" onchange="INCLUDE_H1=this.checked;renderAll()" style="vertical-align:-2px"> 1학기 포함
+    <section class="r-tile filter-bar">
+      <div class="view-toggle">
+        <button id="vm-summary" class="r-chip vm-btn active" onclick="setViewMode('summary')">요약</button>
+        <button id="vm-matrix" class="r-chip vm-btn" onclick="setViewMode('matrix')">주차별</button>
+      </div>
+      <input id="search" class="r-input" type="search" placeholder="학생 이름 검색">
+      <div id="summary-controls">
+        <label class="fsel"><span class="filter-label">정렬</span>
+          <select id="sort" class="r-select" onchange="renderAll()">
+            <option value="cell">셀 순서</option>
+            <option value="cumAsc">누적 출석률 낮은순</option>
+            <option value="cumDesc">누적 출석률 높은순</option>
+            <option value="recentAsc">최근 4주 낮은순</option>
+          </select>
+        </label>
+        <label class="fsel"><span class="filter-label">필터</span>
+          <select id="filterRate" class="r-select" onchange="renderAll()">
+            <option value="all">전체</option>
+            <option value="low">50% 미만</option>
+            <option value="absent4">최근 4주 결석자</option>
+            <option value="newOnly">신규 학생</option>
+          </select>
+        </label>
+      </div>
+      <label id="h1-toggle" style="display:none">
+        <input type="checkbox" id="includeH1" onchange="INCLUDE_H1=this.checked;renderAll()"> 1학기 포함
       </label>
-    </div>
+    </section>
 
     <div class="top-stats" id="top-stats"></div>
 
-    <div class="risk-section">
+    <section class="r-tile risk-section">
       <div class="risk-header">
-        <span class="risk-title">⚠️ 관리가 필요한 학생</span>
+        <span class="risk-title">관리가 필요한 학생</span>
         <span class="risk-meta" id="risk-meta"></span>
       </div>
       <div id="risk-body"></div>
-    </div>
+    </section>
 
     <div class="legend">
-      <span class="legend-item"><span class="legend-icon" style="color:#6ee7b7">●</span> 전참</span>
-      <span class="legend-item"><span class="legend-icon" style="color:#fcd34d">◐</span> 부분</span>
-      <span class="legend-item"><span class="legend-icon" style="color:#fca5a5">○</span> 불참</span>
-      <span class="legend-item"><span class="legend-icon" style="opacity:.4">·</span> 미입력</span>
-      <span class="legend-item">누적: <span style="color:#6ee7b7">85%+</span> / <span style="color:#fcd34d">50-84%</span> / <span style="color:#fca5a5">50%미만</span></span>
+      <span class="legend-item"><i class="f"></i>전참</span>
+      <span class="legend-item"><i class="p"></i>부분</span>
+      <span class="legend-item"><i class="a"></i>불참</span>
+      <span class="legend-item"><i></i>미입력</span>
+      <span class="legend-item">누적 <span class="r-tag r-tag-ok">85%+</span><span class="r-tag r-tag-note">50~84%</span><span class="r-tag r-tag-warn">50% 미만</span></span>
     </div>
 
     <div id="content"></div>
-  </div>
+  </main>
 </div>
 
 <div class="ovl" id="risk-ovl" onclick="closeRiskPanel()"></div>
 <div class="rpanel" id="risk-panel"></div>
-<div id="risk-toast" style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#0f172a;color:#fff;padding:11px 20px;border-radius:999px;font-size:13.5px;font-weight:700;z-index:500;transition:transform .25s;box-shadow:0 10px 30px rgba(0,0,0,.3)"></div>
+<div id="risk-toast" role="status" aria-live="polite"></div>
 
+<script src="assets/runners-nav.js?v=3"></script>
 <script>
 /* ============================================================
  * 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -385,7 +302,7 @@ const Photos = (function () {
   function slug(name) { const b = new TextEncoder().encode(name); let h = ''; for (let i = 0; i < b.length; i++) h += b[i].toString(16).padStart(2, '0'); return h; }
   function publicUrl(name, ver) { let u = REST + '/object/public/' + BUCKET + '/' + slug(name) + '.jpg'; if (ver) u += '?v=' + encodeURIComponent(ver); return u; }
   function defaultAvatar(gender) {
-    const isF = gender === '여'; const bg = isF ? '#3a2435' : '#1e2a44'; const fg = isF ? '#ec8fc0' : '#6ba6e8';
+    const isF = gender === '여'; const bg = isF ? '#FBE9EE' : '#E6EEF8'; const fg = isF ? '#E79AB0' : '#8DAAD3';
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="' + bg + '"/><circle cx="32" cy="25" r="11" fill="' + fg + '"/><path d="M13 58c0-11 8.5-18 19-18s19 7 19 18z" fill="' + fg + '"/></svg>';
     return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
   }
@@ -394,7 +311,7 @@ const Photos = (function () {
     const src = ver ? publicUrl(name, ver) : def; const nm = String(name).replace(/"/g, '&quot;');
     return '<img class="stu-photo" data-name="' + nm + '" data-gender="' + (gender || '') + '" src="' + src + '" data-def="' + def + '" ' +
       'onerror="this.onerror=null;this.src=this.dataset.def;" title="클릭하면 크게 보기" ' +
-      'style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:#0f172a;vertical-align:middle;cursor:zoom-in;" alt="">';
+      'style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:#F2F4F1;vertical-align:middle;cursor:zoom-in;" alt="">';
   }
   function refresh() {
     document.querySelectorAll('img.stu-photo[data-name]').forEach(img => {
@@ -417,7 +334,7 @@ const Photos = (function () {
       lb.addEventListener('click', () => lb.classList.remove('show'));
       document.body.appendChild(lb);
       const st = document.createElement('style');
-      st.textContent = '#photo-lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:10000;padding:24px}#photo-lb.show{display:flex}#photo-lb .lb-inner{text-align:center}#photo-lb img{max-width:min(86vw,400px);max-height:74vh;border-radius:18px;border:3px solid #a78bfa;background:#0f172a;box-shadow:0 20px 60px rgba(0,0,0,.6);object-fit:contain}#photo-lb #photo-lb-cap{margin-top:14px;color:#fff;font-size:19px;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.6)}#photo-lb .lb-hint{margin-top:6px;color:#cbd5e1;font-size:12px}';
+      st.textContent = '#photo-lb{position:fixed;inset:0;background:rgba(24,32,27,.82);display:none;align-items:center;justify-content:center;z-index:10000;padding:24px}#photo-lb.show{display:flex}#photo-lb .lb-inner{text-align:center}#photo-lb img{max-width:min(86vw,400px);max-height:74vh;border-radius:18px;border:3px solid #fff;background:#F2F4F1;box-shadow:0 20px 60px rgba(0,0,0,.6);object-fit:contain}#photo-lb #photo-lb-cap{margin-top:14px;color:#fff;font-size:19px;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.6)}#photo-lb .lb-hint{margin-top:6px;color:#cbd5e1;font-size:12px}';
       document.head.appendChild(st);
     }
     document.getElementById('photo-lb-img').src = src;
@@ -549,7 +466,7 @@ const CELL_FAMILY = {
 const JANGGYEOL = new Set(['김강희','김나현','김도헌','김민채','김유진','김은','김재원','박동하','박민주','박시우','박진서','배유나','백결','오희수','이서현','이소현','이준호','이하준','임소명','임태민','장세민','전지훈','정원영','조혁준','최서윤','최승아','최지윤']);
 function specialTag(name) {
   if (!JANGGYEOL.has(name)) return '';
-  return '<span title="장기결석(장결) 케어 대상" style="display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:#fce7f3;color:#9d174d;margin-left:5px;white-space:nowrap;vertical-align:middle">🤍 장결</span>';
+  return '<span class="r-tag r-tag-note sp-tag" title="장기결석(장결) 케어 대상">장결</span>';
 }
 
 const HISTORICAL_WEEKS = ["2026-01-11","2026-01-18","2026-01-25","2026-02-01","2026-02-08","2026-02-15","2026-02-22","2026-03-01","2026-03-08","2026-03-15","2026-03-22","2026-03-29","2026-04-05","2026-04-12","2026-04-19","2026-04-26","2026-05-03","2026-05-10","2026-05-17","2026-05-24","2026-05-31"];
@@ -580,7 +497,7 @@ const HISTORICAL_ATTENDANCE = {
 /* ===== Auth ===== */
 function login() {
   const pin = (document.getElementById('pin-input').value || '').trim();
-  if (pin !== PRIVATE_KEY) { document.getElementById('gate-err').textContent = '❌ 접근 코드 불일치'; return; }
+  if (pin !== PRIVATE_KEY) { document.getElementById('gate-err').textContent = '접근 코드가 맞지 않아요'; return; }
   localStorage.setItem('access_pin', pin);
   showApp();
 }
@@ -704,6 +621,10 @@ function statusFor(name, week, data) {
   return '·';
 }
 
+function statusLabel(ch) {
+  return ch === '●' ? '전참' : ch === '◐' ? '부분' : ch === '○' ? '불참' : '미입력';
+}
+
 function statusCls(ch) {
   return ch === '●' ? 'st-full' : ch === '◐' ? 'st-partial' : ch === '○' ? 'st-absent' : 'st-none';
 }
@@ -732,7 +653,7 @@ function renderMatrix(search) {
       const rows = sts.map(s => {
         const cells = weeks.map(w => {
           const ch = statusFor(s.name, w, data);
-          return `<td class="${statusCls(ch)}">${ch}</td>`;
+          return `<td class="${statusCls(ch)}" title="${wkLabel(w)} ${statusLabel(ch)}"><i></i></td>`;
         }).join('');
         const cum = cumulativeRate(s.name, s.isNew);
         const cumText = cum === null ? '—' : cum + '%';
@@ -771,13 +692,15 @@ function renderMatrix(search) {
     if (famCount === 0) continue;
     html += `<section class="family-section">
       <div class="family-header">
-        <span class="family-name">👨‍👩‍👧‍👦 대가족 ${famN}</span>
+        <span class="family-name">대가족 ${famN}</span>
         <span class="family-meta">${famCount}명 · ${weeks.length}주 (${wkLabel(weeks[0])}~${wkLabel(weeks[weeks.length-1])})</span>
       </div>
       ${famHtml}
     </section>`;
   }
-  content.innerHTML = html || '<div class="empty" style="text-align:center;padding:40px;color:#94a3b8">검색 결과 없음</div>';
+  content.innerHTML = html || '<div class="r-tile r-empty" style="margin-top:16px">검색 결과 없음</div>';
+  // 최근 주가 먼저 보이도록 표를 오른쪽 끝으로
+  content.querySelectorAll('.matrix-wrap').forEach(w => { w.scrollLeft = w.scrollWidth; });
 }
 
 /* ===== 렌더링 ===== */
@@ -826,9 +749,9 @@ function renderAll() {
   const absent3plus = allStudents.filter(s => !JANGGYEOL.has(s.name) && currentAbsentStreak(s.name, _attData) >= 3).length;
   document.getElementById('top-stats').innerHTML = `
     <div class="stat-card"><span class="stat-num">${totalN}</span><span class="stat-label">총 학생 수</span></div>
-    <div class="stat-card"><span class="stat-num" style="color:#6ee7b7">${ok85}</span><span class="stat-label">85%+ 안정 출석</span></div>
-    <div class="stat-card"><span class="stat-num" style="color:#fca5a5">${low50}</span><span class="stat-label">50% 미만</span></div>
-    <div class="stat-card"><span class="stat-num" style="color:#f97316">${absent3plus}</span><span class="stat-label">3주+ 연속결석 (장결 제외)</span></div>
+    <div class="stat-card"><span class="stat-num ok">${ok85}</span><span class="stat-label">85% 이상 출석</span></div>
+    <div class="stat-card"><span class="stat-num low">${low50}</span><span class="stat-label">50% 미만</span></div>
+    <div class="stat-card"><span class="stat-num note">${absent3plus}</span><span class="stat-label">3주+ 연속 결석 (장결 제외)</span></div>
   `;
 
   renderRiskSection();
@@ -859,7 +782,7 @@ function renderAll() {
                     / Math.max(1, totalStudents.filter(s => s.cum !== null).length);
       html += `<section class="family-section">
         <div class="family-header">
-          <span class="family-name">👨‍👩‍👧‍👦 대가족 ${famN}</span>
+          <span class="family-name">대가족 ${famN}</span>
           <span class="family-meta">${totalStudents.length}명 · 평균 ${Math.round(famRate)}%</span>
         </div>
         <div class="cell-grid">`;
@@ -883,10 +806,10 @@ function renderAll() {
         sts.forEach(s => {
           const r4 = recent4String(s.name);
           const r4Html = [...r4].map(c => {
-            if (c === '○') return '<span class="miss">○</span>';
-            if (c === '◐') return '<span class="partial">◐</span>';
-            if (c === '●') return '●';
-            return '<span class="empty">·</span>';
+            if (c === '○') return '<i class="a"></i>';
+            if (c === '◐') return '<i class="p"></i>';
+            if (c === '●') return '<i class="f"></i>';
+            return '<i></i>';
           }).join('');
           const cumCls = rateCls(s.cum);
           const cumText = s.cum === null ? '—' : s.cum + '%';
@@ -896,7 +819,7 @@ function renderAll() {
               <span class="gender-pill ${s.s === '남' ? 'male' : 'female'}">${s.s}</span>
               <span class="grade-meta">${s.g}학</span>
             </span>
-            <span class="att-dots">${r4Html}</span>
+            <span class="att-dots" title="최근 4주">${r4Html}</span>
             <span class="cum-rate ${cumCls}">${cumText}</span>
           </div>`;
         });
@@ -904,37 +827,38 @@ function renderAll() {
       });
       html += '</div></section>';
     }
-    content.innerHTML = html || '<div class="empty" style="text-align:center;padding:40px;color:#94a3b8">검색 결과 없음</div>';
+    content.innerHTML = html || '<div class="r-tile r-empty" style="margin-top:16px">검색 결과 없음</div>';
   } else {
     // flat 리스트 정렬
     if (sort === 'cumAsc') filtered.sort((a,b) => (a.cum ?? 999) - (b.cum ?? 999));
     else if (sort === 'cumDesc') filtered.sort((a,b) => (b.cum ?? -1) - (a.cum ?? -1));
     else if (sort === 'recentAsc') filtered.sort((a,b) => (a.r4 ?? 999) - (b.r4 ?? 999));
-    let html = `<section class="family-section" style="border-color:rgba(167,139,250,.3);background:rgba(167,139,250,.05)">
-      <div class="family-header" style="background:rgba(124,58,237,.25)">
-        <span class="family-name">📋 ${matchN}명 ${filter !== 'all' ? '(필터 적용)' : ''}</span>
-      </div>`;
+    let html = `<section class="family-section">
+      <div class="family-header">
+        <span class="family-name">${matchN}명</span>${filter !== 'all' ? '<span class="family-meta">필터 적용</span>' : ''}
+      </div>
+      <div class="flat-card">`;
     filtered.forEach(s => {
       const r4 = recent4String(s.name);
       const r4Html = [...r4].map(c => {
-        if (c === '○') return '<span class="miss">○</span>';
-        if (c === '◐') return '<span class="partial">◐</span>';
-        if (c === '●') return '●';
-        return '<span class="empty">·</span>';
+        if (c === '○') return '<i class="a"></i>';
+        if (c === '◐') return '<i class="p"></i>';
+        if (c === '●') return '<i class="f"></i>';
+        return '<i></i>';
       }).join('');
       const cumCls = rateCls(s.cum);
       const cumText = s.cum === null ? '—' : s.cum + '%';
-      html += `<div class="student-row" style="padding:8px 12px;background:rgba(255,255,255,.02);border-radius:6px;margin-bottom:4px;border-bottom:none">
+      html += `<div class="student-row">
         <span class="sname">
           ${Photos.avatarImg(s.name, s.s, 28)} ${escapeHtml(s.name)}
           <span class="gender-pill ${s.s === '남' ? 'male' : 'female'}">${s.s}</span>
           <span class="grade-meta">${s.g}학 · ${escapeHtml(s.cell)}</span>
         </span>
-        <span class="att-dots">${r4Html}</span>
+        <span class="att-dots" title="최근 4주">${r4Html}</span>
         <span class="cum-rate ${cumCls}">${cumText}</span>
       </div>`;
     });
-    html += '</section>';
+    html += '</div></section>';
     content.innerHTML = html;
   }
 }
@@ -944,7 +868,7 @@ function renderAll() {
  * ============================================================ */
 const ADMINS = ['안종범','조계웅','김광현','석준원','이유성','오덕현','양지현','송진우'];
 const MY = localStorage.getItem('mock_teacher') || '';
-const NOTE_TYPES = { attend: '📋 출석 조치', placement: '🧭 반배정 참고', relation: '관계', spirit: '신앙', family: '가정', school: '학교', career: '진로', alert: '주의', health: '건강', etc: '기타' };
+const NOTE_TYPES = { attend: '출석 조치', placement: '반배정 참고', relation: '관계', spirit: '신앙', family: '가정', school: '학교', career: '진로', alert: '주의', health: '건강', etc: '기타' };
 const CT_FIELDS = [['school','학교'],['birthday','생일'],['phone','학생 연락처'],['parent','보호자'],['parentPhone','보호자 연락처'],['address','주소'],['family','가족'],['note','비고']];
 
 function allWeeksRange() {
@@ -988,17 +912,17 @@ function renderRiskSection() {
   const list = atRiskStudents();
   if (!list.length) {
     meta.textContent = '';
-    body.innerHTML = '<div class="risk-empty">🎉 2주 이상 연속 결석 중인 학생이 없습니다.</div>';
+    body.innerHTML = '<div class="risk-empty">2주 이상 연속 결석 중인 학생이 없어요.</div>';
     return;
   }
   const suddenN = list.filter(s => s.kind === 'sudden').length;
-  meta.textContent = `${list.length}명 — 🔔 급감 ${suddenN} · 🤍 지속부진 ${list.length - suddenN}`;
+  meta.textContent = `${list.length}명 · 급감 ${suddenN} · 지속부진 ${list.length - suddenN}`;
   body.innerHTML = '<div class="risk-list">' + list.map(s => {
     const t = CELL_TEACHERS[s.cell] || {};
     const isG3cell = s.cell.startsWith('고3');
     const teacherTxt = (isG3cell ? '담임 ' : '교사1 ') + (t.h || '') + (!isG3cell && t.s ? ' · 교사2 ' + t.s : '');
     const cumText = s.cum === null ? '—' : s.cum + '%';
-    const kindLabel = s.kind === 'sudden' ? '🔔 급감' : '🤍 지속부진';
+    const kindLabel = s.kind === 'sudden' ? '급감' : '지속부진';
     return `<div class="risk-row" onclick="openRiskPanel('${s.name}')">
       ${Photos.avatarImg(s.name, s.s, 32)}
       <span class="rname">${escapeHtml(s.name)}<span class="gender-pill ${s.s === '남' ? 'male' : 'female'}">${s.s}</span></span>
@@ -1048,7 +972,8 @@ const Vault = (() => {
 })();
 Vault.tryRestore();
 
-function riskToast(msg) { const t = document.getElementById('risk-toast'); t.textContent = msg; t.style.transform = 'translateX(-50%)'; setTimeout(() => { t.style.transform = 'translateX(-50%) translateY(80px)'; }, 2500); }
+let _riskToastT = null;
+function riskToast(msg) { const t = document.getElementById('risk-toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(_riskToastT); _riskToastT = setTimeout(() => { t.classList.remove('show'); }, 2500); }
 
 /* ===== 상세 패널 ===== */
 let RCUR = null;
@@ -1067,18 +992,18 @@ function openRiskPanel(name) {
         <div class="nm">${escapeHtml(name)}</div>
         <div class="meta">고${grade} · ${gender} · ${escapeHtml(cell)} · ${isG3cell ? '담임' : '교사1'} ${escapeHtml(t.h||'')}${!isG3cell && t.s ? ' · 교사2 ' + escapeHtml(t.s) : ''}</div>
       </div>
-      <button class="close" onclick="closeRiskPanel()">✕</button>
+      <button class="close" onclick="closeRiskPanel()" aria-label="닫기">${window.RunnersNav ? RunnersNav.icon('close', 18) : '닫기'}</button>
     </div>
     <div class="rpsec">
-      <h3>📅 출석 현황 <span class="sp"></span></h3>
+      <h3>출석 현황 <span class="sp"></span></h3>
       <div id="rstrip-body"></div>
     </div>
     <div class="rpsec">
-      <h3>📞 연락처 · 가족 (교적부) <span class="sp"></span><span id="rct-edit-slot"></span></h3>
+      <h3>연락처 · 가족 (교적부) <span class="sp"></span><span id="rct-edit-slot"></span></h3>
       <div id="rvault-body"></div>
     </div>
     <div class="rpsec" style="margin-bottom:20px">
-      <h3>📝 조치사항 · 상황 메모</h3>
+      <h3>조치사항 · 상황 메모</h3>
       <div id="rnotes-body"></div>
     </div>`;
   p.classList.add('show');
@@ -1098,24 +1023,26 @@ function renderAttStrip(name) {
   let p = 0, tot = 0;
   const dots = weeks.map(w => {
     const ch = statusFor(name, w, data);
-    if (ch === '·') return `<div class="dot a" title="${w} 미입력">${w.substring(5).replace('-','/')}</div>`;
+    if (ch === '·') return `<div class="dot n" title="${w} 미입력">${w.substring(5).replace('-','/')}</div>`;
     tot++;
     if (ch === '●' || ch === '◐') p++;
     const cls = ch === '●' ? 'p' : ch === '◐' ? 'e' : 'a';
     const rec = (data[w] || {})[name];
     const noteTxt = rec && rec.note ? ' · ' + rec.note : '';
-    return `<div class="dot ${cls}" title="${w} ${ch}${noteTxt}">${w.substring(5).replace('-','/')}</div>`;
+    return `<div class="dot ${cls}" title="${w} ${statusLabel(ch)}${noteTxt}">${w.substring(5).replace('-','/')}</div>`;
   }).join('');
-  el.innerHTML = `<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px">최근 16주 중 ${tot > 0 ? Math.round(p/tot*100) : '—'}% 출석</div><div class="rstrip">${dots}</div>`;
+  el.innerHTML = `<div class="rstrip-sum">최근 16주 중 ${tot > 0 ? Math.round(p/tot*100) : '—'}% 출석</div><div class="rstrip">${dots}</div>`;
 }
 async function renderRiskVault() {
   const body = document.getElementById('rvault-body');
   if (!Vault.unlocked()) {
     body.innerHTML = `
       <div class="vault-lock">
-        <div style="font-size:26px;margin-bottom:6px">🔒</div>
-        <input type="password" id="rvault-code" placeholder="교적부 코드" autocomplete="off">
-        <button onclick="tryRiskUnlock()">열람</button>
+        <div class="vault-ic">${window.RunnersNav ? RunnersNav.icon('key', 22) : ''}</div>
+        <div class="vault-row">
+          <input type="password" id="rvault-code" class="r-input" placeholder="교적부 코드" autocomplete="off">
+          <button class="r-btn r-btn-accent" onclick="tryRiskUnlock()">열람</button>
+        </div>
         <div class="vault-err" id="rvault-err"></div>
         <div class="hint">연락처·가족 정보는 암호화되어 있습니다. 교적부 코드는 총무에게 문의하세요.</div>
       </div>`;
@@ -1123,11 +1050,11 @@ async function renderRiskVault() {
     if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') tryRiskUnlock(); });
     return;
   }
-  body.innerHTML = '<div style="font-size:12.5px;color:var(--muted)">불러오는 중...</div>';
+  body.innerHTML = '<div class="s-muted">불러오는 중...</div>';
   try {
     const r = await fetch(Hub.REST + `/student_vault?name=eq.${encodeURIComponent(RCUR)}&select=*`, { headers: Hub.H });
     const rows = r.ok ? await r.json() : [];
-    if (!rows.length) { body.innerHTML = '<div style="font-size:13px;color:var(--muted)">교적부 정보가 없습니다.</div>'; return; }
+    if (!rows.length) { body.innerHTML = '<div class="s-muted">교적부 정보가 없습니다.</div>'; return; }
     const o = await Vault.dec(rows[0].cipher, rows[0].iv);
     body.innerHTML = `<div class="rct-grid">` + CT_FIELDS.map(([k, label]) => {
       let v = o[k]; if (!v) return '';
@@ -1141,13 +1068,13 @@ async function tryRiskUnlock() {
   const err = document.getElementById('rvault-err');
   if (!code) { err.textContent = '코드를 입력해 주세요'; return; }
   err.textContent = '확인 중...';
-  try { await Vault.unlock(code); riskToast('🔓 교적부 잠금 해제'); renderRiskVault(); if (RCUR) loadRiskNotes(RCUR); }
-  catch (e) { err.textContent = '❌ 코드가 올바르지 않습니다'; }
+  try { await Vault.unlock(code); riskToast('교적부 잠금을 풀었어요'); renderRiskVault(); if (RCUR) loadRiskNotes(RCUR); }
+  catch (e) { err.textContent = '코드가 맞지 않아요'; }
 }
 async function loadRiskNotes(name) {
   const body = document.getElementById('rnotes-body');
-  if (!Vault.unlocked()) { body.innerHTML = '<div style="font-size:13px;color:var(--muted)">🔒 교적부 코드 잠금 해제 후 열람·작성할 수 있습니다. (위 연락처 칸에서 해제)</div>'; return; }
-  body.innerHTML = '<div style="font-size:12.5px;color:var(--muted)">불러오는 중...</div>';
+  if (!Vault.unlocked()) { body.innerHTML = '<div class="s-muted">교적부 코드로 잠금을 풀면 보고 쓸 수 있어요. (위 연락처 칸에서 풀기)</div>'; return; }
+  body.innerHTML = '<div class="s-muted">불러오는 중...</div>';
   try {
     const r = await fetch(Hub.REST + `/student_notes?name=eq.${encodeURIComponent(name)}&active=eq.true&select=*&order=created_at.desc`, { headers: Hub.H });
     const rows = r.ok ? await r.json() : [];
@@ -1161,12 +1088,12 @@ async function loadRiskNotes(name) {
         ${(it.author === MY || ADMINS.includes(MY)) ? `<button class="del" onclick="delRiskNote('${it.id}')">삭제</button>` : ''}
         <span class="nt">${NOTE_TYPES[it.t] || it.t}</span>${escapeHtml(it.m)}
         <div class="nm2">${it.author === 'migration' ? '기존 교적부' : escapeHtml(it.author || '')} · ${(it.created_at || '').substring(0, 10)}</div>
-      </div>`).join('') : '<div style="font-size:13px;color:var(--muted)">기록이 없습니다.</div>';
+      </div>`).join('') : '<div class="s-muted">기록이 없습니다.</div>';
     body.innerHTML = listHtml + `
       <div class="rnote-form">
-        <select id="rnote-type">${Object.entries(NOTE_TYPES).map(([k, v]) => `<option value="${k}"${k === 'attend' ? ' selected' : ''}>${v}</option>`).join('')}</select>
-        <textarea id="rnote-text" placeholder="조치사항 · 상황 메모 (암호화되어 저장됩니다)" maxlength="500"></textarea>
-        <button onclick="addRiskNote()">기록</button>
+        <select id="rnote-type" class="r-select">${Object.entries(NOTE_TYPES).map(([k, v]) => `<option value="${k}"${k === 'attend' ? ' selected' : ''}>${v}</option>`).join('')}</select>
+        <textarea id="rnote-text" class="r-textarea" placeholder="조치사항 · 상황 메모 (암호화되어 저장됩니다)" maxlength="500"></textarea>
+        <button class="r-btn r-btn-accent" onclick="addRiskNote()">기록</button>
       </div>`;
   } catch (e) { console.warn(e); }
 }
@@ -1174,16 +1101,16 @@ async function addRiskNote() {
   const t = document.getElementById('rnote-type').value;
   const m = (document.getElementById('rnote-text').value || '').trim();
   if (!m) { riskToast('내용을 입력해 주세요'); return; }
-  if (!MY) { riskToast('⚠️ 본인 이름이 설정되지 않았습니다. dashboard.html에서 먼저 로그인해 주세요.'); return; }
+  if (!MY) { riskToast('본인 이름이 설정되지 않았어요. Home에서 먼저 로그인해 주세요.'); return; }
   try {
     const { cipher, iv } = await Vault.encObj({ t, m });
     const r = await fetch(Hub.REST + '/student_notes', {
       method: 'POST', headers: Object.assign({ 'Prefer': 'return=minimal' }, Hub.H),
       body: JSON.stringify({ id: 'N' + Date.now(), name: RCUR, cipher, iv, author: MY }) });
     if (!r.ok) throw new Error(r.status);
-    riskToast('📝 기록되었습니다');
+    riskToast('기록했어요');
     loadRiskNotes(RCUR);
-  } catch (e) { console.error(e); riskToast('⚠️ 저장 실패'); }
+  } catch (e) { console.error(e); riskToast('저장하지 못했어요'); }
 }
 async function delRiskNote(id) {
   if (!confirm('이 메모를 삭제할까요?')) return;
@@ -1192,12 +1119,25 @@ async function delRiskNote(id) {
       method: 'PATCH', headers: Object.assign({ 'Prefer': 'return=minimal' }, Hub.H), body: JSON.stringify({ active: false }) });
     riskToast('삭제되었습니다');
     loadRiskNotes(RCUR);
-  } catch (e) { riskToast('⚠️ 실패'); }
+  } catch (e) { riskToast('삭제하지 못했어요'); }
+}
+
+function logout() {
+  localStorage.removeItem('mock_teacher');
+  // 접근 코드는 유지 (dashboard와 같은 방식)
+  closeRiskPanel();
+  document.getElementById('app-root').style.display = 'none';
+  document.getElementById('gate-root').style.display = '';
 }
 
 async function showApp() {
   document.getElementById('gate-root').style.display = 'none';
   document.getElementById('app-root').style.display = '';
+  if (window.RunnersNav) {
+    const nm = localStorage.getItem('mock_teacher');
+    RunnersNav.setUser(nm ? { name: nm, admin: ADMINS.includes(nm) } : null);
+    RunnersNav.onLogout = logout;
+  }
   document.getElementById('search').addEventListener('input', renderAll);
   Hub.logAccess(localStorage.getItem('mock_teacher'), 'overview');
   renderAll();
@@ -1217,73 +1157,5 @@ function checkAutoLogin() {
 checkAutoLogin();
 </script>
 
-<script>
-/* 공통 페이지 네비게이션 — 모든 교사 페이지 연결 + 사진 등록 링크 (assignments 공개 페이지 제외) */
-(function () {
-  const KEY = 'runners2026@jesus';
-  const PRIMARY = [
-    ['dashboard.html', '🏠 Home', ''],
-    ['attendance.html', '📝 출석 입력', ''],
-    ['prayer.html', '🙏 학생상황·기도', ''],
-    ['students.html', '👤 학생 정보', ''],
-  ];
-  const GROUPS = [
-    { label: '운영', items: [
-      ['council.html', '🏛 국장단 포털', ''],
-      ['meeting-2027.html', '🗓 2027 교사총회', ''],
-      ['menu.html', '🍱 메뉴신청', ''],
-      ['2027-1/lineup-studio.html', '🧩 2027 1학기 라인업', ''],
-      ['lineup-studio.html', '🧩 2026 라인업 (기록)', ''],
-      ['term3.html', '🗳 새학기 편성', ''],
-    ] },
-    { label: '자료', items: [
-      ['lessons.html', '📖 공과공부', ''],
-      ['worship-duty.html', '⛪ 예배위원', ''],
-      ['teachers.html', '🗂 셀편성', '?key=' + KEY],
-      ['relations.html', '🕸 관계도', '?key=' + KEY],
-      ['attendance-overview.html', '📊 전체 출석현황', ''],
-      ['photos.html', '📸 사진 등록', ''],
-      ['outings.html', '🎒 아웃팅', ''],
-    ] },
-  ];
-  const ALL_ITEMS = PRIMARY.concat(GROUPS.flatMap(function (g) { return g.items; }));
-  const cur = location.pathname.split('/').pop() || 'dashboard.html';
-  const curItem = ALL_ITEMS.find(function (it) { return it[0] === cur; });
-  const curInGroup = GROUPS.some(function (g) { return g.items.some(function (it) { return it[0] === cur; }); });
-
-  function link(it, disabled) {
-    if (disabled && disabled.has(it[0])) return '';
-    return '<a class="site-nav-link' + (it[0] === cur ? ' active' : '') + '" href="' + it[0] + it[2] + '">' + it[1] + '</a>';
-  }
-  const nav = document.createElement('nav');
-  nav.className = 'site-nav';
-  function renderNav(disabled) {
-    const primaryHtml = PRIMARY.map(function (it) { return link(it, disabled); }).join('');
-    const moreLabel = curInGroup && curItem ? '📍 ' + curItem[1] : '더보기';
-    const groupsHtml = GROUPS.map(function (g) {
-      const itemsHtml = g.items.map(function (it) { return link(it, disabled); }).join('');
-      return itemsHtml ? '<div class="site-nav-group"><span class="site-nav-group-label">' + g.label + '</span>' + itemsHtml + '</div>' : '';
-    }).join('');
-    nav.innerHTML =
-      '<div class="site-nav-row">' + primaryHtml +
-        '<button type="button" class="site-nav-more' + (curInGroup ? ' active' : '') + '" id="site-nav-more-btn">' + moreLabel + ' <span class="site-nav-caret">▾</span></button>' +
-      '</div>' +
-      '<div class="site-nav-panel" id="site-nav-panel">' + groupsHtml + '</div>';
-    const btn = nav.querySelector('#site-nav-more-btn');
-    if (btn) btn.addEventListener('click', function () { nav.querySelector('#site-nav-panel').classList.toggle('show'); });
-  }
-  renderNav(null);
-  fetch('https://hycwzggbgnimuuhporwf.supabase.co/rest/v1/nav_settings?select=key&enabled=eq.false', { headers: { apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg' } })
-    .then(function (r) { return r.ok ? r.json() : []; })
-    .then(function (rows) { const d = new Set((rows || []).map(function (r) { return r.key; })); if (d.size) renderNav(d); })
-    .catch(function () {});
-  const style = document.createElement('style');
-  style.textContent = '.site-nav{background:rgba(12,16,24,.96);border-bottom:1px solid rgba(167,139,250,.22)}.site-nav-row{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:9px 14px;scrollbar-width:thin}.site-nav-row::-webkit-scrollbar{height:4px}.site-nav-link{flex-shrink:0;white-space:nowrap;text-decoration:none;font-size:12.5px;font-weight:700;color:#cbd5e1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;font-family:inherit}.site-nav-link:hover{background:rgba(167,139,250,.15);border-color:#a78bfa;color:#fff}.site-nav-link.active{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border-color:#a78bfa}.site-nav-more{flex-shrink:0;white-space:nowrap;margin-left:auto;cursor:pointer;font-size:12.5px;font-weight:700;color:#fcd34d;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);border-radius:999px;padding:6px 12px;font-family:inherit}.site-nav-more:hover{background:rgba(245,158,11,.22)}.site-nav-more.active{background:rgba(167,139,250,.18);color:#c4b5fd;border-color:#a78bfa}.site-nav-caret{font-size:10px}.site-nav-panel{display:none;flex-wrap:wrap;gap:14px;padding:10px 14px;border-top:1px solid rgba(255,255,255,.08)}.site-nav-panel.show{display:flex}.site-nav-group{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.site-nav-group-label{font-size:11px;color:#64748b;margin-right:2px;white-space:nowrap}';
-  document.head.appendChild(style);
-  const header = document.querySelector('header');
-  if (header) header.insertAdjacentElement('afterend', nav);
-  else document.body.insertBefore(nav, document.body.firstChild);
-})();
-</script>
 </body>
 </html>

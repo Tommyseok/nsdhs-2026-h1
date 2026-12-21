@@ -4,124 +4,134 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
-<link rel="icon" type="image/svg+xml" href="logo-runner.svg">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="내수동 경주자 2026">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · 26년 3번째 라인업 구성 결과</title>
+<link rel="stylesheet" href="assets/runners.css?v=3">
 <style>
-  :root {
-    --bg: #0b0f17; --card: #1e293b; --border: #334155;
-    --text: #e5e7eb; --muted: #94a3b8; --accent: #a78bfa; --accent2: #7c3aed;
-    --ok: #10b981; --warn: #f59e0b; --danger: #ef4444;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    background: linear-gradient(180deg, #0b0f17 0%, #0a0d14 100%); color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "맑은 고딕", "Malgun Gothic", sans-serif;
-    line-height: 1.55; font-size: 15px; min-height: 100vh; }
-  .container { max-width: 900px; margin: 0 auto; padding: 16px; }
-  .gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, #0b0f17 0%, #1e1b3a 100%); }
-  .gate-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 30px 26px; max-width: 420px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,.5); text-align: center; }
-  .gate-card h1 { margin: 0 0 6px; font-size: 19px; color: #f1f5f9; }
-  .gate-card .gate-sub { margin: 0 0 22px; font-size: 13px; color: var(--muted); }
-  .gate-card input, .gate-card select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 15px; font-family: inherit; margin-bottom: 12px; }
-  .gate-card input { text-align: center; letter-spacing: 2px; }
-  .gate-card button { width: 100%; background: linear-gradient(135deg, var(--accent2), var(--accent)); color: #fff; border: none; border-radius: 8px; padding: 13px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
-  #gate-err { color: #fca5a5; font-size: 12px; margin-top: 10px; min-height: 16px; }
-  header { background: linear-gradient(135deg, #1e1b3a 0%, #312e81 100%); padding: 16px 0; border-bottom: 2px solid var(--accent); position: sticky; top: 0; z-index: 100; }
-  header .container { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  header h1 { margin: 0; font-size: 18px; color: #f1f5f9; flex: 1; }
-  header a, header button { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); color: #e2e8f0; padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; text-decoration: none; }
-  .sec { margin-top: 20px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
-  .sec h2 { margin: 0 0 12px; font-size: 16px; color: #f1f5f9; }
-  .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #34d399; margin-right: 6px; animation: blink 1.6s infinite; vertical-align: 1px; }
-  @keyframes blink { 50% { opacity: .3; } }
-  .vbar-row { display: flex; align-items: center; gap: 10px; margin: 12px 0; }
-  .vbar-label { flex: 0 0 150px; font-size: 13px; font-weight: 800; color: #f1f5f9; line-height: 1.35; }
-  .vbar-track { flex: 1; height: 30px; background: rgba(255,255,255,.05); border-radius: 8px; overflow: hidden; }
-  .vbar-fill { height: 100%; border-radius: 8px; transition: width .6s; display: flex; align-items: center; justify-content: flex-end; padding-right: 9px; font-size: 12.5px; font-weight: 800; color: #fff; }
-  .vbar-fill.o1 { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
-  .vbar-fill.o2 { background: linear-gradient(90deg, #0e7490, #22d3ee); }
-  .vbar-fill.o3 { background: linear-gradient(90deg, #b45309, #fbbf24); }
-  .meta { font-size: 12px; color: var(--muted); margin-top: 8px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .chip { font-size: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 3px 10px; }
-  .chip.miss { background: rgba(239,68,68,.08); border-color: rgba(239,68,68,.3); color: #fca5a5; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid rgba(255,255,255,.06); vertical-align: top; }
-  th { color: var(--muted); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
-  .st-tag { font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; display: inline-block; }
-  .st-serve { background: rgba(16,185,129,.12); color: #6ee7b7; border: 1px solid rgba(16,185,129,.35); }
-  .st-rest { background: rgba(245,158,11,.12); color: #fcd34d; border: 1px solid rgba(245,158,11,.35); }
-  .st-talk { background: rgba(56,189,248,.12); color: #7dd3fc; border: 1px solid rgba(56,189,248,.35); }
-  .admin-note { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
-  .cmt-sum { font-size: 12.5px; color: var(--muted); }
+  /* 26년 3번째 라인업 결과 전용 */
+  .t-desc { font-size: 14px; color: var(--r-muted); font-weight: 500; margin: 6px 0 0; }
+  .t-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .t-acts .r-btn { padding: 9px 14px; font-size: 13.5px; }
+  .t-acts .r-btn-soft { background: var(--r-card); }
 
-  /* 모바일 폰트 확대 */
-  @media (max-width: 640px) {
-    body { font-size: 16px; }
-    .sec h2 { font-size: 17.5px; }
-    .vbar-label { font-size: 14px; flex-basis: 130px; }
-    .vbar-fill { font-size: 13.5px; }
-    .meta { font-size: 13px; }
-    .chip { font-size: 13px; }
-    table { font-size: 14px; }
-    .st-tag { font-size: 12.5px; }
-    .admin-note { font-size: 12.5px; }
-    .cmt-sum { font-size: 13.5px; }
+  .t-list { display: grid; gap: 12px; }
+  .sec { min-width: 0; }
+  .sec h2 { margin: 0 0 12px; font-size: 17px; font-weight: 800; letter-spacing: -.03em; color: var(--r-ink); display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+  .sec h2 small { font-size: 12.5px; color: var(--r-muted); font-weight: 600; letter-spacing: -.015em; }
+  .live-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--r-accent); box-shadow: 0 0 0 4px var(--r-accent-soft); animation: blink 1.6s infinite; flex: none; }
+  @keyframes blink { 50% { opacity: .35; } }
+
+  /* 투표 막대 */
+  .vbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 14px 0; }
+  .vbar-label { flex: 1 1 100%; font-size: 14px; font-weight: 700; color: var(--r-ink); line-height: 1.4; }
+  .vbar-track { flex: 1; height: 34px; background: var(--r-sunken); border-radius: 11px; overflow: hidden; }
+  .vbar-fill { height: 100%; border-radius: 11px; transition: width .6s var(--r-ease); display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; font-size: 13px; font-weight: 800; color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .vbar-fill:not(:empty) { min-width: max-content; padding-left: 10px; }
+  .vbar-fill.o1 { background: var(--r-accent); }
+  .vbar-fill.o2 { background: #3E8ED0; }
+  .vbar-fill.o3 { background: #E0A33A; }
+  .meta { font-size: 13px; color: var(--r-muted); font-weight: 600; margin-top: 8px; font-variant-numeric: tabular-nums; }
+
+  /* 이름 칩 */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { font-size: 13px; font-weight: 700; background: var(--r-sunken); color: var(--r-ink2); border-radius: 99px; padding: 4px 11px; }
+  .chip.miss { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+
+  /* 응답 표 — 좁은 화면에서는 카드 안에서만 가로 스크롤 */
+  .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 4px -20px 0; padding: 0 20px; }
+  table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--r-line); vertical-align: top; }
+  th { color: var(--r-muted); font-size: 12.5px; font-weight: 700; white-space: nowrap; padding-top: 4px; }
+  th:first-child, td:first-child { padding-left: 0; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr { transition: background .2s; }
+  .st-tag { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 7px; white-space: nowrap; display: inline-block; }
+  .st-serve { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .st-rest { background: var(--r-note-soft); color: var(--r-note); }
+  .st-talk { background: #E6EEF8; color: #2F5E93; }
+  .admin-note { font-size: 13px; color: var(--r-muted); font-weight: 600; margin-top: 12px; }
+  .cmt-sum { font-size: 15px; color: var(--r-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  @media (hover: hover) { tbody tr:hover { background: var(--r-sunken); } }
+  @media (min-width: 880px) {
+    .t-list { grid-template-columns: 1.6fr 1fr; gap: 14px; align-items: start; }
+    .t-list > .sec:nth-child(1) { grid-column: 1; grid-row: 1; }
+    .t-list > .sec:nth-child(3) { grid-column: 2; grid-row: 1; }
+    .t-list > .sec:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+    .sec { padding: 24px; }
+    .vbar-row { flex-wrap: nowrap; }
+    .vbar-label { flex: 0 0 250px; }
+    .tbl-wrap { margin: 4px -24px 0; padding: 0 24px; }
+    table { min-width: 0; }
   }
 </style>
 </head>
-<body>
+<body class="r-body">
 
 <div id="gate-root">
-  <div class="gate">
-    <div class="gate-card">
-      <div style="margin-bottom:12px"><img src="logo-runner.svg" alt="Runners" style="width:56px;height:56px;border-radius:14px"></div>
-      <h1>📊 26년 3번째 라인업 구성 — 실시간 결과</h1>
-      <p class="gate-sub">🔒 관리자(교역자·국장단·총무) 전용 — 결과는 버전 확정 후 전체 공개됩니다</p>
-      <input id="pin-input" type="password" placeholder="🔑 접근 코드" autocomplete="off">
-      <select id="teacher-select"></select>
-      <button onclick="mockLogin()">결과 보기</button>
-      <div id="gate-err"></div>
+  <div class="r-gate">
+    <div class="r-gate-card">
+      <span class="r-lane" aria-hidden="true"></span>
+      <h1>26년 3번째 라인업 구성 결과</h1>
+      <p class="r-gate-sub">관리자(교역자·국장단·총무)만 볼 수 있어요. 결과는 버전이 확정되면 모두에게 공개해요.</p>
+      <div class="r-field">
+        <label for="pin-input">접근 코드</label>
+        <input id="pin-input" class="r-input" type="password" autocomplete="off" placeholder="관리자가 안내한 코드">
+      </div>
+      <div class="r-field">
+        <label for="teacher-select">이름</label>
+        <select id="teacher-select" class="r-select"></select>
+      </div>
+      <button class="r-btn r-btn-accent r-btn-block" onclick="mockLogin()">결과 보기</button>
+      <div id="gate-err" class="r-err" style="margin-top:10px;text-align:center"></div>
     </div>
   </div>
 </div>
 
 <div id="app-root" style="display:none">
-  <header>
-    <div class="container">
-      <h1>📊 26년 3번째 라인업 구성 — 실시간 결과</h1>
-      <a href="term3.html">← 투표 페이지</a>
-      <button onclick="location.reload()">🔄</button>
-    </div>
-  </header>
-
-  <div class="container">
-    <div class="sec">
-      <h2><span class="live-dot"></span>투표 현황 <span style="font-size:11px;color:var(--muted);font-weight:600">10초마다 자동 갱신</span></h2>
-      <div id="bars"></div>
-      <div class="meta" id="vote-meta"></div>
-      <div id="voters-admin"></div>
+  <div data-r-nav></div>
+  <main class="r-wrap">
+    <div class="r-hello">
+      <div class="r-hello-sub">관리자 보기</div>
+      <h1>26년 3번째 라인업 구성 결과</h1>
+      <p class="t-desc">투표, 섬김 응답, 의견 수를 모아 봅니다. 10초마다 새로 불러와요.</p>
+      <div class="t-acts">
+        <a class="r-btn r-btn-soft" href="term3.html"><span data-ic="vote"></span>투표 페이지</a>
+        <button class="r-btn r-btn-ghost" onclick="location.reload()">새로고침</button>
+      </div>
     </div>
 
-    <div class="sec">
-      <h2>🙋 교사 섬김 응답 현황</h2>
-      <div class="meta" id="serve-meta"></div>
-      <div id="serve-admin"></div>
+    <div class="t-list">
+      <section class="r-tile sec">
+        <h2><span class="live-dot"></span>투표 현황 <small>10초마다 자동 갱신</small></h2>
+        <div id="bars"></div>
+        <div class="meta" id="vote-meta"></div>
+        <div id="voters-admin"></div>
+      </section>
+
+      <section class="r-tile sec">
+        <h2>교사 섬김 응답 현황</h2>
+        <div class="meta" id="serve-meta" style="margin-top:0"></div>
+        <div id="serve-admin"></div>
+      </section>
+
+      <section class="r-tile sec">
+        <h2>의견 요약</h2>
+        <div class="cmt-sum" id="cmt-sum"></div>
+        <div class="admin-note">의견 전문은 투표 페이지의 각 안 아래에서 볼 수 있어요.</div>
+      </section>
     </div>
 
-    <div class="sec">
-      <h2>💬 의견 요약</h2>
-      <div class="cmt-sum" id="cmt-sum"></div>
-      <div class="admin-note">의견 전문은 투표 페이지의 각 안 아래에서 볼 수 있습니다.</div>
-    </div>
-  </div>
+    <footer class="r-foot">내수동교회 고등부 교사용</footer>
+  </main>
 </div>
 
+<script src="assets/runners-nav.js?v=3"></script>
 <script>
 const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg';
@@ -139,12 +149,12 @@ const ADMINS = ['안종범','조계웅','김광현','석준원','이유성','오
 const PRIVATE_KEY = 'runners2026@jesus';
 const OPT_NAMES = { 1: '1안 · 10반 학년별 소그룹 + 찬양팀 특별반', 2: '2안 · 14반 세분화', 3: '3안 · 12반 새 조합' };
 const SERVE_LABELS = {
-  serve_lead: ['🙌 계속 섬김 — 반 인도 가능', 'st-serve'],
-  serve_care: ['🤝 계속 섬김 — 케어 역할 선호', 'st-serve'],
-  serve_any:  ['💪 계속 섬김 — 역할 무관', 'st-serve'],
-  serve_staff: ['🧰 스텝으로만 섬김 (소그룹 미담당)', 'st-talk'],
-  rest:       ['🌿 안식 필요', 'st-rest'],
-  talk:       ['☎️ 부장님/국장단과 상의 희망', 'st-talk'],
+  serve_lead: ['계속 섬김 — 반 인도 가능', 'st-serve'],
+  serve_care: ['계속 섬김 — 케어 역할 선호', 'st-serve'],
+  serve_any:  ['계속 섬김 — 역할 무관', 'st-serve'],
+  serve_staff: ['스텝으로만 섬김 (소그룹 미담당)', 'st-talk'],
+  rest:       ['안식 필요', 'st-rest'],
+  talk:       ['부장님/국장단과 상의 희망', 'st-talk'],
 };
 
 let MY = null, POLL = null;
@@ -160,12 +170,18 @@ function mockLogin() {
   const pin = (document.getElementById('pin-input').value || '').trim();
   const name = document.getElementById('teacher-select').value;
   const err = document.getElementById('gate-err');
-  if (pin !== PRIVATE_KEY) { err.textContent = '❌ 접근 코드가 일치하지 않습니다'; return; }
-  if (!name) { err.textContent = '❌ 본인 이름을 선택해 주세요'; return; }
-  if (!ADMINS.includes(name)) { err.textContent = '🔒 이 페이지는 관리자만 열람할 수 있습니다. 결과는 확정 후 공개됩니다.'; return; }
+  if (pin !== PRIVATE_KEY) { err.textContent = '접근 코드가 맞지 않아요. 다시 확인해 주세요.'; return; }
+  if (!name) { err.textContent = '이름을 골라 주세요.'; return; }
+  if (!ADMINS.includes(name)) { err.textContent = '이 페이지는 관리자만 볼 수 있어요. 결과는 확정 후 공개해요.'; return; }
   localStorage.setItem('mock_teacher', name);
   localStorage.setItem('access_pin', pin);
   showApp();
+}
+function logout() {
+  localStorage.removeItem('mock_teacher');
+  if (POLL) { clearInterval(POLL); POLL = null; }
+  document.getElementById('app-root').style.display = 'none';
+  document.getElementById('gate-root').style.display = '';
 }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
@@ -196,9 +212,9 @@ async function refresh() {
   if (isAdmin) {
     const voted = new Set(votes.map(v => v.teacher));
     const missing = TEACHERS.filter(t => !voted.has(t));
-    va.innerHTML = `<div class="admin-note">👑 관리자 보기 — 미투표 ${missing.length}명:</div>
-      <div class="chips">${missing.map(t => `<span class="chip miss">${esc(t)}</span>`).join('') || '<span class="chip">전원 투표 완료 🎉</span>'}</div>
-      <div class="admin-note">🕊 섬김 확정 후 투표 예정: ${PENDING_TEACHERS.join(' · ')}</div>`;
+    va.innerHTML = `<div class="admin-note">미투표 ${missing.length}명</div>
+      <div class="chips">${missing.map(t => `<span class="chip miss">${esc(t)}</span>`).join('') || '<span class="chip">전원 투표 완료</span>'}</div>
+      <div class="admin-note">섬김 확정 후 투표 예정: ${PENDING_TEACHERS.join(' · ')}</div>`;
   } else va.innerHTML = '';
 
   // 섬김 응답
@@ -209,18 +225,18 @@ async function refresh() {
     const missing = TEACHERS.filter(t => !responded.has(t));
     const rows = statuses.sort((a,b) => a.teacher.localeCompare(b.teacher, 'ko')).map(s => {
       const [label, cls] = SERVE_LABELS[s.status] || [s.status, ''];
-      return `<tr><td style="font-weight:700;color:#f1f5f9;white-space:nowrap">${esc(s.teacher)}</td>
+      return `<tr><td style="font-weight:700;color:var(--r-ink);white-space:nowrap">${esc(s.teacher)}</td>
         <td><span class="st-tag ${cls}">${label}</span></td>
-        <td style="color:#cbd5e1">${esc(s.note || '')}</td>
-        <td style="color:var(--muted);white-space:nowrap">${esc((s.updated_at || '').substring(5, 10))}</td></tr>`;
+        <td style="color:var(--r-ink2)">${esc(s.note || '')}</td>
+        <td style="color:var(--r-muted);white-space:nowrap;font-variant-numeric:tabular-nums">${esc((s.updated_at || '').substring(5, 10))}</td></tr>`;
     }).join('');
-    sa.innerHTML = `<table><thead><tr><th>선생님</th><th>응답</th><th>메모</th><th>일자</th></tr></thead><tbody>${rows || '<tr><td colspan="4" style="color:var(--muted)">아직 응답이 없습니다</td></tr>'}</tbody></table>
-      <div class="admin-note">👑 관리자 보기 — 미응답 ${missing.length}명:</div>
-      <div class="chips">${missing.map(t => `<span class="chip miss">${esc(t)}</span>`).join('') || '<span class="chip">전원 응답 완료 🎉</span>'}</div>
-      <div class="admin-note">🕊 섬김 확정 후 투표 예정: ${PENDING_TEACHERS.join(' · ')}</div>
-      <div class="admin-note">🌿 안식 중 (대상 제외): ${REST_TEACHERS.join(' · ')}</div>`;
+    sa.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>선생님</th><th>응답</th><th>메모</th><th>일자</th></tr></thead><tbody>${rows || '<tr><td colspan="4" style="color:var(--r-muted)">아직 응답이 없어요</td></tr>'}</tbody></table></div>
+      <div class="admin-note">미응답 ${missing.length}명</div>
+      <div class="chips">${missing.map(t => `<span class="chip miss">${esc(t)}</span>`).join('') || '<span class="chip">전원 응답 완료</span>'}</div>
+      <div class="admin-note">섬김 확정 후 투표 예정: ${PENDING_TEACHERS.join(' · ')}</div>
+      <div class="admin-note">안식 중 (대상 제외): ${REST_TEACHERS.join(' · ')}</div>`;
   } else {
-    sa.innerHTML = '<div class="admin-note">응답 상세는 교역자·총무만 열람할 수 있습니다.</div>';
+    sa.innerHTML = '<div class="admin-note">응답 상세는 교역자·총무만 볼 수 있어요.</div>';
   }
 
   // 의견 요약
@@ -234,6 +250,8 @@ function showApp() {
   if (!MY || !ADMINS.includes(MY)) return;
   document.getElementById('gate-root').style.display = 'none';
   document.getElementById('app-root').style.display = '';
+  if (window.RunnersNav) { RunnersNav.setUser({ name: MY, admin: ADMINS.includes(MY) }); RunnersNav.onLogout = logout; }
+  document.querySelectorAll('[data-ic]').forEach(el => { if (window.RunnersNav) el.innerHTML = RunnersNav.icon(el.getAttribute('data-ic'), 17); });
   refresh();
   if (POLL) clearInterval(POLL);
   POLL = setInterval(refresh, 10000);
@@ -244,73 +262,5 @@ if (localStorage.getItem('access_pin') === PRIVATE_KEY && TEACHERS.includes(loca
 document.getElementById('pin-input').addEventListener('keydown', e => { if (e.key === 'Enter') mockLogin(); });
 </script>
 
-<script>
-/* 공통 페이지 네비게이션 */
-(function () {
-  const KEY = 'runners2026@jesus';
-  const PRIMARY = [
-    ['dashboard.html', '🏠 Home', ''],
-    ['attendance.html', '📝 출석 입력', ''],
-    ['prayer.html', '🙏 학생상황·기도', ''],
-    ['students.html', '👤 학생 정보', ''],
-  ];
-  const GROUPS = [
-    { label: '운영', items: [
-      ['council.html', '🏛 국장단 포털', ''],
-      ['meeting-2027.html', '🗓 2027 교사총회', ''],
-      ['menu.html', '🍱 메뉴신청', ''],
-      ['2027-1/lineup-studio.html', '🧩 2027 1학기 라인업', ''],
-      ['lineup-studio.html', '🧩 2026 라인업 (기록)', ''],
-      ['term3.html', '🗳 새학기 편성', ''],
-    ] },
-    { label: '자료', items: [
-      ['lessons.html', '📖 공과공부', ''],
-      ['worship-duty.html', '⛪ 예배위원', ''],
-      ['teachers.html', '🗂 셀편성', '?key=' + KEY],
-      ['relations.html', '🕸 관계도', '?key=' + KEY],
-      ['attendance-overview.html', '📊 전체 출석현황', ''],
-      ['photos.html', '📸 사진 등록', ''],
-      ['outings.html', '🎒 아웃팅', ''],
-    ] },
-  ];
-  const ALL_ITEMS = PRIMARY.concat(GROUPS.flatMap(function (g) { return g.items; }));
-  const cur = location.pathname.split('/').pop() || 'dashboard.html';
-  const curItem = ALL_ITEMS.find(function (it) { return it[0] === cur; });
-  const curInGroup = GROUPS.some(function (g) { return g.items.some(function (it) { return it[0] === cur; }); });
-
-  function link(it, disabled) {
-    if (disabled && disabled.has(it[0])) return '';
-    return '<a class="site-nav-link' + (it[0] === cur ? ' active' : '') + '" href="' + it[0] + it[2] + '">' + it[1] + '</a>';
-  }
-  const nav = document.createElement('nav');
-  nav.className = 'site-nav';
-  function renderNav(disabled) {
-    const primaryHtml = PRIMARY.map(function (it) { return link(it, disabled); }).join('');
-    const moreLabel = curInGroup && curItem ? '📍 ' + curItem[1] : '더보기';
-    const groupsHtml = GROUPS.map(function (g) {
-      const itemsHtml = g.items.map(function (it) { return link(it, disabled); }).join('');
-      return itemsHtml ? '<div class="site-nav-group"><span class="site-nav-group-label">' + g.label + '</span>' + itemsHtml + '</div>' : '';
-    }).join('');
-    nav.innerHTML =
-      '<div class="site-nav-row">' + primaryHtml +
-        '<button type="button" class="site-nav-more' + (curInGroup ? ' active' : '') + '" id="site-nav-more-btn">' + moreLabel + ' <span class="site-nav-caret">▾</span></button>' +
-      '</div>' +
-      '<div class="site-nav-panel" id="site-nav-panel">' + groupsHtml + '</div>';
-    const btn = nav.querySelector('#site-nav-more-btn');
-    if (btn) btn.addEventListener('click', function () { nav.querySelector('#site-nav-panel').classList.toggle('show'); });
-  }
-  renderNav(null);
-  fetch('https://hycwzggbgnimuuhporwf.supabase.co/rest/v1/nav_settings?select=key&enabled=eq.false', { headers: { apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg' } })
-    .then(function (r) { return r.ok ? r.json() : []; })
-    .then(function (rows) { const d = new Set((rows || []).map(function (r) { return r.key; })); if (d.size) renderNav(d); })
-    .catch(function () {});
-  const style = document.createElement('style');
-  style.textContent = '.site-nav{background:rgba(12,16,24,.96);border-bottom:1px solid rgba(167,139,250,.22)}.site-nav-row{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:9px 14px;scrollbar-width:thin}.site-nav-row::-webkit-scrollbar{height:4px}.site-nav-link{flex-shrink:0;white-space:nowrap;text-decoration:none;font-size:12.5px;font-weight:700;color:#cbd5e1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;font-family:inherit}.site-nav-link:hover{background:rgba(167,139,250,.15);border-color:#a78bfa;color:#fff}.site-nav-link.active{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border-color:#a78bfa}.site-nav-more{flex-shrink:0;white-space:nowrap;margin-left:auto;cursor:pointer;font-size:12.5px;font-weight:700;color:#fcd34d;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);border-radius:999px;padding:6px 12px;font-family:inherit}.site-nav-more:hover{background:rgba(245,158,11,.22)}.site-nav-more.active{background:rgba(167,139,250,.18);color:#c4b5fd;border-color:#a78bfa}.site-nav-caret{font-size:10px}.site-nav-panel{display:none;flex-wrap:wrap;gap:14px;padding:10px 14px;border-top:1px solid rgba(255,255,255,.08)}.site-nav-panel.show{display:flex}.site-nav-group{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.site-nav-group-label{font-size:11px;color:#64748b;margin-right:2px;white-space:nowrap}';
-  document.head.appendChild(style);
-  const header = document.querySelector('header');
-  if (header) header.insertAdjacentElement('afterend', nav);
-  else document.body.insertBefore(nav, document.body.firstChild);
-})();
-</script>
 </body>
 </html>

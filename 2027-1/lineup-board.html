@@ -4,106 +4,124 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
-<link rel="icon" type="image/svg+xml" href="../logo-runner.svg">
+<link rel="icon" type="image/svg+xml" href="../assets/runners-logo.svg">
+<meta name="theme-color" content="#F2F4F1">
 <title>Runners 2027 1학기 · 반 편성표</title>
+<link rel="stylesheet" href="../assets/runners.css?v=3">
 <style>
-  :root {
-    --border: #e2e8f0; --ink: #0f172a; --body: #334155; --muted: #64748b; --accent: #7c3aed;
+  /* 반 편성표 — 페이지 전용 (색은 runners.css 변수 사용) */
+  .bd-hello h1 { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+  .bd-hello h1 .r-tag { font-size: 12px; padding: 3px 9px; border-radius: 9px; letter-spacing: 0; }
+  #my-badge:not(:empty)::before { content: "· "; }
+
+  #board-wrap { display: grid; gap: 14px; min-width: 0; }
+
+  /* 요약 · 안내 */
+  .famgroup-banner { background: var(--r-card); border-radius: var(--r-radius); padding: 16px 18px; }
+  .famgroup-banner .main { font-size: 16px; font-weight: 800; letter-spacing: -.03em; line-height: 1.5; color: var(--r-ink); }
+  .famgroup-banner .main b { color: var(--r-accent-ink); }
+  .famgroup-banner .sub { margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--r-muted); }
+  .board-legend { font-size: 12.5px; color: var(--r-muted); padding: 2px 4px; line-height: 1.6; }
+  .special-role-tag { background: var(--r-card); border-radius: 18px; padding: 12px 16px; font-size: 14px; color: var(--r-ink); display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+  .special-role-tag span:last-child { font-size: 12.5px; font-weight: 600; color: var(--r-muted); }
+  .empty-note { background: var(--r-card); border-radius: var(--r-radius); text-align: center; padding: 40px 20px; color: var(--r-muted); font-size: 14px; line-height: 1.7; }
+
+  /* 대가족 */
+  .fam-group { background: var(--r-card); border-radius: var(--r-radius); padding: 18px 14px 14px; min-width: 0; }
+  .fam-heading { margin: 0 4px 14px; font-size: 20px; font-weight: 800; letter-spacing: -.035em; color: var(--r-ink); display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+  .fam-heading::before { content: ""; width: 10px; height: 10px; border-radius: 4px; background: var(--fam, var(--r-accent)); }
+  .fam-heading .fam-sub { font-size: 13px; font-weight: 600; color: var(--r-muted); letter-spacing: 0; }
+  .fam-a { --fam: #D9668F; }
+  .fam-b { --fam: #4F7FC0; }
+  .fam-c { --fam: var(--r-accent); }
+  .fam-d { --fam: var(--r-note); }
+  .fam-cards { display: grid; gap: 10px; align-items: start; min-width: 0; }
+
+  /* 반 카드 */
+  .col { background: var(--r-card); border-radius: 18px; padding: 14px; min-width: 0; }
+  .fam-group .col { background: var(--r-sunken); }
+  .col-head { display: grid; gap: 8px; padding-bottom: 12px; }
+  .col-head .nm { font-size: 19px; font-weight: 800; letter-spacing: -.03em; color: var(--r-ink); display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+  .col-head .nm .count { font-size: 12px; font-weight: 700; letter-spacing: 0; color: var(--r-muted); background: var(--r-sunken); padding: 2px 8px; border-radius: 99px; }
+  .fam-group .col-head .nm .count, .fam-group .col-head .nm .cls-note { background: var(--r-card); }
+  .col-head .nm .cls-note { letter-spacing: 0; }
+  .col-head .stats { font-size: 12px; color: var(--r-muted); line-height: 1.6; font-variant-numeric: tabular-nums; }
+  .col-head .stats b { color: var(--r-ink2); }
+  .tch-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tch { font-size: 13.5px; font-weight: 700; padding: 4px 11px; border-radius: 99px; background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .tch.tba { background: var(--r-sunken); color: var(--r-faint); font-weight: 600; }
+  .fam-group .tch.tba { background: var(--r-card); }
+
+  /* 학생 칩 */
+  .col-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px; }
+  .stu { background: var(--r-sunken); border-radius: 12px; padding: 8px 10px; display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 4px; min-width: 0; }
+  .fam-group .stu { background: var(--r-card); }
+  .stu.la, .fam-group .stu.la { background: var(--r-note-soft); }
+  .stu .n { flex-basis: 100%; font-size: 15px; font-weight: 700; letter-spacing: -.02em; color: var(--r-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stu .m, .stu .rt, .stu .la-tag { font-size: 11px; font-weight: 700; line-height: 1.5; padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+  .stu .m { background: var(--r-card); color: var(--r-ink2); }
+  .stu .m.male { background: #E6EEF8; color: #3D5F8F; }
+  .stu .m.female { background: #FBE9EE; color: #A8436A; }
+  .stu .m:empty, .stu .rt:empty { display: none; }
+  .stu .la-tag { background: var(--r-card); color: var(--r-note); }
+  .stu .rt { font-variant-numeric: tabular-nums; }
+  .stu .rt.hi { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .stu .rt.mid { background: var(--r-note-soft); color: var(--r-note); }
+  .stu .rt.lo { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .stu.la .rt { background: var(--r-card); }
+  .col-empty { grid-column: 1 / -1; font-size: 12.5px; color: var(--r-faint); text-align: center; padding: 6px; }
+
+  @media (min-width: 640px) {
+    .fam-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fam-group { padding: 22px 18px 18px; }
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; background: #f4f6fa; color: var(--body);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "맑은 고딕", "Malgun Gothic", sans-serif;
-    line-height: 1.55; font-size: 14.5px; min-height: 100vh; }
-  .container { max-width: 1200px; margin: 0 auto; padding: 16px; }
-
-  .gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, #0b0f17 0%, #1e1b3a 100%); }
-  .gate-card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 32px 28px; max-width: 440px; width: 100%; color: #e5e7eb; }
-  .gate-card h1 { margin: 0 0 6px; font-size: 20px; color: #f1f5f9; text-align: center; }
-  .gate-card .sub { margin: 0 0 20px; font-size: 13px; color: #94a3b8; text-align: center; }
-  .gate-card input, .gate-card select { width: 100%; background: #0b0f17; color: #e5e7eb; border: 1px solid #334155; border-radius: 8px; padding: 12px; font-size: 15px; font-family: inherit; margin-bottom: 10px; }
-  .gate-card button { width: 100%; background: linear-gradient(135deg, #7c3aed, #a78bfa); color: #fff; border: none; border-radius: 8px; padding: 13px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
-  .gate-err { color: #fca5a5; font-size: 12.5px; min-height: 18px; margin-top: 8px; text-align: center; }
-
-  header { background: linear-gradient(135deg, #1e1b3a 0%, #312e81 100%); padding: 16px 0; border-bottom: 2px solid var(--accent); position: sticky; top: 0; z-index: 100; }
-  header .container { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 0; padding-bottom: 0; }
-  header h1 { margin: 0; font-size: 18px; color: #f1f5f9; flex: 1; }
-  header .badge { background: rgba(167,139,250,.2); color: #c4b5fd; font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(167,139,250,.4); font-weight: 700; }
-  header .badge.ro { background: rgba(245,158,11,.18); color: #fbbf24; border-color: rgba(245,158,11,.4); }
-  header button { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); color: #e2e8f0; padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
-  header button.logout { background: rgba(239,68,68,.15); border-color: rgba(239,68,68,.35); color: #fca5a5; }
-
-  .special-role-tag { margin-top: 12px; background: #fdf4ff; border: 1px solid #f0abfc; border-radius: 12px; padding: 9px 14px; font-size: 12.5px; font-weight: 700; color: #86198f; }
-  .special-role-tag span { font-weight: 600; color: #a21caf; }
-  .famgroup-banner { margin-top: 12px; background: linear-gradient(135deg,#fef3c7,#fde68a); border: 2px solid #f59e0b; border-radius: 14px; padding: 14px 18px; text-align: center; }
-  .famgroup-banner .main { font-size: 17px; font-weight: 900; color: #92400e; }
-  .famgroup-banner .main b { color: #b45309; }
-  .famgroup-banner .sub { margin-top: 4px; font-size: 12px; font-weight: 600; color: #a16207; }
-
-  .fam-group { border-radius: 20px; padding: 14px 14px 16px; margin-bottom: 16px; }
-  .fam-group.fam-a { background: rgba(244,114,182,.07); border: 2.5px solid rgba(244,114,182,.4); }
-  .fam-group.fam-b { background: rgba(96,165,250,.07); border: 2.5px solid rgba(96,165,250,.4); }
-  .fam-group.fam-c { background: rgba(52,211,153,.07); border: 2.5px solid rgba(52,211,153,.4); }
-  .fam-group.fam-d { background: rgba(167,139,250,.07); border: 2.5px solid rgba(167,139,250,.4); }
-  .fam-heading { font-size: 21px; font-weight: 900; margin: 2px 4px 12px; display: flex; align-items: baseline; gap: 10px; }
-  .fam-heading .fam-sub { font-size: 12.5px; font-weight: 700; color: var(--muted); }
-  .fam-heading.fam-a { color: #be185d; }
-  .fam-heading.fam-b { color: #1d4ed8; }
-  .fam-heading.fam-c { color: #047857; }
-  .fam-heading.fam-d { color: #6d28d9; }
-  .fam-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; align-items: start; }
-
-  .col { background: #fff; border: 1.5px solid var(--border); border-radius: 14px; overflow: hidden; }
-  .col-head { padding: 10px 12px 8px; border-bottom: 1px solid #f1f5f9; }
-  .col-head .nm { font-size: 14.5px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 6px; }
-  .col-head .stats { margin-top: 4px; font-size: 10.5px; color: var(--muted); line-height: 1.6; }
-  .tch-row { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
-  .tch { background: #ede9fe; color: #6d28d9; font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 3px 10px; }
-  .col-body { padding: 8px; display: flex; flex-direction: column; gap: 5px; max-height: 420px; overflow-y: auto; }
-  .stu { display: flex; align-items: center; gap: 8px; background: #f8fafc; border-radius: 10px; padding: 6px 9px; font-size: 12.5px; }
-  .stu.la { background: #fffbeb; }
-  .stu .n { font-weight: 700; color: var(--ink); }
-  .stu .m { color: var(--muted); font-size: 11px; }
-  .stu .rt { margin-left: auto; font-size: 11px; font-weight: 800; }
-  .stu .rt.hi { color: #059669; }
-  .stu .rt.mid { color: #b45309; }
-  .stu .rt.lo { color: #dc2626; }
-  .empty-note { text-align: center; padding: 40px 20px; color: var(--muted); }
-
-  @media (max-width: 640px) { body { font-size: 15px; } .fam-cards { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 420px) { .fam-cards { grid-template-columns: 1fr; } }
+  @media (min-width: 880px) {
+    .fam-cards { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+    .col { padding: 14px 12px 12px; }
+    .col-body { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+    .stu { padding: 7px 8px; gap: 3px; }
+    .stu .n { font-size: 14.5px; }
+    .stu .m, .stu .rt, .stu .la-tag { font-size: 10.5px; padding: 1px 4px; }
+  }
 </style>
 </head>
-<body>
+<body class="r-body">
 
 <div id="gate-root">
-  <div class="gate">
-    <div class="gate-card">
-      <div style="text-align:center;margin-bottom:14px"><img src="../logo-runner.svg" alt="Runners" style="width:56px;height:56px;border-radius:14px"></div>
-      <h1>🧩 반 편성표</h1>
-      <p class="sub">2027년 1학기 — 확정 편성 (읽기 전용)</p>
-      <input id="pin-input" type="password" placeholder="🔑 접근 코드" autocomplete="off">
-      <select id="teacher-select"></select>
-      <button onclick="mockLogin()">입장하기</button>
-      <div class="gate-err" id="gate-err"></div>
+  <div class="r-gate">
+    <div class="r-gate-card">
+      <span class="r-lane" aria-hidden="true"></span>
+      <h1>반 편성표</h1>
+      <p class="r-gate-sub">2027년 1학기 확정 편성 · 읽기 전용</p>
+      <div class="r-field">
+        <label for="pin-input">접근 코드</label>
+        <input id="pin-input" class="r-input" type="password" autocomplete="off" placeholder="관리자가 카톡으로 안내한 코드">
+      </div>
+      <div class="r-field">
+        <label for="teacher-select">이름</label>
+        <select id="teacher-select" class="r-select"></select>
+      </div>
+      <button class="r-btn r-btn-accent r-btn-block" onclick="mockLogin()">입장하기</button>
+      <div class="r-err" id="gate-err" style="margin-top:10px;text-align:center"></div>
+      <div class="r-gate-note">확정된 편성을 보는 화면이에요. 편성 문의는 국장단에게 해 주세요.</div>
     </div>
   </div>
 </div>
 
 <div id="app-root" style="display:none">
-  <header>
-    <div class="container">
-      <h1>🧩 반 편성표</h1>
-      <span class="badge ro">👀 읽기 전용</span>
-      <span class="badge" id="ver-badge" style="display:none"></span>
-      <span class="badge" id="my-badge"></span>
-      <button class="logout" onclick="logout()">로그아웃</button>
+  <div data-r-nav></div>
+  <main class="r-wrap bd-main">
+    <div class="r-hello bd-hello">
+      <div class="r-hello-sub">2027년 1학기 확정 편성 <span id="my-badge"></span></div>
+      <h1>반 편성표 <span class="r-tag r-tag-note">읽기 전용</span><span class="r-tag" id="ver-badge" style="display:none"></span></h1>
     </div>
-  </header>
-  <div class="container" id="board-wrap"></div>
+    <div id="board-wrap"></div>
+  </main>
 </div>
 
 <div id="toast"></div>
 
+<script src="../assets/runners-nav.js?v=3"></script>
 <script src="lineup-db.js"></script>
 <script>
 const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
@@ -233,22 +251,23 @@ function sortStudents(names) {
 function stuCard(name) {
   const s = STUDENTS[name] || {};
   const rtCls = (s.rt || 0) >= 80 ? 'hi' : (s.rt || 0) >= 50 ? 'mid' : 'lo';
+  const gCls = s.s === '남' ? 'male' : s.s === '여' ? 'female' : '';
   return `<div class="stu ${s.la ? 'la' : ''}">
     <span class="n">${esc(name)}</span>
-    <span class="m">${s.g || ''}${s.s || ''}${s.la ? ' 🤍' : ''}</span>
+    <span class="m ${gCls}">${s.g || ''}${s.s || ''}</span>${s.la ? '<span class="la-tag">장결</span>' : ''}
     <span class="rt ${rtCls}">${s.rt === undefined ? '' : s.rt + '%'}</span>
   </div>`;
 }
 function classCol(c) {
   const st = classStats(c.students);
-  const tchHtml = (c.teachers || []).map(t => `<span class="tch">👨‍🏫 ${esc(t)}</span>`).join('') || '<span class="tch" style="background:#f1f5f9;color:#94a3b8">미배치</span>';
+  const tchHtml = (c.teachers || []).map(t => `<span class="tch">${esc(t)}</span>`).join('') || '<span class="tch tba">미배치</span>';
   return `<div class="col">
     <div class="col-head">
-      <div class="nm">${esc(c.nm)} ${c.note ? `<span style="font-size:10.5px;color:#7c3aed;font-weight:700;background:#f3e8ff;border-radius:6px;padding:1px 6px;margin-left:2px">${esc(c.note)}</span> ` : ''}<span style="font-size:11px;color:var(--muted);font-weight:600">${st.total}명</span></div>
+      <div class="nm">${esc(c.nm)} ${c.note ? `<span class="r-tag cls-note">${esc(c.note)}</span> ` : ''}<span class="count">${st.total}명</span></div>
       <div class="stats">출석 <b>${st.att}</b> · 장결 <b>${st.la}</b> · 80%+ <b>${st.hi}</b> · 남 <b>${st.boys}</b> · 학년 <b>${st.g[1] || 0}/${st.g[2] || 0}/${st.g[3] || 0}</b></div>
       <div class="tch-row">${tchHtml}</div>
     </div>
-    <div class="col-body">${sortStudents(c.students).map(stuCard).join('') || '<div style="font-size:11px;color:#cbd5e1;text-align:center;padding:6px">비어 있음</div>'}</div>
+    <div class="col-body">${sortStudents(c.students).map(stuCard).join('') || '<div class="col-empty">비어 있음</div>'}</div>
   </div>`;
 }
 function renderBoard(data) {
@@ -257,7 +276,7 @@ function renderBoard(data) {
     wrap.innerHTML = `<div class="empty-note">아직 확정된 반 편성이 없습니다.<br>국장단에게 문의해 주세요.</div>`;
     return;
   }
-  const special = SPECIAL_ROLES.map(r => `<div class="special-role-tag">${r.role} — <b>${esc(r.n)}</b> <span>(${esc(r.note)}, 반 배정 대상 아님)</span></div>`).join('');
+  const special = SPECIAL_ROLES.map(r => `<div class="special-role-tag"><span class="r-tag r-tag-note">${r.role}</span> <b>${esc(r.n)}</b> <span>(${esc(r.note)}, 반 배정 대상 아님)</span></div>`).join('');
   const grouped = {}; for (const id of FAMILY_ORDER) grouped[id] = [];
   const ungrouped = [];
   for (const c of data.classes) { const fam = FAMILIES[c.nm]; if (fam) grouped[fam].push(c); else ungrouped.push(c); }
@@ -268,12 +287,12 @@ function renderBoard(data) {
   for (const id of FAMILY_ORDER) {
     if (!grouped[id].length) continue;
     html += `<div class="fam-group fam-${id}">
-      <div class="fam-heading fam-${id}">🏠 대가족 ${FAMILY_NUM[id]} <span class="fam-sub">${esc(FAMILY_LABEL[id])}</span></div>
+      <div class="fam-heading fam-${id}">대가족 ${FAMILY_NUM[id]} <span class="fam-sub">${esc(FAMILY_LABEL[id])}</span></div>
       <div class="fam-cards">${grouped[id].map(classCol).join('')}</div>
     </div>`;
   }
-  if (ungrouped.length) html += `<div class="fam-cards" style="margin-top:4px">${ungrouped.map(classCol).join('')}</div>`;
-  html += `<div style="margin:18px 2px;font-size:11.5px;color:#94a3b8">카드 = 이름 · 학년/성별 · 출석%(2026 9~11월, 중3 출신은 없음). 노란 카드 = 🤍 장결.</div>`;
+  if (ungrouped.length) html += `<div class="fam-cards">${ungrouped.map(classCol).join('')}</div>`;
+  html += `<div class="board-legend">카드 = 이름 · 학년/성별 · 출석%(2026 9~11월, 중3 출신은 없음). 노란 카드 = 장결.</div>`;
   html += special;
   wrap.innerHTML = html;
 }
@@ -283,7 +302,7 @@ async function loadBoard() {
     const row = await LDB.getFinal(pinnedId || '');
     const rows = row ? [row] : [];
     const vb = document.getElementById('ver-badge');
-    if (pinnedId && rows[0]) { vb.textContent = '📌 ' + rows[0].name; vb.style.display = ''; }
+    if (pinnedId && rows[0]) { vb.textContent = '고정 · ' + rows[0].name; vb.style.display = ''; }
     renderBoard(rows[0] ? rows[0].data : null);
   } catch (e) { renderBoard(null); }
 }
@@ -305,8 +324,8 @@ function mockLogin() {
   const pin = (document.getElementById('pin-input').value || '').trim();
   const name = document.getElementById('teacher-select').value;
   const err = document.getElementById('gate-err');
-  if (pin !== PRIVATE_KEY) { err.textContent = '❌ 접근 코드가 일치하지 않습니다'; return; }
-  if (!name) { err.textContent = '❌ 본인 이름을 선택해 주세요'; return; }
+  if (pin !== PRIVATE_KEY) { err.textContent = '접근 코드가 일치하지 않습니다'; return; }
+  if (!name) { err.textContent = '본인 이름을 선택해 주세요'; return; }
   localStorage.setItem('mock_teacher', name);
   localStorage.setItem('access_pin', pin);
   showApp();
@@ -317,6 +336,7 @@ async function showApp() {
   if (!MY || !ALL_TEACHERS.includes(MY)) { logout(); return; }
   document.getElementById('gate-root').style.display = 'none';
   document.getElementById('app-root').style.display = '';
+  if (window.RunnersNav) { RunnersNav.setUser({ name: MY, admin: false }); RunnersNav.onLogout = logout; }
   document.getElementById('my-badge').textContent = MY + ' 선생님';
   logAccess(MY, 'board');
   await loadBoard();

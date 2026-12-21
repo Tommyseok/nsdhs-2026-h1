@@ -4,284 +4,325 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
-<link rel="icon" type="image/svg+xml" href="../logo-runner.svg">
+<link rel="icon" type="image/svg+xml" href="../assets/runners-logo.svg">
 <title>Runners 2027 1학기 · 라인업 편성 스튜디오</title>
+<link rel="stylesheet" href="../assets/runners.css?v=3">
 <style>
+  /* 라인업 편성 스튜디오 전용 — 색은 runners.css 변수 사용 */
   :root {
-    --border: #e2e8f0; --ink: #0f172a; --body: #334155; --muted: #64748b;
-    --accent: #a78bfa; --accent2: #7c3aed; --ok: #10b981; --warn: #f59e0b; --danger: #ef4444;
+    --border: var(--r-line); --ink: var(--r-ink); --body: var(--r-ink2); --muted: var(--r-muted);
+    --accent: var(--r-accent); --accent2: var(--r-accent-ink); --ok: var(--r-accent); --warn: var(--r-note); --danger: var(--r-warn);
+    --ls-rose: #FBE9EE; --ls-rose-ink: #A8325A; --ls-blue: #E6EEF8; --ls-blue-ink: #2D5C99; --ls-note-ink: #7A5212;
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; background: #f4f6fa; color: var(--body);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "맑은 고딕", "Malgun Gothic", sans-serif;
-    line-height: 1.5; font-size: 14px; min-height: 100vh; }
-  .container { max-width: 1500px; margin: 0 auto; padding: 14px; }
-
-  .gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, #0b0f17 0%, #1e1b3a 100%); }
-  .gate-card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 32px 28px; max-width: 440px; width: 100%; color: #e5e7eb; }
-  .gate-card h1 { margin: 0 0 6px; font-size: 20px; color: #f1f5f9; text-align: center; }
-  .gate-card .sub { margin: 0 0 20px; font-size: 13px; color: #94a3b8; text-align: center; }
-  .gate-card input, .gate-card select { width: 100%; background: #0b0f17; color: #e5e7eb; border: 1px solid #334155; border-radius: 8px; padding: 12px; font-size: 15px; font-family: inherit; margin-bottom: 10px; }
-  .gate-card button { width: 100%; background: linear-gradient(135deg, #7c3aed, #a78bfa); color: #fff; border: none; border-radius: 8px; padding: 13px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
-  .gate-err { color: #fca5a5; font-size: 12.5px; min-height: 18px; margin-top: 8px; text-align: center; }
-
-  header { background: linear-gradient(135deg, #1e1b3a 0%, #312e81 100%); padding: 13px 0; border-bottom: 2px solid var(--accent); position: sticky; top: 0; z-index: 100; }
-  header .container { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 0; padding-bottom: 0; }
-  header h1 { margin: 0; font-size: 17px; color: #f1f5f9; }
-  header .badge { background: rgba(245,158,11,.2); color: #fcd34d; font-size: 11px; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(245,158,11,.4); font-weight: 700; }
-  header .sp { flex: 1; }
-  header button, header a.btn { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); color: #e2e8f0; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; text-decoration: none; display: inline-block; }
-  header a.btn:hover { background: rgba(255,255,255,.15); }
-  header button.logout { background: rgba(239,68,68,.15); border-color: rgba(239,68,68,.35); color: #fca5a5; }
-
-  /* 툴바 */
-  .special-role-tag { margin-top: 12px; background: #fdf4ff; border: 1px solid #f0abfc; border-radius: 12px; padding: 9px 14px; font-size: 12.5px; font-weight: 700; color: #86198f; }
-  .special-role-tag span { font-weight: 600; color: #a21caf; }
-  .famgroup-banner { margin-top: 12px; background: linear-gradient(135deg,#fef3c7,#fde68a); border: 2px solid #f59e0b; border-radius: 14px; padding: 14px 18px; text-align: center; }
-  .famgroup-banner .main { font-size: 17px; font-weight: 900; color: #92400e; }
-  .famgroup-banner .main b { color: #b45309; }
-  .famgroup-banner .sub { margin-top: 4px; font-size: 12px; font-weight: 600; color: #a16207; }
-  .fam-group { border-radius: 20px; padding: 14px 14px 16px; margin-bottom: 16px; }
-  .fam-group.fam-a { background: rgba(244,114,182,.07); border: 2.5px solid rgba(244,114,182,.4); }
-  .fam-group.fam-b { background: rgba(96,165,250,.07); border: 2.5px solid rgba(96,165,250,.4); }
-  .fam-group.fam-c { background: rgba(52,211,153,.07); border: 2.5px solid rgba(52,211,153,.4); }
-  .fam-group.fam-d { background: rgba(167,139,250,.07); border: 2.5px solid rgba(167,139,250,.4); }
-  .fam-heading { font-size: 21px; font-weight: 900; margin: 2px 4px 12px; display: flex; align-items: baseline; gap: 10px; }
-  .fam-heading .fam-sub { font-size: 12.5px; font-weight: 700; color: var(--muted); }
-  .fam-heading.fam-a { color: #be185d; }
-  .fam-heading.fam-b { color: #1d4ed8; }
-  .fam-heading.fam-c { color: #047857; }
-  .fam-heading.fam-d { color: #6d28d9; }
-  .fam-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 10px; align-items: start; }
-  .step-when { display:inline-block; margin-left:4px; padding:2px 8px; border-radius:999px; background:#eef2ff; color:#4338ca; font-size:11px; font-weight:700; }
-  .fresh-check { margin-top: 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px; }
-  .roster-table { border-collapse: collapse; font-size: 13px; width: 100%; }
-  .roster-table th, .roster-table td { padding: 5px 10px; border-bottom: 1px solid #f1f5f9; text-align: left; }
-  .roster-table th { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-  .roster-table .no { width: 32px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .roster-table .st { width: 56px; color: #16a34a; font-size: 12px; }
-  .roster-table .st.rest { color: #94a3b8; }
-  .r-tag { font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; margin-left: 4px; }
-  .r-tag.new { background: #ede9fe; color: #7c3aed; }
-  .r-tag.back { background: #e0f2fe; color: #0369a1; }
-  .fresh-check .no { width: 28px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .fresh-check .sx.m { color: #2563eb; }
-  .fresh-check .sx.f { color: #db2777; }
-  .fresh-head { font-weight: 800; font-size: 14px; margin-bottom: 8px; }
-  .fresh-head span { font-weight: 600; font-size: 12px; color: #64748b; margin-left: 6px; }
-  .fresh-head .bad { color: #dc2626; }
-  .fresh-check table { border-collapse: collapse; font-size: 12.5px; width: 100%; max-width: 520px; }
-  .fresh-check th, .fresh-check td { text-align: left; padding: 4px 10px; border-bottom: 1px solid #f1f5f9; }
-  .fresh-check th { color: #64748b; font-weight: 700; font-size: 11.5px; }
-  .fresh-check tr.miss td { background: #fef2f2; color: #b91c1c; }
-  .pool-section { margin-top: 4px; max-width: 320px; }
-  .studio-bar { margin-top: 12px; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .studio-bar select { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; font-size: 13px; font-family: inherit; color: var(--ink); background: #fff; max-width: 260px; }
-  .sbtn { border: 1px solid #cbd5e1; background: #fff; color: #475569; border-radius: 999px; padding: 8px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; }
-  .sbtn.primary { background: #7c3aed; border-color: #7c3aed; color: #fff; }
-  .sbtn.ok { background: #059669; border-color: #059669; color: #fff; }
-  .sbtn:disabled { opacity: .45; cursor: not-allowed; }
-  .dirty-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); display: none; }
-  .dirty .dirty-dot { display: inline-block; }
-
-  /* 명령 바 */
-  .cmd-bar { margin-top: 10px; background: #0f172a; border-radius: 14px; padding: 10px 12px; display: flex; gap: 8px; align-items: center; }
-  .cmd-bar .ico { font-size: 16px; }
-  .cmd-bar input { flex: 1; background: transparent; border: none; outline: none; color: #f1f5f9; font-size: 14.5px; font-family: inherit; }
-  .cmd-bar input::placeholder { color: #64748b; }
-  .cmd-bar button { background: #7c3aed; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit; }
-  .cmd-hint { margin: 6px 4px 0; font-size: 11.5px; color: #94a3b8; }
-  .cmd-hint code { background: #e2e8f0; color: #334155; border-radius: 5px; padding: 1px 6px; font-family: inherit; }
-
-  /* 경고 배너 */
-  .warn-banner { margin-top: 10px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; padding: 10px 14px; font-size: 12.5px; color: #b91c1c; display: none; }
-  .warn-banner.show { display: block; }
-  .info-banner { margin-top: 8px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 8px 14px; font-size: 12px; color: #1d4ed8; display: none; }
-  .info-banner.show { display: block; }
-
-  /* 보드 */
-  .board { margin-top: 12px; }
-  .col { background: #fff; border: 1.5px solid var(--border); border-radius: 14px; overflow: hidden; }
-  .col.viol { border-color: #fca5a5; }
-  .col.droptarget { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,.18); }
-  .col.pool-col { background: #f8fafc; border-style: dashed; }
-  .col-head { padding: 10px 12px 8px; cursor: pointer; border-bottom: 1px solid #f1f5f9; }
-  .col-head .nm { font-size: 14.5px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 6px; }
-  .col-head .nm .move-here { display: none; margin-left: auto; font-size: 10.5px; font-weight: 800; color: #fff; background: #7c3aed; border-radius: 999px; padding: 2px 8px; }
-  body.selecting .col-head .nm .move-here { display: inline-block; }
-  .col-head .stats { margin-top: 4px; font-size: 10.5px; color: var(--muted); line-height: 1.6; }
-  .col-head .stats b { color: var(--ink); }
-  .col-head .viol-tag { display: inline-block; margin-top: 3px; font-size: 10px; font-weight: 800; color: #b91c1c; background: #fee2e2; border-radius: 999px; padding: 1px 8px; }
-  .col-body { padding: 8px; min-height: 44px; display: flex; flex-direction: column; gap: 5px; }
-  .col-del { float: right; background: none; border: none; color: #cbd5e1; font-size: 12px; cursor: pointer; }
-
-  /* 학생 카드 */
-  .stu { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 6px 10px 6px 7px; display: flex; align-items: center; gap: 7px; cursor: grab; user-select: none; font-size: 13.5px; }
-  .stu .av { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #e2e8f0; border: 1px solid #e2e8f0; cursor: zoom-in; }
-  /* 사진 크게 보기 */
-  .photo-ovl { position: fixed; inset: 0; background: rgba(10,13,20,.88); z-index: 400; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; cursor: zoom-out; padding: 20px; }
-  .photo-ovl.show { display: flex; }
-  .photo-ovl img { max-width: min(86vw, 520px); max-height: 72vh; border-radius: 18px; box-shadow: 0 24px 70px rgba(0,0,0,.6); background: #1e293b; }
-  .photo-ovl .cap { color: #f1f5f9; font-size: 17px; font-weight: 800; }
-  .photo-ovl .cap .sub { font-size: 13px; color: #94a3b8; font-weight: 600; margin-left: 8px; }
-  .stu:active { cursor: grabbing; }
-  .stu .n { font-weight: 800; color: var(--ink); }
-  .stu .m { font-size: 11px; color: var(--muted); }
-  .stu .rt { margin-left: auto; font-size: 11px; font-weight: 800; }
-  .stu .rt.hi { color: #059669; } .stu .rt.mid { color: #b45309; } .stu .rt.lo { color: #dc2626; }
-  .stu.la { background: #fffbeb; border-color: #fde68a; }
-  .stu.la .n { color: #92400e; }
-  .stu.sel { outline: 3px solid #7c3aed; outline-offset: 1px; background: #f5f3ff; }
-  .stu.violstu { outline: 2px solid #ef4444; outline-offset: 1px; }
-  .stu.dragging { opacity: .4; }
-
-  /* 모달 */
-  .modal-ovl { position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 300; display: none; align-items: center; justify-content: center; padding: 16px; }
-  .modal-ovl.show { display: flex; }
-  .modal { background: #fff; border-radius: 16px; padding: 20px; max-width: 520px; width: 100%; max-height: 88vh; overflow-y: auto; }
-  .modal h3 { margin: 0 0 12px; font-size: 16px; color: var(--ink); }
-  .modal label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin: 10px 0 4px; }
-  .modal input[type=number], .modal input[type=text] { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 11px; font-size: 14px; font-family: inherit; }
-  .modal .row { display: flex; gap: 10px; }
-  .modal .row > div { flex: 1; }
-  .modal .actions { margin-top: 16px; display: flex; gap: 8px; justify-content: flex-end; }
-  .pair-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-  .pair { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 700; color: #334155; }
-  .pair button { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 11px; padding: 0 0 0 4px; }
-  .pair.sepp { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
-  .pair.keepp { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
-
-  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: #0f172a; color: #fff; padding: 11px 20px; border-radius: 999px; font-size: 13.5px; font-weight: 700; z-index: 500; transition: transform .25s; box-shadow: 0 10px 30px rgba(0,0,0,.3); max-width: 90vw; }
-  #toast.show { transform: translateX(-50%); }
+  .container { padding: 0; }
+  .ls-hello { padding-bottom: 12px; }
+  .ls-hello h1 { font-size: 24px; }
+  .ls-views { margin: 0 0 2px; padding: 2px 1px 4px; }
+  .ls-views .r-chip { background: var(--r-card); box-shadow: inset 0 0 0 1px var(--r-line); }
+  .ls-views .r-chip.on { background: var(--r-ink); color: #fff; box-shadow: none; }
 
   /* ===== 프로세스 허브 ===== */
-  .hub-title { margin-top: 20px; }
-  .hub-title h2 { margin: 0; font-size: 19px; color: var(--ink); }
-  .hub-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
-  .step-card { margin-top: 12px; background: #fff; border: 1.5px solid var(--border); border-radius: 16px; padding: 16px 18px; display: flex; gap: 14px; align-items: flex-start; }
-  .step-card.now { border-color: #a78bfa; box-shadow: 0 4px 16px rgba(124,58,237,.09); }
-  .step-card.future { opacity: .75; background: #f8fafc; }
-  .step-num { flex-shrink: 0; width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; background: #ede9fe; color: #5b21b6; }
-  .step-card.done .step-num { background: #ecfdf5; color: #059669; }
-  .step-card.future .step-num { background: #f1f5f9; color: #94a3b8; }
+  .hub-title { margin-top: 16px; }
+  .hub-title h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.03em; color: var(--r-ink); }
+  .hub-when { font-size: 13px; color: var(--r-accent-ink); font-weight: 700; margin: 4px 0 2px; }
+  .hub-sub { font-size: 13.5px; color: var(--r-muted); margin-top: 4px; }
+  .step-card { margin-top: 10px; background: var(--r-card); border-radius: 18px; padding: 16px 18px; display: flex; gap: 14px; align-items: flex-start; }
+  .step-card.now { box-shadow: inset 0 0 0 2px var(--r-accent), var(--r-shadow); }
+  .step-card.future { background: rgba(255,255,255,.55); }
+  .step-num { flex-shrink: 0; width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; background: var(--r-sunken); color: var(--r-ink2); }
+  .step-card.now .step-num { background: var(--r-accent); color: #fff; }
+  .step-card.done .step-num { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .step-card.future .step-num { background: var(--r-sunken); color: var(--r-faint); }
   .step-body { flex: 1; min-width: 0; }
-  .step-body .st { font-size: 15px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .step-badge { font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 2px 9px; }
-  .step-badge.done { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
-  .step-badge.now { background: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe; }
-  .step-badge.future { background: #f1f5f9; color: #94a3b8; border: 1px solid #e2e8f0; }
-  .step-body .sd { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.6; }
-  .step-actions { margin-top: 10px; display: flex; gap: 7px; flex-wrap: wrap; }
+  .step-body .st { font-size: 15.5px; font-weight: 800; color: var(--r-ink); display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+  .step-badge { font-size: 11px; font-weight: 700; border-radius: 7px; padding: 2px 8px; }
+  .step-badge.done { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .step-badge.now { background: var(--r-ink); color: #fff; }
+  .step-badge.future { background: var(--r-sunken); color: var(--r-faint); }
+  .step-when { display: inline-block; padding: 2px 8px; border-radius: 7px; background: var(--r-sunken); color: var(--r-ink2); font-size: 11.5px; font-weight: 700; }
+  .step-body .sd { font-size: 13px; color: var(--r-muted); margin-top: 5px; line-height: 1.65; }
+  .step-body .sd b { color: var(--r-ink); }
+  .step-actions { margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* ===== 버튼 ===== */
+  .sbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; background: var(--r-sunken); color: var(--r-ink); border-radius: 12px; padding: 8px 13px; font-size: 13px; font-weight: 700; line-height: 1.3; cursor: pointer; font-family: inherit; white-space: nowrap; text-decoration: none; }
+  .sbtn:hover { background: #E7EBE6; }
+  .sbtn.primary { background: var(--r-ink); color: #fff; }
+  .sbtn.primary:hover { background: #2A332D; }
+  .sbtn.ok { background: var(--r-accent); color: #fff; }
+  .sbtn.ok:hover { background: #12924F; }
+  .sbtn:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* ===== 툴바 ===== */
+  .studio-bar { margin-top: 12px; background: var(--r-card); border-radius: 18px; padding: 10px 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  #studio-extra { margin-top: 8px; }
+  .studio-bar select { border: 1.5px solid transparent; border-radius: 12px; padding: 8px 10px; font-size: 13.5px; font-family: inherit; color: var(--r-ink); background: var(--r-sunken); max-width: 260px; min-width: 0; }
+  .studio-bar select:focus { outline: none; border-color: var(--r-accent); background: #fff; }
+  .dirty-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--r-note); display: none; }
+  .dirty .dirty-dot { display: inline-block; }
+  .special-role-tag { margin-top: 10px; background: var(--r-card); border-radius: 14px; padding: 9px 14px; font-size: 12.5px; font-weight: 700; color: var(--r-ink); }
+  .special-role-tag span { font-weight: 600; color: var(--r-muted); }
+
+  /* 명령 바 */
+  .cmd-bar { margin-top: 10px; background: var(--r-card); border-radius: 16px; padding: 6px 6px 6px 14px; display: flex; gap: 8px; align-items: center; box-shadow: inset 0 0 0 1.5px var(--r-line); transition: box-shadow .2s; }
+  .cmd-bar:focus-within { box-shadow: inset 0 0 0 2px var(--r-accent); }
+  .cmd-bar .ico { font-size: 12px; font-weight: 800; color: var(--r-muted); flex-shrink: 0; }
+  .cmd-bar input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: var(--r-ink); font-size: 14.5px; font-family: inherit; padding: 6px 0; }
+  .cmd-bar input::placeholder { color: var(--r-faint); }
+  .cmd-bar button { background: var(--r-accent); color: #fff; border: none; border-radius: 12px; padding: 9px 16px; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit; flex-shrink: 0; }
+  .cmd-hint { margin: 6px 4px 0; font-size: 12px; color: var(--r-muted); line-height: 1.7; }
+  .cmd-hint code { background: var(--r-card); color: var(--r-ink2); border-radius: 6px; padding: 1px 6px; font-family: inherit; font-weight: 600; box-shadow: inset 0 0 0 1px var(--r-line); }
+
+  /* 경고·안내 */
+  .warn-banner { margin-top: 10px; background: var(--r-warn-soft); border-radius: 14px; padding: 10px 14px; font-size: 12.5px; color: var(--r-warn-ink); display: none; }
+  .warn-banner.show { display: block; }
+  .info-banner { margin-top: 8px; background: var(--ls-blue); border-radius: 14px; padding: 9px 14px; font-size: 12.5px; color: var(--ls-blue-ink); display: none; }
+  .info-banner.show { display: block; }
+  .famgroup-banner { margin-top: 12px; background: var(--r-note-soft); border-radius: 18px; padding: 12px 16px; }
+  .famgroup-banner .main { font-size: 15px; font-weight: 800; color: var(--ls-note-ink); }
+  .famgroup-banner .main b { color: var(--r-ink); }
+  .famgroup-banner .sub { margin-top: 2px; font-size: 12.5px; font-weight: 600; color: var(--r-note); }
+
+  /* ===== 보드 ===== */
+  .board { margin-top: 12px; }
+  .fam-group { border-radius: 22px; padding: 14px 12px 14px; margin-bottom: 14px; }
+  .fam-group.fam-a { background: var(--ls-rose); }
+  .fam-group.fam-b { background: var(--ls-blue); }
+  .fam-group.fam-c { background: var(--r-accent-soft); }
+  .fam-group.fam-d { background: var(--r-note-soft); }
+  .fam-heading { font-size: 18px; font-weight: 800; letter-spacing: -.03em; margin: 2px 4px 10px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .fam-heading .fam-sub { font-size: 12.5px; font-weight: 700; color: var(--r-muted); }
+  .fam-heading.fam-a { color: var(--ls-rose-ink); }
+  .fam-heading.fam-b { color: var(--ls-blue-ink); }
+  .fam-heading.fam-c { color: var(--r-accent-ink); }
+  .fam-heading.fam-d { color: var(--ls-note-ink); }
+  .fam-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; align-items: start; }
+  .pool-section { margin-top: 10px; max-width: 320px; }
+
+  .col { background: var(--r-card); border: 1.5px solid transparent; border-radius: 16px; overflow: hidden; transition: border-color .15s, box-shadow .15s; }
+  .col.viol { border-color: #F2B8BA; }
+  .col.droptarget { border-color: var(--r-accent); box-shadow: 0 0 0 3px var(--r-accent-soft); }
+  .col.pool-col { background: rgba(255,255,255,.6); border: 1.5px dashed var(--r-faint); }
+  .col-head { padding: 10px 12px 8px; cursor: pointer; border-bottom: 1px solid var(--r-line); }
+  .col-head .nm { font-size: 14.5px; font-weight: 800; color: var(--r-ink); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .col-head .nm .move-here { display: none; margin-left: auto; font-size: 10.5px; font-weight: 800; color: #fff; background: var(--r-accent); border-radius: 999px; padding: 2px 8px; }
+  body.selecting .col-head .nm .move-here { display: inline-block; }
+  .col-head .stats { margin-top: 4px; font-size: 11px; color: var(--r-muted); line-height: 1.6; }
+  .col-head .stats b { color: var(--r-ink); }
+  .col-head .viol-tag { display: inline-block; margin-top: 4px; font-size: 10.5px; font-weight: 800; color: var(--r-warn-ink); background: var(--r-warn-soft); border-radius: 7px; padding: 1px 8px; }
+  .cls-note { font-size: 10.5px; color: var(--r-accent-ink); font-weight: 700; background: var(--r-accent-soft); border-radius: 6px; padding: 1px 6px; margin-left: 2px; }
+  .cnt { font-size: 11px; color: var(--r-muted); font-weight: 600; }
+  .col-body { padding: 8px; min-height: 44px; display: flex; flex-direction: column; gap: 5px; }
+  .col-del { float: right; background: none; border: none; color: var(--r-faint); font-size: 12px; cursor: pointer; padding: 2px 4px; }
+  .col-del:hover { color: var(--r-warn); }
+  .col-empty { font-size: 11.5px; color: var(--r-faint); text-align: center; padding: 6px; }
+
+  /* 학생 카드 */
+  .stu { background: var(--r-sunken); border: 1px solid transparent; border-radius: 12px; padding: 5px 9px 5px 6px; display: flex; align-items: center; gap: 7px; cursor: grab; user-select: none; -webkit-user-select: none; font-size: 13.5px; min-width: 0; }
+  .stu .av { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: var(--r-card); cursor: zoom-in; }
+  .stu:active { cursor: grabbing; }
+  .stu .n { font-weight: 700; color: var(--r-ink); white-space: nowrap; }
+  .stu .m { font-size: 11px; color: var(--r-muted); white-space: nowrap; }
+  .stu .la-mk { font-style: normal; font-size: 10px; font-weight: 700; color: var(--r-note); background: rgba(255,255,255,.75); border-radius: 5px; padding: 0 4px; margin-left: 2px; }
+  .stu .rt { margin-left: auto; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .stu .rt.hi { color: var(--r-accent-ink); } .stu .rt.mid { color: var(--r-note); } .stu .rt.lo { color: var(--r-warn-ink); }
+  .stu.la { background: var(--r-note-soft); }
+  .stu.la .n { color: var(--ls-note-ink); }
+  .stu.sel { outline: 2.5px solid var(--r-accent); outline-offset: 1px; background: var(--r-accent-soft); }
+  .stu.violstu { outline: 2px solid var(--r-warn); outline-offset: 1px; }
+  .stu.dragging { opacity: .4; }
+  .board-legend { margin: 16px 2px; font-size: 12px; color: var(--r-muted); line-height: 1.7; }
+  .board-legend a { color: var(--r-accent-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+
+  /* 고1 신입생 확인 · 교사 명단 */
+  .fresh-check { margin-top: 14px; background: var(--r-card); border-radius: 18px; padding: 14px 16px; overflow-x: auto; }
+  .fresh-head { font-weight: 800; font-size: 14.5px; margin-bottom: 8px; color: var(--r-ink); }
+  .fresh-head span { font-weight: 600; font-size: 12.5px; color: var(--r-muted); margin-left: 6px; }
+  .fresh-head .bad { color: var(--r-warn-ink); }
+  .fresh-check table { border-collapse: collapse; font-size: 12.5px; width: 100%; max-width: 520px; }
+  .fresh-check th, .fresh-check td { text-align: left; padding: 5px 10px; border-bottom: 1px solid var(--r-line); white-space: nowrap; }
+  .fresh-check th { color: var(--r-muted); font-weight: 700; font-size: 11.5px; }
+  .fresh-check .no { width: 28px; text-align: right; color: var(--r-muted); font-variant-numeric: tabular-nums; }
+  .fresh-check .sx.m { color: var(--ls-blue-ink); }
+  .fresh-check .sx.f { color: var(--ls-rose-ink); }
+  .fresh-check tr.miss td { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .roster-table { border-collapse: collapse; font-size: 13px; width: 100%; }
+  .roster-table th, .roster-table td { padding: 6px 10px; border-bottom: 1px solid var(--r-line); text-align: left; }
+  .roster-table th { font-size: 11.5px; color: var(--r-muted); font-weight: 600; }
+  .roster-table .no { width: 32px; text-align: right; color: var(--r-muted); font-variant-numeric: tabular-nums; }
+  .roster-table .st { width: 56px; color: var(--r-accent-ink); font-size: 12px; font-weight: 600; }
+  .roster-table .st.rest { color: var(--r-faint); }
+  .roster-table .r-tag { font-size: 10.5px; padding: 1px 7px; margin-left: 4px; }
+  .r-tag.new { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .r-tag.back { background: var(--ls-blue); color: var(--ls-blue-ink); }
 
   /* ===== 교사 슬롯 ===== */
   .tch-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; align-items: center; }
-  .tch-toggle { margin-top: 6px; font-size: 12.5px; font-weight: 800; color: #7c3aed; cursor: pointer; display: inline-block; }
+  .tch { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; background: var(--r-accent-soft); color: var(--r-accent-ink); border-radius: 999px; padding: 2px 8px; }
+  .tch.warn { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .tch .x { background: none; border: none; color: inherit; opacity: .55; cursor: pointer; font-size: 10px; padding: 0; line-height: 1; }
+  .tch .x:hover { opacity: 1; }
+  .tch-add { font-size: 11px; font-weight: 700; background: var(--r-card); color: var(--r-muted); border: 1px dashed var(--r-faint); border-radius: 999px; padding: 2px 9px; cursor: pointer; font-family: inherit; }
+  .tch-add:hover { border-color: var(--r-accent); color: var(--r-accent-ink); }
+  .tch-toggle { margin-top: 6px; font-size: 12.5px; font-weight: 700; color: var(--r-accent-ink); cursor: pointer; display: inline-block; }
   .tch-toggle:hover { text-decoration: underline; }
   .tch-details { margin-top: 7px; display: flex; flex-direction: column; gap: 8px; }
-  .tch-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 11px 10px; }
+  .tch-card { background: var(--r-sunken); border-radius: 12px; padding: 9px 11px 10px; }
   .tch-card-head { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; }
-  .tch-card-head b { color: var(--ink); font-size: 14.5px; }
-  .tch-rank { font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
-  .tch-rank.hi { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
-  .tch-rank.mid { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
-  .tch-rank.lo { background: #f1f5f9; color: #94a3b8; border: 1px solid #e2e8f0; }
+  .tch-card-head b { color: var(--r-ink); font-size: 14px; }
+  .tch-rank { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 7px; white-space: nowrap; }
+  .tch-rank.hi { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .tch-rank.mid { background: var(--r-note-soft); color: var(--r-note); }
+  .tch-rank.lo { background: var(--r-card); color: var(--r-muted); }
   .tch-card-row { display: flex; gap: 7px; font-size: 12.5px; line-height: 1.6; margin-top: 3px; }
   .tch-card-row .lbl { flex-shrink: 0; font-weight: 800; white-space: nowrap; }
-  .tch-card-row .val { color: var(--ink); }
-  .tch-card-row.pref .lbl { color: #be185d; }
-  .match-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
-  .match-card { background: #fff; border: 1.5px solid var(--border); border-radius: 14px; padding: 12px 14px; }
-  .match-head { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #f1f5f9; }
-  .match-head b { font-size: 14.5px; color: var(--ink); }
-  .match-want { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .tch-card-row .val { color: var(--r-ink); }
+  .tch-card-row.pref .lbl { color: var(--ls-rose-ink); }
+  .tch-card-row.str .lbl { color: var(--r-accent-ink); }
+  .tch-card-row.need .lbl { color: var(--ls-blue-ink); }
+  .tch-card-row.trait .lbl { color: var(--r-note); }
+
+  /* ===== 성향 매칭 · 통계 ===== */
+  #match-body, #apps-body { margin-top: 12px; }
+  .match-note { font-size: 12.5px; color: var(--r-muted); margin-bottom: 12px; line-height: 1.6; }
+  .match-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+  .match-card { background: var(--r-card); border-radius: 18px; padding: 14px 16px; min-width: 0; }
+  .match-head { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--r-line); }
+  .match-head b { font-size: 15px; color: var(--r-ink); }
+  .match-want { font-size: 12px; color: var(--r-muted); font-weight: 600; }
   .match-list { display: flex; flex-direction: column; gap: 8px; }
-  .match-row { font-size: 12.5px; background: #f8fafc; border-radius: 8px; padding: 7px 10px; }
+  .match-row { font-size: 12.5px; background: var(--r-sunken); border-radius: 10px; padding: 7px 10px; }
   .match-row-head { margin-bottom: 3px; }
-  .match-row .mn { font-weight: 800; color: var(--ink); }
+  .match-row .mn { font-weight: 800; color: var(--r-ink); }
   .match-line { display: flex; gap: 6px; align-items: flex-start; margin-top: 2px; line-height: 1.5; }
   .match-line .mi { flex-shrink: 0; }
-  .match-line.receive { color: #0891b2; font-weight: 600; }
-  .match-line.give { color: #b45309; font-weight: 600; }
-  .match-empty { font-size: 12px; color: #cbd5e1; }
-  .stat-wrap { margin-top: 28px; padding-top: 18px; border-top: 2px solid #f1f5f9; }
-  .stat-heading { font-size: 17px; font-weight: 900; color: var(--ink); margin-bottom: 14px; }
-  .stat-section { margin-bottom: 20px; }
-  .stat-title { font-size: 13px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
-  .stat-sub { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .match-line.receive { color: var(--ls-blue-ink); font-weight: 600; }
+  .match-line.give { color: var(--r-note); font-weight: 600; }
+  .match-empty { font-size: 12px; color: var(--r-faint); }
+  .stat-wrap { margin-top: 16px; background: var(--r-card); border-radius: 22px; padding: 18px 18px 4px; }
+  .stat-heading { font-size: 16px; font-weight: 800; color: var(--r-ink); margin-bottom: 12px; }
+  .stat-section { margin-bottom: 18px; }
+  .stat-title { font-size: 13px; font-weight: 800; color: var(--r-ink); margin-bottom: 8px; }
+  .stat-sub { font-size: 11.5px; font-weight: 600; color: var(--r-muted); }
   .stat-row { display: grid; grid-template-columns: 130px 1fr 40px; align-items: center; gap: 8px; font-size: 12px; margin-top: 5px; }
-  .stat-label { color: var(--ink); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .stat-bar { background: #f1f5f9; border-radius: 999px; height: 10px; overflow: hidden; }
-  .stat-bar-fill { background: linear-gradient(90deg, #a78bfa, #7c3aed); height: 100%; border-radius: 999px; }
-  .stat-count { color: var(--muted); font-weight: 700; text-align: right; }
-  .tch-card-row.str .lbl { color: #7c3aed; }
-  .tch-card-row.need .lbl { color: #0891b2; }
-  .tch-card-row.trait .lbl { color: #b45309; }
-  .tch { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; border-radius: 999px; padding: 2px 8px; }
-  .tch.warn { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
-  .tch .x { background: none; border: none; color: #a5b4fc; cursor: pointer; font-size: 10px; padding: 0; line-height: 1; }
-  .tch-add { font-size: 10.5px; font-weight: 800; background: #fff; color: #64748b; border: 1px dashed #cbd5e1; border-radius: 999px; padding: 2px 9px; cursor: pointer; font-family: inherit; }
-  .tch-add:hover { border-color: #7c3aed; color: #7c3aed; }
+  .stat-label { color: var(--r-ink); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat-bar { background: var(--r-sunken); border-radius: 999px; height: 10px; overflow: hidden; }
+  .stat-bar-fill { background: var(--r-accent); height: 100%; border-radius: 999px; }
+  .stat-count { color: var(--r-muted); font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* ===== 지망 현황 ===== */
+  #apps-body { background: var(--r-card); border-radius: 22px; padding: 16px; }
+  .apps-byclass { margin-top: 10px; padding: 10px 12px; background: var(--r-sunken); border-radius: 12px; }
+  .app-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+  .app-table th, .app-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--r-line); vertical-align: top; }
+  .app-table th { color: var(--r-muted); font-size: 11.5px; white-space: nowrap; font-weight: 700; }
+  #apps-body .app-table td:nth-child(3), #apps-body .app-table td:nth-child(4) { min-width: 120px; }
+  #apps-body .app-table td:nth-child(5) { min-width: 180px; }
+  #apps-body .app-table td:nth-child(6) { min-width: 110px; }
+  #apps-body .app-table td:nth-child(7) { min-width: 260px; }
+  .st-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 7px; white-space: nowrap; display: inline-block; }
+  .st-tag.st-ok { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .st-tag.st-rest { background: var(--r-note-soft); color: var(--r-note); }
+  .st-tag.st-talk { background: var(--r-sunken); color: var(--r-muted); }
+
+  /* ===== 모달 ===== */
+  .modal-ovl { position: fixed; inset: 0; background: rgba(24,32,27,.4); z-index: 300; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal-ovl.show { display: flex; }
+  .modal { background: var(--r-card); border-radius: 22px; padding: 20px; max-width: 520px; width: 100%; max-height: 88vh; max-height: 88dvh; overflow-y: auto; box-shadow: var(--r-shadow); }
+  .modal h3 { margin: 0 0 12px; font-size: 17px; font-weight: 800; color: var(--r-ink); }
+  .modal label { display: block; font-size: 12.5px; font-weight: 700; color: var(--r-ink2); margin: 12px 0 5px; }
+  .modal input[type=number], .modal input[type=text], .modal input:not([type]) { width: 100%; border: 1.5px solid transparent; background: var(--r-sunken); border-radius: 12px; padding: 9px 11px; font-size: 14px; font-family: inherit; color: var(--r-ink); }
+  .modal input[type=number]:focus, .modal input[type=text]:focus, .modal input:not([type]):focus { outline: none; border-color: var(--r-accent); background: #fff; }
+  .modal input[type=checkbox] { accent-color: var(--r-accent); }
+  .modal .row { display: flex; gap: 10px; }
+  .modal .row > div { flex: 1; }
+  .modal .actions { margin-top: 16px; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  .modal-note { font-size: 12.5px; color: var(--r-muted); line-height: 1.6; }
+  .sbtn.sep-add { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .sbtn.keep-add { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .pair-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .pair { background: var(--r-sunken); border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 700; color: var(--r-ink2); }
+  .pair button { background: none; border: none; color: inherit; opacity: .55; cursor: pointer; font-size: 11px; padding: 0 0 0 4px; }
+  .pair.sepp { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .pair.keepp { background: var(--r-accent-soft); color: var(--r-accent-ink); }
   .tpick { display: flex; flex-direction: column; gap: 5px; max-height: 50vh; overflow-y: auto; margin-top: 8px; }
-  .tpick .trow { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; cursor: pointer; font-size: 13.5px; background: #fff; }
-  .tpick .trow:hover { border-color: #a78bfa; background: #f5f3ff; }
+  .tpick .trow { display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--r-line); border-radius: 12px; padding: 8px 12px; cursor: pointer; font-size: 13.5px; background: var(--r-card); }
+  .tpick .trow:hover { border-color: var(--r-accent); background: var(--r-accent-soft); }
   .tpick .trow.off { opacity: .5; }
-  .tpick .tn { font-weight: 800; color: var(--ink); }
-  .tpick .tt2 { font-size: 11px; color: var(--muted); }
-  .tpick .star { margin-left: auto; font-size: 11.5px; font-weight: 800; color: #b45309; }
-  .app-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
-  .app-table th, .app-table td { text-align: left; padding: 7px 6px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
-  .app-table th { color: var(--muted); font-size: 11px; white-space: nowrap; }
-  .st-tag { font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 999px; white-space: nowrap; display: inline-block; }
-  .st-tag.st-ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
-  .st-tag.st-rest { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
-  .st-tag.st-talk { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+  .tpick .tn { font-weight: 800; color: var(--r-ink); }
+  .tpick .tt2 { font-size: 11.5px; color: var(--r-muted); }
+  .tpick .star { margin-left: auto; font-size: 11.5px; font-weight: 800; color: var(--r-note); white-space: nowrap; }
+  .tch-free-row { display: flex; gap: 6px; margin-top: 10px; align-items: center; font-size: 12px; color: var(--r-muted); }
+  .tch-free-row input { flex: 1; min-width: 0; padding: 7px 10px !important; font-size: 13px !important; }
+
+  /* 사진 크게 보기 */
+  .photo-ovl { position: fixed; inset: 0; background: rgba(24,32,27,.82); z-index: 400; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; cursor: zoom-out; padding: 20px; }
+  .photo-ovl.show { display: flex; }
+  .photo-ovl img { max-width: min(86vw, 520px); max-height: 72vh; border-radius: 18px; border: 3px solid #fff; box-shadow: 0 24px 70px rgba(0,0,0,.45); background: var(--r-sunken); }
+  .photo-ovl .cap { color: #fff; font-size: 17px; font-weight: 800; }
+  .photo-ovl .cap .sub { font-size: 13px; color: rgba(255,255,255,.75); font-weight: 600; margin-left: 8px; }
+
+  #toast { position: fixed; bottom: calc(var(--r-tabs-h) + env(safe-area-inset-bottom) + 22px); left: 50%; transform: translateX(-50%) translateY(calc(100% + var(--r-tabs-h) + 60px)); background: var(--r-ink); color: #fff; padding: 11px 20px; border-radius: 999px; font-size: 13.5px; font-weight: 700; z-index: 500; transition: transform .25s var(--r-ease); box-shadow: 0 10px 30px rgba(24,32,27,.3); max-width: 90vw; text-align: center; }
+  #toast.show { transform: translateX(-50%); }
 
   @media (max-width: 640px) {
-    body { font-size: 15px; }
     .fam-cards { grid-template-columns: 1fr 1fr; }
     .stu { font-size: 14px; }
     .cmd-bar input { font-size: 15px; }
+    .step-card { padding: 14px; gap: 12px; }
+    .step-num { width: 34px; height: 34px; font-size: 14px; }
+    .stat-row { grid-template-columns: 110px 1fr 36px; }
   }
   @media (max-width: 420px) { .fam-cards { grid-template-columns: 1fr; } .pool-section { max-width: none; } }
+  @media (min-width: 880px) {
+    .ls-hello h1 { font-size: 30px; }
+    #toast { bottom: 28px; transform: translateX(-50%) translateY(120px); }
+    #toast.show { transform: translateX(-50%); }
+  }
 </style>
 </head>
-<body>
+<body class="r-body">
 
 <div id="gate-root">
-  <div class="gate">
-    <div class="gate-card">
-      <div style="text-align:center;margin-bottom:14px"><img src="../logo-runner.svg" alt="Runners" style="width:56px;height:56px;border-radius:14px"></div>
-      <h1>🧩 라인업 편성 스튜디오</h1>
-      <p class="sub">텀 라인업 구성 프로세스 — 교육국장단 전용</p>
-      <input id="pin-input" type="password" placeholder="🔑 접근 코드" autocomplete="off">
-      <select id="teacher-select"></select>
-      <button onclick="mockLogin()">입장하기</button>
-      <div class="gate-err" id="gate-err"></div>
+  <div class="r-gate">
+    <div class="r-gate-card">
+      <span class="r-lane" aria-hidden="true"></span>
+      <h1>라인업 편성 스튜디오</h1>
+      <p class="r-gate-sub">2027년 1학기 라인업 구성 · 교육국장단 전용</p>
+      <div class="r-field">
+        <label for="pin-input">접근 코드</label>
+        <input id="pin-input" class="r-input" type="password" placeholder="접근 코드" autocomplete="off">
+      </div>
+      <div class="r-field">
+        <label for="teacher-select">이름</label>
+        <select id="teacher-select" class="r-select"></select>
+      </div>
+      <button class="r-btn r-btn-accent r-btn-block" onclick="mockLogin()">입장하기</button>
+      <div class="r-err" id="gate-err" style="margin-top:10px;text-align:center"></div>
+      <div class="r-gate-note">교육국장단만 쓸 수 있는 화면이에요.</div>
     </div>
   </div>
 </div>
 
 <div id="app-root" style="display:none">
-  <header>
-    <div class="container">
-      <h1>🧩 라인업 편성 스튜디오</h1>
-      <span class="badge">👑 국장단 전용</span>
-      <span class="badge" id="my-badge" style="background:rgba(167,139,250,.2);color:#c4b5fd;border-color:rgba(167,139,250,.4)"></span>
-      <span class="sp"></span>
-      <button onclick="setView('hub')" id="view-hub-btn">🗺 프로세스</button>
-      <button onclick="setView('board')" id="view-board-btn">🧩 편성 보드</button>
-      <button onclick="setView('apps')" id="view-apps-btn">🙋 지망 현황</button>
-      <button onclick="setView('match')" id="view-match-btn">🧬 성향 매칭</button>
-      <a class="btn" href="../dashboard.html">🏠 Home</a>
-      <button class="logout" onclick="logout()">로그아웃</button>
-    </div>
-  </header>
+  <div data-r-nav></div>
+  <main class="r-wrap">
+  <div class="r-hello ls-hello">
+    <div class="r-hello-sub">2027년 1학기 · 교육국장단 전용 · <span id="my-badge"></span></div>
+    <h1>라인업 편성 스튜디오</h1>
+  </div>
+  <div class="r-seg ls-views">
+    <button class="r-chip" onclick="setView('hub')" id="view-hub-btn">프로세스</button>
+    <button class="r-chip" onclick="setView('board')" id="view-board-btn">편성 보드</button>
+    <button class="r-chip" onclick="setView('apps')" id="view-apps-btn">지망 현황</button>
+    <button class="r-chip" onclick="setView('match')" id="view-match-btn">성향 매칭</button>
+  </div>
 
   <!-- ===== 프로세스 허브 ===== -->
   <div class="container" id="hub-root">
     <div class="hub-title">
       <h2>라인업 구성 프로세스 — 2027년 1학기</h2>
-      <div style="font-size:12.5px;color:#4338ca;font-weight:700;margin:4px 0 2px">📅 최종 결정 12/27(주일) · 발표 2027년 1/3(주일)</div>
+      <div class="hub-when">최종 결정 12/27(주일) · 발표 2027년 1/3(주일)</div>
       <div class="hub-sub">텀마다 이 순서로 라인업을 완성합니다. 단계를 눌러 진행하세요.</div>
     </div>
     <div id="hub-steps"></div>
@@ -292,23 +333,23 @@
     <div class="studio-bar" id="studio-bar">
       <select id="draft-sel" onchange="pickDraft(this.value)"></select>
       <span class="dirty-dot" title="저장되지 않은 변경"></span>
-      <button class="sbtn primary" onclick="saveDraft(false)">💾 저장</button>
-      <button class="sbtn" onclick="saveDraft(true)">📄 다른 이름으로</button>
-      <button class="sbtn ok" onclick="publishDraftUrl()">🔗 URL 발행</button>
+      <button class="sbtn primary" onclick="saveDraft(false)">저장</button>
+      <button class="sbtn" onclick="saveDraft(true)">다른 이름으로</button>
+      <button class="sbtn ok" onclick="publishDraftUrl()">URL 발행</button>
       <button class="sbtn" onclick="toggleStudioExtra()" id="studio-extra-toggle">▸ 라인업 기능 펼치기</button>
     </div>
     <div class="studio-bar" id="studio-extra" style="display:none">
-      <button class="sbtn" onclick="undoMove()" id="undo-btn">↩️ 실행취소</button>
-      <button class="sbtn" onclick="openConstraints()">🔗 제약 관리</button>
-      <button class="sbtn" onclick="setView('apps')">🙋 지망 현황</button>
-      <button class="sbtn" onclick="openAuto()">⚙️ 자동 편성</button>
-      <button class="sbtn primary" onclick="confirmAutoAssignTeachers()">👨‍🏫 교사 자동배치</button>
-      <button class="sbtn" onclick="addClass()">➕ 반 추가</button>
-      <button class="sbtn ok" onclick="finalizeDraft()">✅ 확정</button>
+      <button class="sbtn" onclick="undoMove()" id="undo-btn">실행취소</button>
+      <button class="sbtn" onclick="openConstraints()">제약 관리</button>
+      <button class="sbtn" onclick="setView('apps')">지망 현황</button>
+      <button class="sbtn" onclick="openAuto()">자동 편성</button>
+      <button class="sbtn primary" onclick="confirmAutoAssignTeachers()">교사 자동배치</button>
+      <button class="sbtn" onclick="addClass()">반 추가</button>
+      <button class="sbtn ok" onclick="finalizeDraft()">확정</button>
     </div>
 
     <div class="cmd-bar">
-      <span class="ico">⌨️</span>
+      <span class="ico">명령</span>
       <input id="cmd-input" placeholder='명령 입력 — 예: "정태율 3반으로" · "민예원 김주하 교환" · "취소"'>
       <button onclick="runCmd()">실행</button>
     </div>
@@ -325,18 +366,17 @@
     </div>
     <div class="board" id="board"></div>
 
-    <div style="margin:18px 2px;font-size:11.5px;color:#94a3b8">
-      카드 = 이름 · 학년/성별 · 출석%(2026 9~11월, 중3 출신은 없음). 노란 카드 = 🤍 장결. 빨간 테두리 = 분리 제약 위반.
-      학생 상세는 <a href="../students.html" target="_blank" style="color:#7c3aed;font-weight:700">👤 학생 정보</a>에서.
+    <div class="board-legend">
+      카드 = 이름 · 학년/성별 · 출석%(2026 9~11월, 중3 출신은 없음). 노란 카드 = 장결. 빨간 테두리 = 분리 제약 위반.
+      학생 상세는 <a href="../students.html" target="_blank">학생 정보</a>에서.
     </div>
     <div id="special-roles-banner"></div>
   </div>
-</div>
 
 <!-- ===== 지망 현황 ===== -->
 <div class="container" id="apps-root" style="display:none">
   <div class="hub-title">
-    <h2>🙋 교사 지망 현황 <span style="font-size:13px;color:var(--muted);font-weight:600">국장단만 열람</span></h2>
+    <h2>교사 지망 현황 <span style="font-size:13px;color:var(--muted);font-weight:600">국장단만 열람</span></h2>
     <div class="hub-sub">선생님들이 제출한 반 지망·강점·도움·동역자·심방·학생 코멘트를 한눈에 확인합니다.</div>
   </div>
   <div id="apps-body"></div>
@@ -345,16 +385,19 @@
 <!-- ===== 성향 매칭 분석 ===== -->
 <div class="container" id="match-root" style="display:none">
   <div class="hub-title">
-    <h2>🧬 선생님 성향 매칭 분석 <span style="font-size:13px;color:var(--muted);font-weight:600">국장단만 열람</span></h2>
+    <h2>선생님 성향 매칭 분석 <span style="font-size:13px;color:var(--muted);font-weight:600">국장단만 열람</span></h2>
     <div class="hub-sub">선생님별 강점·도움받고 싶은 부분과, 그 도움을 채워줄 수 있는 다른 선생님을 계산해 보여줍니다. 배치 참고용이며 강제 규칙은 아닙니다.</div>
   </div>
   <div id="match-body"></div>
+</div>
+  <footer class="r-foot">내수동교회 고등부 교사용</footer>
+  </main>
 </div>
 
 <!-- 자동 편성 모달 -->
 <div class="modal-ovl" id="auto-ovl">
   <div class="modal">
-    <h3>⚙️ 자동 편성</h3>
+    <h3>자동 편성</h3>
     <div style="font-size:12.5px;color:var(--muted)">현재 보드를 새로 편성합니다 (실행취소 가능). 분리·유지 제약과 같은 반 이력 최소화, 학년·성별·출석·장결 균형을 반영합니다.</div>
     <div class="row">
       <div><label>고1·2 혼합 반 수</label><input type="number" id="auto-k12" value="6" min="1" max="15"></div>
@@ -373,17 +416,17 @@
 <!-- 제약 관리 모달 -->
 <div class="modal-ovl" id="cons-ovl">
   <div class="modal">
-    <h3>🔗 제약 관리</h3>
-    <label>➕ 새 제약 추가 — 학생 이름 2명 이상 입력 (공백·쉼표 구분)</label>
+    <h3>제약 관리</h3>
+    <label>새 제약 추가 — 학생 이름 2명 이상 입력 (공백·쉼표 구분)</label>
     <input type="text" id="cons-input" list="cons-names" placeholder="예: 김강은 정태율">
     <datalist id="cons-names"></datalist>
     <div style="display:flex;gap:8px;margin-top:8px">
-      <button class="sbtn" style="background:#fef2f2;border-color:#fecaca;color:#b91c1c" onclick="addConsFromInput('sep')">🚫 분리로 추가</button>
-      <button class="sbtn" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46" onclick="addConsFromInput('keep')">🤝 유지로 추가</button>
+      <button class="sbtn sep-add" onclick="addConsFromInput('sep')">분리로 추가</button>
+      <button class="sbtn keep-add" onclick="addConsFromInput('keep')">유지로 추가</button>
     </div>
-    <label>🚫 분리 (같은 반 금지) — ✕로 삭제</label>
+    <label>분리 (같은 반 금지) — ✕로 삭제</label>
     <div class="pair-list" id="sep-list"></div>
-    <label>🤝 유지 (같은 반 묶기) — ✕로 삭제</label>
+    <label>유지 (같은 반 묶기) — ✕로 삭제</label>
     <div class="pair-list" id="keep-list"></div>
     <div style="font-size:11.5px;color:var(--muted);margin-top:10px">명령 바에서도 가능: <b>"이름1 이름2 분리"</b> / <b>"이름1 이름2 같이"</b>. 제약은 이 초안에 저장됩니다.</div>
     <div class="actions"><button class="sbtn primary" onclick="closeModal('cons-ovl')">닫기</button></div>
@@ -393,7 +436,7 @@
 <!-- 2027 교사 명단 -->
 <div class="modal-ovl" id="roster-ovl" onclick="if(event.target===this)closeModal('roster-ovl')">
   <div class="modal">
-    <h3>📋 2027 교사 명단</h3>
+    <h3>2027 교사 명단</h3>
     <div id="roster-meta" style="font-size:12px;color:var(--muted)"></div>
     <div style="max-height:60vh;overflow:auto;margin-top:8px"><table class="roster-table"><thead><tr><th class="no">번호</th><th>이름</th><th>상태</th></tr></thead><tbody id="roster-list"></tbody></table></div>
     <div class="actions"><button class="sbtn" onclick="closeModal('roster-ovl')">닫기</button></div>
@@ -402,11 +445,11 @@
 <!-- 교사 배치 모달 -->
 <div class="modal-ovl" id="tch-ovl">
   <div class="modal">
-    <h3 id="tch-title">👨‍🏫 교사 배치</h3>
+    <h3 id="tch-title">교사 배치</h3>
     <div style="font-size:12px;color:var(--muted)">★ = 이 반 1지망 · ☆ = 2·3지망 · (배치됨) = 다른 반에 이미 배치</div>
     <div class="tpick" id="tch-pick"></div>
-    <div style="display:flex;gap:6px;margin-top:10px;align-items:center;font-size:12px;color:var(--muted)">목록에 없는 선생님
-      <input id="tch-free" placeholder="이름" style="flex:1;padding:6px 8px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px">
+    <div class="tch-free-row">목록에 없는 선생님
+      <input id="tch-free" placeholder="이름">
       <button class="sbtn primary" onclick="assignFreeTeacher()">배치</button></div>
     <div class="actions"><button class="sbtn" onclick="closeModal('tch-ovl')">닫기</button></div>
   </div>
@@ -415,11 +458,11 @@
 <!-- 교사 자동배치 결과 리포트 -->
 <div class="modal-ovl" id="tchreport-ovl">
   <div class="modal" style="max-width:920px">
-    <h3>👨‍🏫 교사 자동배치 결과</h3>
+    <h3>교사 자동배치 결과</h3>
     <div style="font-size:12px;color:var(--muted);margin-bottom:6px">우선순위: ① 본인 1·2·3지망 → ② 상호 지명(서로 동역자로 적은 경우) → ③ 강점·도움 보완 및 성향 궁합. 아래는 참고용 초안입니다 — 반 카드의 [+ 교사]나 명령으로 언제든 조정할 수 있습니다.</div>
     <div id="tchreport-body"></div>
     <div class="actions">
-      <button class="sbtn" onclick="undoMove();closeModal('tchreport-ovl')">↩️ 되돌리기</button>
+      <button class="sbtn" onclick="undoMove();closeModal('tchreport-ovl')">되돌리기</button>
       <button class="sbtn primary" onclick="closeModal('tchreport-ovl')">확인</button>
     </div>
   </div>
@@ -433,6 +476,7 @@
 
 <div id="toast"></div>
 
+<script src="../assets/runners-nav.js?v=3"></script>
 <script src="lineup-db.js"></script>
 <script>
 /* ===== 상수 ===== */
@@ -539,8 +583,9 @@ const Photos = (() => {
   function slug(name) { const b = new TextEncoder().encode(name); let h2 = ''; for (let i = 0; i < b.length; i++) h2 += b[i].toString(16).padStart(2, '0'); return h2; }
   function publicUrl(name, ver) { let u = SREST + '/object/public/' + BUCKET + '/' + slug(name) + '.jpg'; if (ver) u += '?v=' + encodeURIComponent(ver); return u; }
   function defaultAvatar(gender) {
-    const color = gender === '남' ? '%2360a5fa' : '%23f9a8d4';
-    return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f1f5f9'/%3E%3Ccircle cx='32' cy='24' r='11' fill='" + color + "'/%3E%3Cellipse cx='32' cy='52' rx='19' ry='13' fill='" + color + "'/%3E%3C/svg%3E";
+    const isM = gender === '남'; const bg = isM ? '#E6EEF8' : '#FBE9EE'; const fg = isM ? '#8DAAD3' : '#E79AB0';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="' + bg + '"/><circle cx="32" cy="25" r="11" fill="' + fg + '"/><path d="M13 58c0-11 8.5-18 19-18s19 7 19 18z" fill="' + fg + '"/></svg>';
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
   }
   async function load() {
     try {
@@ -813,14 +858,14 @@ function showTeacherReport(appMap, failedUnits) {
   const body = document.getElementById('tchreport-body');
   body.innerHTML = `
     <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px">지망 달성: 1지망 <b>${rankCount['1지망']}</b> · 2지망 <b>${rankCount['2지망']}</b> · 3지망 <b>${rankCount['3지망']}</b> · 학생지정 배치 <b>${rankCount['무지망']}</b> (총 ${rows.length}명)</div>
-    <div style="overflow-x:auto"><table class="app-table"><thead><tr><th>선생님</th><th>배치</th><th>지망</th><th>상호 지명</th><th>💪 강점</th><th>🙏 도움 필요</th><th>🤝 함께하고 싶은 동역자</th></tr></thead>
+    <div style="overflow-x:auto"><table class="app-table"><thead><tr><th>선생님</th><th>배치</th><th>지망</th><th>상호 지명</th><th>강점</th><th>도움 필요</th><th>함께하고 싶은 동역자</th></tr></thead>
     <tbody>${rows.map(r => { const a = appMap[r.teacher]; return `<tr><td style="font-weight:800;color:var(--ink);white-space:nowrap">${esc(r.teacher)}</td><td style="white-space:nowrap">${esc(r.cls)}</td>
       <td><span class="st-tag st-${rankBadge[r.rank]}">${rankLabel(r.rank)}</span></td>
-      <td>${r.mutualWith.length ? '🤝 ' + r.mutualWith.map(esc).join(', ') : ''}</td>
+      <td>${r.mutualWith.length ? r.mutualWith.map(esc).join(', ') : ''}</td>
       <td>${a ? esc(traitNames(a.strengths)) : ''}</td>
       <td>${a ? esc(traitNames(a.needs)) : ''}</td>
       <td>${a ? esc(traitNames(a.partner_traits)) : ''}</td></tr>`; }).join('')}</tbody></table></div>
-    ${failedUnits && failedUnits.length ? `<div class="warn-banner show" style="margin-top:10px">⚠️ 자리가 부족해 배치 실패: ${failedUnits.map(u => u.join('+')).join(' · ')} — 반 추가 또는 정원 조정이 필요합니다.</div>` : ''}`;
+    ${failedUnits && failedUnits.length ? `<div class="warn-banner show" style="margin-top:10px">자리가 부족해 배치 실패: ${failedUnits.map(u => u.join('+')).join(' · ')} — 반 추가 또는 정원 조정이 필요합니다.</div>` : ''}`;
   document.getElementById('tchreport-ovl').classList.add('show');
 }
 
@@ -836,6 +881,7 @@ const POOL = '__pool__';
 /* ===== 뷰 전환 + 프로세스 허브 ===== */
 function setView(v) {
   VIEW = v;
+  ['hub', 'board', 'apps', 'match'].forEach(k => { const b = document.getElementById('view-' + k + '-btn'); if (b) b.classList.toggle('on', k === v); });
   document.getElementById('hub-root').style.display = v === 'hub' ? '' : 'none';
   document.getElementById('board-root').style.display = v === 'board' ? '' : 'none';
   document.getElementById('apps-root').style.display = v === 'apps' ? '' : 'none';
@@ -855,30 +901,30 @@ function applyUrl() { return location.origin + location.pathname.replace(/[^/]*$
 function copyApplyUrl() {
   const url = applyUrl();
   (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(
-    () => showToast('🔗 지망 페이지 링크 복사됨 — 카톡에 붙여넣어 공유하세요'),
+    () => showToast('지망 페이지 링크 복사됨 — 카톡에 붙여넣어 공유하세요'),
     () => { prompt('아래 링크를 복사하세요', url); });
 }
 function boardViewUrl() { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'lineup-board.html'; }
 function copyBoardViewUrl() {
   const url = boardViewUrl();
   (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(
-    () => showToast('🔗 반 편성표 링크 복사됨 — 전체 교사에게 공유하세요 (읽기 전용, 확정본만 표시)'),
+    () => showToast('반 편성표 링크 복사됨 — 전체 교사에게 공유하세요 (읽기 전용, 확정본만 표시)'),
     () => { prompt('아래 링크를 복사하세요', url); });
 }
 async function publishDraftUrl() {
-  if (!DRAFT) { showToast('❓ 불러온 초안이 없습니다'); return; }
+  if (!DRAFT) { showToast('불러온 초안이 없습니다'); return; }
   if (DIRTY) { if (!confirm('저장하지 않은 변경이 있습니다. 저장 후 발행할까요?')) return; await saveDraft(false); }
-  try { await LDB.setFinal(DRAFT.id); } catch (e) { showToast('⚠️ 발행 실패 — ' + ldbErrorText(e)); return; }
+  try { await LDB.setFinal(DRAFT.id); } catch (e) { showToast('발행 실패 — ' + ldbErrorText(e)); return; }
   DRAFT.status = 'final';
   await loadDraftList(DRAFT.id);
   const url = boardViewUrl() + '?d=' + encodeURIComponent(DRAFT.id);
   (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(
-    () => showToast('🔗 "' + DRAFT.name + '" 링크 복사됨 — 전체 교사에게 공유하세요 (로그인 필요)'),
+    () => showToast('"' + DRAFT.name + '" 링크 복사됨 — 전체 교사에게 공유하세요 (로그인 필요)'),
     () => { prompt('아래 링크를 복사하세요', url); });
 }
 /* ===== 단계 진행 상태 (Supabase lineup_stages) ===== */
 let STAGE_STATUS = {};
-const STAGE_BADGE = { done: ['done', '✅ 완료'], now: ['now', '🔵 진행 가능'], future: ['future', '⚪ 예정'] };
+const STAGE_BADGE = { done: ['done', '완료'], now: ['now', '진행 가능'], future: ['future', '예정'] };
 /* 2027 순서: 1 교사 현황 → 2 초기 학생 라인업 → 3 학생 세밀 조정(키 '6') → 4 교사 지망(키 '3·4') → 5 교사 배치 → 6 최종 배포(키 '7')
    저장소 키는 그대로 두고 화면 번호만 바꾼다 */
 const STAGE_NEXT = { '1': ['2'], '2': ['6'], '6': ['3·4'], '3·4': ['5'], '5': ['7'] };
@@ -925,28 +971,28 @@ function renderHub() {
   const appCnt = APPS.length;
   const steps = [
     { n: '1', w: '~12/20(주일)', t: '선생님 현황 파악', d: '2027 교사 명단 기준입니다. 담임은 교사 배치 단계에서 정합니다. [명단 확인]으로 이름과 활동/안식, New·복귀 여부를 볼 수 있습니다.',
-      acts: `<button class="sbtn" onclick="openRoster()">📋 명단 확인</button>` },
+      acts: `<button class="sbtn" onclick="openRoster()">명단 확인</button>` },
     { n: '2', w: '12/20(주일)', t: '초기 학생 라인업 구성', d: '2027 진급 명단 79명(중3에서 올라오는 25명 포함)으로 학년 혼합 16반 + 특별반 초안을 만들었습니다. 특별반 학생은 보드에서 직접 옮겨 주세요. 출석률은 2026 9~11월 기준이고(20% 이하는 장결), 중3 출신은 출석률이 없습니다.',
-      acts: `<button class="sbtn primary" onclick="setView('board')">🧩 편성 보드 열기</button> <button class="sbtn" onclick="setView('board');setTimeout(openAuto,100)">⚙️ 자동 편성 다시 실행</button>` },
+      acts: `<button class="sbtn primary" onclick="setView('board')">편성 보드 열기</button> <button class="sbtn" onclick="setView('board');setTimeout(openAuto,100)">자동 편성 다시 실행</button>` },
     { n: '6', w: '12/21(월) ~ 12/22(화)', t: '학생 세밀 조정', d: '초안을 보고 학생을 미세 조정합니다. 편성 보드에서 학생 카드를 끌어 다른 반에 놓거나(모바일: 학생 탭 → 반 이름 탭), 명령 칸에 "이름 N반으로" · "이름1 이름2 교환"을 입력하세요. 같은 반이 되면 안 되는 학생이 한 반에 들어가면 보드에 경고가 뜹니다. 조정이 끝나면 확정해 주세요. 선생님들은 이 명단을 보고 지망합니다.',
-      acts: `<button class="sbtn primary" onclick="setView('board')">🧩 편성 보드 열기</button>` },
+      acts: `<button class="sbtn primary" onclick="setView('board')">편성 보드 열기</button>` },
     { n: '3·4', w: '12/23(수) ~ 12/25(금) 밤', t: '교사 지망 + 지원 정보 접수', d: `학생 세밀 조정이 끝난 명단을 보고 선생님들이 1~3지망 반과 강점·도움·동역자·맡고 싶은 학생·코멘트를 제출했습니다. <b>비공개(국장단만 열람)</b>.<br>최종 제출: <b>${appCnt}명</b> / 대상 ${TEACHER_POOL.length}명`,
-      acts: `<a class="sbtn" href="lineup-apply.html" target="_blank">↗ 지망 페이지 열기</a> <button class="sbtn primary" onclick="setView('apps')">🙋 지망 현황 보기</button>` },
-    { n: '5', w: '12/26(토) ~ 12/27(주일) 최종 결정', t: '교사 배치', d: '지망·지원 정보를 참고해 반마다 교사를 배치합니다 (반 카드의 [+ 교사] 또는 명령 "이름 N반 배치"). 배치가 끝나 보드에서 [✅ 확정]하면 아래 링크로 전체 교사가 확정본을 볼 수 있습니다.',
-      acts: `<button class="sbtn primary" onclick="setView('board')">👨‍🏫 보드에서 배치하기</button> <button class="sbtn" onclick="setView('apps')">🙋 지망 참고</button> <button class="sbtn" onclick="copyBoardViewUrl()">🔗 반 편성표 링크 복사 (전체 교사용)</button>` },
+      acts: `<a class="sbtn" href="lineup-apply.html" target="_blank">↗ 지망 페이지 열기</a> <button class="sbtn primary" onclick="setView('apps')">지망 현황 보기</button>` },
+    { n: '5', w: '12/26(토) ~ 12/27(주일) 최종 결정', t: '교사 배치', d: '지망·지원 정보를 참고해 반마다 교사를 배치합니다 (반 카드의 [+ 교사] 또는 명령 "이름 N반 배치"). 배치가 끝나 보드에서 [확정]하면 아래 링크로 전체 교사가 확정본을 볼 수 있습니다.',
+      acts: `<button class="sbtn primary" onclick="setView('board')">보드에서 배치하기</button> <button class="sbtn" onclick="setView('apps')">지망 참고</button> <button class="sbtn" onclick="copyBoardViewUrl()">반 편성표 링크 복사 (전체 교사용)</button>` },
     { n: '7', w: '12/28(월) ~ 1/3(주일) 발표', t: '최종 배포 · 새 텀 시작', d: '확정본을 기준으로 출석 입력·학생 정보 등 전체 시스템이 새 텀으로 전환됩니다. (원클릭 배포 기능 예정 — 확정 후 총무와 함께 반영)',
       acts: `` },
   ];
   el.innerHTML = steps.map(s => {
     const status = STAGE_STATUS[s.n] || 'future';
     const badge = STAGE_BADGE[status];
-    const stageBtn = !canSetStage(s.n) ? '' : status === 'now' ? `<button class="sbtn ok" onclick="confirmStage('${s.n}')">✅ 이 단계 확정</button>`
-      : status === 'done' ? `<button class="sbtn" onclick="revertStage('${s.n}')">↩️ 확정 취소</button>` : '';
+    const stageBtn = !canSetStage(s.n) ? '' : status === 'now' ? `<button class="sbtn ok" onclick="confirmStage('${s.n}')">이 단계 확정</button>`
+      : status === 'done' ? `<button class="sbtn" onclick="revertStage('${s.n}')">확정 취소</button>` : '';
     return `
     <div class="step-card ${status}">
       <div class="step-num">${STAGE_LABEL[s.n] || s.n}</div>
       <div class="step-body">
-        <div class="st">${s.t} <span class="step-badge ${badge[0]}">${badge[1]}</span>${s.w ? ` <span class="step-when">📅 ${s.w}</span>` : ''}</div>
+        <div class="st">${s.t} <span class="step-badge ${badge[0]}">${badge[1]}</span>${s.w ? ` <span class="step-when">${s.w}</span>` : ''}</div>
         <div class="sd">${s.d}</div>
         ${(s.acts || stageBtn) ? `<div class="step-actions">${s.acts}${stageBtn}</div>` : ''}
       </div>
@@ -965,19 +1011,19 @@ function appStars(clsNm) {
 }
 const TRAIT_LBL = {
   // 사역 영역 8은사 (신규 체계)
-  teach_word: '📖 말씀·GBS', teach_comm: '💬 눈높이 소통', care_one: '🤝 한 영혼 돌봄', care_welcome: '🌱 환대·회복',
-  spirit_pray: '🙏 기도·중보', spirit_model: '✨ 신앙 솔직 나눔', lead_event: '🎉 기획·행사', lead_admin: '📋 운영·연결',
+  teach_word: '말씀·GBS', teach_comm: '눈높이 소통', care_one: '한 영혼 돌봄', care_welcome: '환대·회복',
+  spirit_pray: '기도·중보', spirit_model: '신앙 솔직 나눔', lead_event: '기획·행사', lead_admin: '운영·연결',
   // 협업 성향 6유형 (Q4②)
-  p_lead: '🧭 리더형', p_support: '🤲 서포터형', p_energy: '💡 에너지형', p_steady: '🌊 안정형', p_listen: '👂 경청형', p_action: '🔨 추진형',
+  p_lead: '리더형', p_support: '서포터형', p_energy: '에너지형', p_steady: '안정형', p_listen: '경청형', p_action: '추진형',
   // 협업 방식 6유형 (Q4③ — 역할구분·경험전수·운영리듬 3축)
-  c_role: '📋 역할분담', c_together: '🤝 구분없이 함께', c_mentor: '🌱 신입 이끌기 가능', c_mentee: '🧑‍🎓 배우고 싶음', c_freq: '💬 주중 소통 선호', c_simple: '⛪ 주일 중심',
+  c_role: '역할분담', c_together: '구분없이 함께', c_mentor: '신입 이끌기 가능', c_mentee: '배우고 싶음', c_freq: '주중 소통 선호', c_simple: '주일 중심',
   // (구 키 호환)
-  c_alt: '🔄 교대인도', c_visit: '🏠 심방동행', c_pray: '🙏 동역기도', c_flex: '🌊 유연하게',
+  c_alt: '교대인도', c_visit: '심방동행', c_pray: '동역기도', c_flex: '유연하게',
   // 케어 리듬·연결 방식 (Q5 — 서술형: 현재 모습)
-  avail_yes: '🗓 주중 연결형', avail_some: '📱 가끔 연락형', avail_no: '⛪ 주일 집중형',
-  v_meal: '🍜 밥·카페', v_online: '💬 카톡·전화', v_act: '🎮 운동·게임', v_home: '🏠 가정심방', v_church: '⛪ 주일대화', v_gift: '✉️ 편지·간식',
+  avail_yes: '주중 연결형', avail_some: '가끔 연락형', avail_no: '주일 집중형',
+  v_meal: '밥·카페', v_online: '카톡·전화', v_act: '운동·게임', v_home: '가정심방', v_church: '주일대화', v_gift: '편지·간식',
   // 구 키 호환
-  word: '📖 말씀·GBS', one2one: '🤝 원투원', visit: '🏠 심방', parent: '👨‍👩‍👧 학부모', newbie: '🌱 새친구', pray: '🙏 기도', event: '🎉 행사기획', worship: '🎵 찬양', admin: '📋 행정',
+  word: '말씀·GBS', one2one: '원투원', visit: '심방', parent: '학부모', newbie: '새친구', pray: '기도', event: '행사기획', worship: '찬양', admin: '행정',
 };
 function traitNames(csv) { return (csv || '').split(',').filter(Boolean).map(k => TRAIT_LBL[k] || k).join(' '); }
 // a의 도움필요를 b의 강점이 채워주는 항목(bHelpsA), 반대로 a의 강점이 b의 도움필요를 채워주는 항목(aHelpsB)
@@ -998,29 +1044,29 @@ function renderMatch() {
     }).filter(m => m.score > 0).sort((x, y) => y.score - x.score);
     const rowsHtml = matches.map(m => {
       const lines = [
-        m.bHelpsA.length ? `<div class="match-line receive"><span class="mi">🙏💪</span>${esc(m.teacher)}의 강점(${m.bHelpsA.map(esc).join(', ')})이 나를 채워줘요</div>` : '',
-        m.aHelpsB.length ? `<div class="match-line give"><span class="mi">💪🙏</span>나의 강점(${m.aHelpsB.map(esc).join(', ')})이 ${esc(m.teacher)}${josaEul(m.teacher)} 도와줄 수 있어요</div>` : '',
+        m.bHelpsA.length ? `<div class="match-line receive">${esc(m.teacher)}의 강점(${m.bHelpsA.map(esc).join(', ')})이 나를 채워줘요</div>` : '',
+        m.aHelpsB.length ? `<div class="match-line give">나의 강점(${m.aHelpsB.map(esc).join(', ')})이 ${esc(m.teacher)}${josaEul(m.teacher)} 도와줄 수 있어요</div>` : '',
       ].filter(Boolean).join('');
       return `<div class="match-row"><div class="match-row-head"><span class="mn">${esc(m.teacher)}</span></div>${lines}</div>`;
     }).join('');
     return `<div class="match-card">
       <div class="match-head">
         <b>${esc(a.teacher)}</b>
-        ${a.strengths ? `<span class="match-want">💪 강점: ${traitNames(a.strengths)}</span>` : ''}
-        ${a.needs ? `<span class="match-want">🙏 도움받고 싶어요: ${traitNames(a.needs)}</span>` : ''}
-        ${a.partner_traits ? `<span class="match-want">🤝 함께하고 싶은 동역자: ${traitNames(a.partner_traits)}</span>` : ''}
+        ${a.strengths ? `<span class="match-want">강점: ${traitNames(a.strengths)}</span>` : ''}
+        ${a.needs ? `<span class="match-want">도움받고 싶어요: ${traitNames(a.needs)}</span>` : ''}
+        ${a.partner_traits ? `<span class="match-want">함께하고 싶은 동역자: ${traitNames(a.partner_traits)}</span>` : ''}
       </div>
       ${matches.length ? `<div class="match-list">${rowsHtml}</div>` : `<div class="match-empty">강점·도움이 맞아떨어지는 선생님 없음(현재 제출 기준)</div>`}
     </div>`;
   }).join('');
   body.innerHTML = `
-    <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px">🙏💪 매칭 기준: 한쪽의 "도움받고 싶어요"를 다른쪽 "강점"이 채워주는 경우만 계산합니다. "함께하고 싶은 동역자"는 본인이 원하는 유형일 뿐 실제 성향을 뜻하지 않아 매칭 계산에는 포함하지 않고 정보로만 표시합니다.</div>
+    <div class="match-note">매칭 기준: 한쪽의 "도움받고 싶어요"를 다른쪽 "강점"이 채워주는 경우만 계산합니다. "함께하고 싶은 동역자"는 본인이 원하는 유형일 뿐 실제 성향을 뜻하지 않아 매칭 계산에는 포함하지 않고 정보로만 표시합니다.</div>
     <div class="match-grid">${cards || '<div style="color:var(--muted)">아직 제출한 선생님이 없습니다</div>'}</div>
     <div class="stat-wrap">
-      <div class="stat-heading">📊 전체 통계</div>
-      ${statBars('strengths', '💪', '강점이라고 한 부분 분포')}
-      ${statBars('needs', '🙏', '도움받고 싶다고 한 부분 분포')}
-      ${statBars('partner_traits', '🤝', '함께하고 싶은 동역자 분포')}
+      <div class="stat-heading">전체 통계</div>
+      ${statBars('strengths', '', '강점이라고 한 부분 분포')}
+      ${statBars('needs', '', '도움받고 싶다고 한 부분 분포')}
+      ${statBars('partner_traits', '', '함께하고 싶은 동역자 분포')}
     </div>`;
 }
 function tallyField(field) {
@@ -1060,10 +1106,10 @@ function renderApps() {
     <td>${esc(a.wish || '')}${a.wish && a.comment ? '<br>' : ''}${esc(a.comment || '')}</td></tr>`).join('');
   body.innerHTML = `
     <div style="font-size:12.5px;color:var(--muted)">제출 ${APPS.length} / ${TEACHER_POOL.length}명</div>
-    ${byClass ? `<div style="margin-top:8px;padding:10px 12px;background:#f8fafc;border-radius:10px"><div style="font-size:11.5px;font-weight:800;color:var(--muted)">반별 지망 (★1지망 ☆2·3지망)</div>${byClass}</div>` : ''}
-    <div style="overflow-x:auto"><table class="app-table"><thead><tr><th>선생님</th><th>지망</th><th>💪 강점</th><th>🙏 도움 필요</th><th>🤝 동역자·협업</th><th>🏠 심방</th><th>학생 · 코멘트</th></tr></thead>
+    ${byClass ? `<div class="apps-byclass"><div style="font-size:11.5px;font-weight:800;color:var(--muted)">반별 지망 (★1지망 ☆2·3지망)</div>${byClass}</div>` : ''}
+    <div style="overflow-x:auto"><table class="app-table"><thead><tr><th>선생님</th><th>지망</th><th>강점</th><th>도움 필요</th><th>동역자·협업</th><th>심방</th><th>학생 · 코멘트</th></tr></thead>
     <tbody>${rows || '<tr><td colspan="7" style="color:var(--muted)">아직 제출이 없습니다</td></tr>'}</tbody></table></div>
-    <div style="margin-top:8px;font-size:12px;color:var(--muted)">⏳ 미제출: ${notYet.map(esc).join(' · ') || '없음'}</div>`;
+    <div style="margin-top:8px;font-size:12px;color:var(--muted)">미제출: ${notYet.map(esc).join(' · ') || '없음'}</div>`;
 }
 
 /* ===== 교사 배치 ===== */
@@ -1073,29 +1119,29 @@ function teacherHome(t) {
 }
 function assignTeacher(t, target) {
   const c = data().classes.find(c => c.nm === target);
-  if (!c) { showToast('❓ 반을 찾을 수 없습니다: ' + target); return; }
+  if (!c) { showToast('반을 찾을 수 없습니다: ' + target); return; }
   snapshot();
   for (const cc of data().classes) cc.teachers = (cc.teachers || []).filter(x => x !== t);
   c.teachers.push(t);
   markDirty(); render();
-  showToast('👨‍🏫 ' + t + ' → ' + target + ' 배치');
+  showToast(t + ' → ' + target + ' 배치');
 }
 function unassignTeacher(t) {
   if (!teacherHome(t)) { showToast(t + ' — 배치된 반이 없습니다'); return; }
   snapshot();
   for (const cc of data().classes) cc.teachers = (cc.teachers || []).filter(x => x !== t);
   markDirty(); render();
-  showToast('↩️ ' + t + ' 배치 해제');
+  showToast(t + ' 배치 해제');
 }
 function assignFreeTeacher() {
   const inp = document.getElementById('tch-free');
   const n = (inp.value || '').trim();
-  if (!/^[가-힣]{2,4}$/.test(n)) { showToast('❓ 선생님 이름을 한글 2~4자로 입력해 주세요'); return; }
-  if (STUDENTS[n]) { showToast('❓ 학생 이름입니다: ' + n); return; }
+  if (!/^[가-힣]{2,4}$/.test(n)) { showToast('선생님 이름을 한글 2~4자로 입력해 주세요'); return; }
+  if (STUDENTS[n]) { showToast('학생 이름입니다: ' + n); return; }
   assignTeacher(n, TCH_PICK_CLASS); inp.value = ''; closeModal('tch-ovl');
   if (!TEACHER_NAMES.includes(n) && !DB_TEACHERS.includes(n)) {
-    LDB.addTeacher(n, '2027 교사').then(() => { DB_TEACHERS.push(n); showToast('👤 ' + n + ' 선생님을 명단에 추가했습니다 (지망·편성표 접속 가능)'); })
-      .catch(e => showToast('⚠️ 명단 추가 실패 — ' + ldbErrorText(e)));
+    LDB.addTeacher(n, '2027 교사').then(() => { DB_TEACHERS.push(n); showToast(n + ' 선생님을 명단에 추가했습니다 (지망·편성표 접속 가능)'); })
+      .catch(e => showToast('명단 추가 실패 — ' + ldbErrorText(e)));
   }
 }
 let TCH_PICK_CLASS = null;
@@ -1103,7 +1149,7 @@ let DB_TEACHERS = [];   // 저장소 teachers 탭 (새로 오신 선생님 등)
 LDB.listTeachers().then(ns => { DB_TEACHERS = ns || []; }).catch(() => {});
 function openTeacherPick(clsNm) {
   TCH_PICK_CLASS = clsNm;
-  document.getElementById('tch-title').textContent = '👨‍🏫 ' + clsNm + ' — 교사 배치';
+  document.getElementById('tch-title').textContent = clsNm + ' — 교사 배치';
   const { first, rest } = appStars(clsNm);
   const cls = data().classes.find(c => c.nm === clsNm);
   const stuSet = new Set(cls ? cls.students : []);
@@ -1113,7 +1159,7 @@ function openTeacherPick(clsNm) {
     const sep = TEACHER_SEP.find(([tt, ss]) => tt === n && stuSet.has(ss));
     const star = first.includes(n) ? '★ 1지망' : rest.includes(n) ? '☆ 지망' : '';
     return `<div class="trow ${home && home !== clsNm ? 'off' : ''}" onclick="assignTeacher('${n}','${esc(clsNm)}');closeModal('tch-ovl')">
-      <span class="tn">${n}</span><span class="tt2">${t}${home ? ' · ' + (home === clsNm ? '이 반에 배치됨' : home + ' 배치됨') : ''}${sep ? ' · ⚠️ ' + sep[1] + ' 분리 필요' : ''}</span>
+      <span class="tn">${n}</span><span class="tt2">${t}${home ? ' · ' + (home === clsNm ? '이 반에 배치됨' : home + ' 배치됨') : ''}${sep ? ' · ' + sep[1] + ' 분리 필요' : ''}</span>
       ${star ? `<span class="star">${star}</span>` : ''}
     </div>`;
   }).join('');
@@ -1139,16 +1185,16 @@ window.addEventListener('beforeunload', e => { if (DIRTY) { e.preventDefault(); 
 /* ===== 드래프트 IO ===== */
 async function loadDraftList(selectId) {
   let rows = [];
-  try { rows = (await LDB.listDrafts()) || []; } catch (e) { showToast('⚠️ 초안 목록을 불러오지 못했습니다 — ' + ldbErrorText(e)); }
+  try { rows = (await LDB.listDrafts()) || []; } catch (e) { showToast('초안 목록을 불러오지 못했습니다 — ' + ldbErrorText(e)); }
   const sel = document.getElementById('draft-sel');
-  sel.innerHTML = rows.map(d => `<option value="${d.id}">${d.status === 'final' ? '✅ ' : ''}${esc(d.name)} (${(d.updated_at || '').substring(5, 10)})</option>`).join('');
+  sel.innerHTML = rows.map(d => `<option value="${d.id}">${d.status === 'final' ? '[확정] ' : ''}${esc(d.name)} (${(d.updated_at || '').substring(5, 10)})</option>`).join('');
   if (selectId) sel.value = selectId;
   return rows;
 }
 async function pickDraft(id) {
   if (DIRTY && !confirm('저장하지 않은 변경이 있습니다. 다른 초안을 불러올까요?')) { document.getElementById('draft-sel').value = DRAFT.id; return; }
   let row = null;
-  try { row = await LDB.getDraft(id); } catch (e) { showToast('⚠️ ' + ldbErrorText(e)); return; }
+  try { row = await LDB.getDraft(id); } catch (e) { showToast(ldbErrorText(e)); return; }
   if (!row) { showToast('초안을 찾을 수 없습니다'); return; }
   DRAFT = row;
   if (!DRAFT.data.constraints) DRAFT.data.constraints = { sep: [], keep: [] };
@@ -1156,7 +1202,7 @@ async function pickDraft(id) {
   if (!Array.isArray(DRAFT.data.pool)) DRAFT.data.pool = [];
   UNDO = []; SELECTED = null; clearDirty();
   render();
-  showToast('📂 "' + DRAFT.name + '" 불러옴');
+  showToast('"' + DRAFT.name + '" 불러옴');
 }
 async function saveDraft(saveAs) {
   let id = DRAFT.id, name = DRAFT.name;
@@ -1166,17 +1212,17 @@ async function saveDraft(saveAs) {
     id = 'D' + Date.now();
   }
   const row = { id, name, data: DRAFT.data, status: 'draft', updated_by: MY, updated_at: new Date().toISOString(), active: true };
-  try { await LDB.saveDraft(row); } catch (e) { showToast('⚠️ 저장 실패 — ' + ldbErrorText(e)); return; }
+  try { await LDB.saveDraft(row); } catch (e) { showToast('저장 실패 — ' + ldbErrorText(e)); return; }
   DRAFT.id = id; DRAFT.name = name;
   clearDirty();
   await loadDraftList(id);
-  showToast('💾 저장 완료 — ' + name);
+  showToast('저장 완료 — ' + name);
 }
 async function finalizeDraft() {
   if (!confirm('이 초안을 확정본으로 표시할까요?\n(다른 초안의 확정 표시는 해제됩니다)')) return;
   if (DIRTY) await saveDraft(false);
-  try { await LDB.setFinal(DRAFT.id); DRAFT.status = 'final'; await loadDraftList(DRAFT.id); showToast('✅ 확정본으로 표시했습니다'); }
-  catch (e) { showToast('⚠️ 실패 — ' + ldbErrorText(e)); }
+  try { await LDB.setFinal(DRAFT.id); DRAFT.status = 'final'; await loadDraftList(DRAFT.id); showToast('확정본으로 표시했습니다'); }
+  catch (e) { showToast('실패 — ' + ldbErrorText(e)); }
 }
 
 /* ===== 이동 로직 ===== */
@@ -1190,7 +1236,7 @@ function removeFrom(name) {
   const i = data().pool.indexOf(name); if (i >= 0) data().pool.splice(i, 1);
 }
 function moveStudent(name, target, silent) {
-  if (!STUDENTS[name]) { showToast('❓ 학생을 찾을 수 없습니다: ' + name); return false; }
+  if (!STUDENTS[name]) { showToast('학생을 찾을 수 없습니다: ' + name); return false; }
   const from = findHome(name);
   const targetLabel = target === POOL ? '미배정' : target;
   if (from === target) { if (!silent) showToast(name + ' — 이미 ' + targetLabel + '에 있습니다'); return false; }
@@ -1199,24 +1245,24 @@ function moveStudent(name, target, silent) {
   if (target === POOL) data().pool.push(name);
   else {
     const c = data().classes.find(c => c.nm === target);
-    if (!c) { UNDO.pop(); showToast('❓ 반을 찾을 수 없습니다: ' + target); return false; }
+    if (!c) { UNDO.pop(); showToast('반을 찾을 수 없습니다: ' + target); return false; }
     c.students.push(name);
   }
   markDirty();
-  if (!silent) showToast('➡️ ' + name + ' → ' + targetLabel);
+  if (!silent) showToast(name + ' → ' + targetLabel);
   render();
   return true;
 }
 function swapStudents(a, b) {
   const ha = findHome(a), hb = findHome(b);
-  if (!ha || !hb) { showToast('❓ 학생 위치를 찾을 수 없습니다'); return; }
+  if (!ha || !hb) { showToast('학생 위치를 찾을 수 없습니다'); return; }
   if (ha === hb) { showToast('두 학생이 이미 같은 반입니다'); return; }
   snapshot();
   removeFrom(a); removeFrom(b);
   const put = (n, t) => t === POOL ? data().pool.push(n) : data().classes.find(c => c.nm === t).students.push(n);
   put(a, hb); put(b, ha);
   markDirty();
-  showToast('🔄 ' + a + ' ↔ ' + b + ' 교환');
+  showToast(a + ' ↔ ' + b + ' 교환');
   render();
 }
 function undoMove() {
@@ -1224,7 +1270,7 @@ function undoMove() {
   DRAFT.data = JSON.parse(UNDO.pop());
   markDirty();
   render();
-  showToast('↩️ 실행취소');
+  showToast('실행취소');
 }
 function addClass() {
   const nm = prompt('새 반 이름 (예: 7반, 고3-5)');
@@ -1286,7 +1332,7 @@ function stuCard(name, violNames) {
     ondragstart="dragStart(event)" ondragend="dragEnd(event)" onclick="tapStu('${esc(name)}')">
     ${Photos.img(name)}
     <span class="n">${esc(name)}</span>
-    <span class="m">${s.g}${s.s}${s.la ? ' 🤍' : ''}</span>
+    <span class="m">${s.g}${s.s}${s.la ? ' <i class="la-mk">장결</i>' : ''}</span>
     <span class="rt ${rtCls}">${s.rt === undefined ? '' : s.rt + '%'}</span>
   </div>`;
 }
@@ -1302,7 +1348,7 @@ function freshmenCheckHtml() {
     return `<tr class="${miss ? 'miss' : ''}"><td class="no">${i + 1}</td><td>${esc(r.n)}</td><td class="sx ${r.sx === '남' ? 'm' : r.sx === '여' ? 'f' : ''}">${esc(r.sx)}</td><td>${esc(r.from.replace(/^중3\s*/, ''))}</td><td><b>${esc(where)}</b></td></tr>`;
   }).join('');
   return `<div class="fresh-check">
-    <div class="fresh-head">🆕 고1 신입생 배치 확인 <span>남 ${rows.filter(r => r.sx === '남').length} · 여 ${rows.filter(r => r.sx === '여').length} · 배치 ${placed} / ${rows.length}명${placed < rows.length ? ` · <b class="bad">빠진 학생 ${rows.length - placed}명</b>` : ' · 모두 배치됨'}</span></div>
+    <div class="fresh-head">고1 신입생 배치 확인 <span>남 ${rows.filter(r => r.sx === '남').length} · 여 ${rows.filter(r => r.sx === '여').length} · 배치 ${placed} / ${rows.length}명${placed < rows.length ? ` · <b class="bad">빠진 학생 ${rows.length - placed}명</b>` : ' · 모두 배치됨'}</span></div>
     <table><thead><tr><th class="no">#</th><th>이름</th><th>성별</th><th>중3 반</th><th>2027 반</th></tr></thead><tbody>${body}</tbody></table>
   </div>`;
 }
@@ -1320,7 +1366,7 @@ function render() {
     const stuSet = new Set(c.students);
     const tchHtml = (c.teachers || []).map(t => {
       const warn = TEACHER_SEP.some(([tt, ss]) => tt === t && stuSet.has(ss));
-      return `<span class="tch ${warn ? 'warn' : ''}" title="${warn ? '⚠️ 분리 필요 학생과 같은 반' : ''}">👨‍🏫 ${esc(t)}<button class="x" onclick="event.stopPropagation();unassignTeacher('${esc(t)}')">✕</button></span>`;
+      return `<span class="tch ${warn ? 'warn' : ''}" title="${warn ? '분리 필요 학생과 같은 반' : ''}">${esc(t)}<button class="x" onclick="event.stopPropagation();unassignTeacher('${esc(t)}')">✕</button></span>`;
     }).join('');
     const tViol = (c.teachers || []).some(t => TEACHER_SEP.some(([tt, ss]) => tt === t && stuSet.has(ss)));
     const tchExpanded = TCH_EXPANDED.has(c.nm);
@@ -1331,10 +1377,10 @@ function render() {
       const choiceChain = a && (a.choice1 || a.choice2 || a.choice3)
         ? [a.choice1, a.choice2, a.choice3].filter(Boolean).map(esc).join(' → ') : '';
       const rows = [
-        choiceChain ? `<div class="tch-card-row pref"><span class="lbl">🙋 지망</span><span class="val">${choiceChain}</span></div>` : '',
-        a && a.strengths ? `<div class="tch-card-row str"><span class="lbl">💪 강점</span><span class="val">${esc(traitNames(a.strengths))}</span></div>` : '',
-        a && a.needs ? `<div class="tch-card-row need"><span class="lbl">🙏 도움받고 싶어요</span><span class="val">${esc(traitNames(a.needs))}</span></div>` : '',
-        a && a.partner_traits ? `<div class="tch-card-row trait"><span class="lbl">🤝 함께하고 싶은 동역자</span><span class="val">${esc(traitNames(a.partner_traits))}</span></div>` : '',
+        choiceChain ? `<div class="tch-card-row pref"><span class="lbl">지망</span><span class="val">${choiceChain}</span></div>` : '',
+        a && a.strengths ? `<div class="tch-card-row str"><span class="lbl">강점</span><span class="val">${esc(traitNames(a.strengths))}</span></div>` : '',
+        a && a.needs ? `<div class="tch-card-row need"><span class="lbl">도움받고 싶어요</span><span class="val">${esc(traitNames(a.needs))}</span></div>` : '',
+        a && a.partner_traits ? `<div class="tch-card-row trait"><span class="lbl">함께하고 싶은 동역자</span><span class="val">${esc(traitNames(a.partner_traits))}</span></div>` : '',
       ].filter(Boolean).join('');
       return `<div class="tch-card">
         <div class="tch-card-head"><b>${esc(t)}</b><span class="tch-rank ${rankCls}">${rankLabel(rank)}</span></div>
@@ -1346,13 +1392,13 @@ function render() {
       ondragover="event.preventDefault();this.classList.add('droptarget')" ondragleave="this.classList.remove('droptarget')" ondrop="dropOn(event,'${esc(c.nm)}')">
       <div class="col-head" onclick="tapCol('${esc(c.nm)}')">
         <button class="col-del" onclick="event.stopPropagation();removeClass('${esc(c.nm)}')" title="빈 반 삭제">✕</button>
-        <div class="nm">${esc(c.nm)} ${c.note ? `<span style="font-size:10.5px;color:#7c3aed;font-weight:700;background:#f3e8ff;border-radius:6px;padding:1px 6px;margin-left:2px">${esc(c.note)}</span> ` : ''}<span style="font-size:11px;color:var(--muted);font-weight:600">${st.total}명</span><span class="move-here">여기로</span></div>
+        <div class="nm">${esc(c.nm)} ${c.note ? `<span class="cls-note">${esc(c.note)}</span> ` : ''}<span style="font-size:11px;color:var(--muted);font-weight:600">${st.total}명</span><span class="move-here">여기로</span></div>
         <div class="stats">출석 <b>${st.att}</b> · 장결 <b>${st.la}</b> · 80%+ <b>${st.hi}</b> · 남 <b>${st.boys}</b> · 학년 <b>${st.g[1] || 0}/${st.g[2] || 0}/${st.g[3] || 0}</b></div>
         <div class="tch-row">${tchHtml}<button class="tch-add" onclick="event.stopPropagation();openTeacherPick('${esc(c.nm)}')">+ 교사</button></div>
         ${tchCards ? `<div class="tch-toggle" onclick="event.stopPropagation();toggleTchDetails('${esc(c.nm)}')">${tchExpanded ? '▾ 교사 상세 접기' : '▸ 교사 상세 보기'}</div>${tchExpanded ? `<div class="tch-details">${tchCards}</div>` : ''}` : ''}
-        ${viols.length ? `<span class="viol-tag">🚫 분리 위반 ${viols.length}건</span>` : ''}
+        ${viols.length ? `<span class="viol-tag">분리 위반 ${viols.length}건</span>` : ''}
       </div>
-      <div class="col-body">${sortStudents(c.students).map(n => stuCard(n, violNameSet)).join('') || '<div style="font-size:11px;color:#cbd5e1;text-align:center;padding:6px">비어 있음</div>'}</div>
+      <div class="col-body">${sortStudents(c.students).map(n => stuCard(n, violNameSet)).join('') || '<div class="col-empty">비어 있음</div>'}</div>
     </div>` };
   });
   const grouped = {}; for (const id of FAMILY_ORDER) grouped[id] = [];
@@ -1362,7 +1408,7 @@ function render() {
   for (const id of FAMILY_ORDER) {
     if (!grouped[id].length) continue;
     boardHtml += `<div class="fam-group fam-${id}">
-      <div class="fam-heading fam-${id}">🏠 대가족 ${FAMILY_NUM[id]} <span class="fam-sub">${esc(FAMILY_LABEL[id])}</span></div>
+      <div class="fam-heading fam-${id}">대가족 ${FAMILY_NUM[id]} <span class="fam-sub">${esc(FAMILY_LABEL[id])}</span></div>
       <div class="fam-cards">${grouped[id].join('')}</div>
     </div>`;
   }
@@ -1371,9 +1417,9 @@ function render() {
   boardHtml += `<div class="pool-section"><div class="col pool-col" data-target="${POOL}"
     ondragover="event.preventDefault();this.classList.add('droptarget')" ondragleave="this.classList.remove('droptarget')" ondrop="dropOn(event,'${POOL}')">
     <div class="col-head" onclick="tapCol('${POOL}')">
-      <div class="nm">📥 미배정 <span style="font-size:11px;color:var(--muted);font-weight:600">${poolSt.total}명</span><span class="move-here">여기로</span></div>
+      <div class="nm">미배정 <span style="font-size:11px;color:var(--muted);font-weight:600">${poolSt.total}명</span><span class="move-here">여기로</span></div>
     </div>
-    <div class="col-body">${sortStudents(data().pool).map(n => stuCard(n, violNameSet)).join('') || '<div style="font-size:11px;color:#cbd5e1;text-align:center;padding:6px">없음</div>'}</div>
+    <div class="col-body">${sortStudents(data().pool).map(n => stuCard(n, violNameSet)).join('') || '<div class="col-empty">없음</div>'}</div>
   </div></div>`;
   boardHtml += freshmenCheckHtml();
   board.innerHTML = boardHtml;
@@ -1381,16 +1427,16 @@ function render() {
   const wb = document.getElementById('warn-banner');
   const tv = teacherViols();
   const warnParts = [];
-  if (allViol.length) warnParts.push('🚫 <b>분리 제약 위반:</b> ' + allViol.map(esc).join(' · '));
-  if (tv.length) warnParts.push('⚠️ <b>교사 하드제약:</b> ' + tv.map(esc).join(' · '));
+  if (allViol.length) warnParts.push('<b>분리 제약 위반:</b> ' + allViol.map(esc).join(' · '));
+  if (tv.length) warnParts.push('<b>교사 하드제약:</b> ' + tv.map(esc).join(' · '));
   if (warnParts.length) { wb.classList.add('show'); wb.innerHTML = warnParts.join('<br>'); }
   else wb.classList.remove('show');
   const ib = document.getElementById('info-banner');
   const splits = keepSplits();
   const missing = Object.keys(STUDENTS).filter(n => !STUDENTS[n].ov && !findHome(n));
   const infoParts = [];
-  if (splits.length) infoParts.push('🤝 유지 그룹이 나뉘어 있음: ' + splits.map(g => g.join('+')).join(' · '));
-  if (missing.length) infoParts.push('📥 편성 누락: ' + missing.join(', '));
+  if (splits.length) infoParts.push('유지 그룹이 나뉘어 있음: ' + splits.map(g => g.join('+')).join(' · '));
+  if (missing.length) infoParts.push('편성 누락: ' + missing.join(', '));
   if (infoParts.length) { ib.classList.add('show'); ib.innerHTML = infoParts.map(esc).join('<br>'); }
   else ib.classList.remove('show');
   document.getElementById('undo-btn').disabled = !UNDO.length;
@@ -1451,13 +1497,13 @@ function runCmd() {
     const m = txt.match(/^([가-힣]{2,4})\s+.*배치$/);
     if (m && !STUDENTS[m[1]]) {
       const tgt = matchClass(txt);
-      if (!tgt || tgt === POOL) { showToast('❓ 배치할 반을 찾지 못했습니다 — 예: "' + m[1] + ' 3반 배치"'); return; }
+      if (!tgt || tgt === POOL) { showToast('배치할 반을 찾지 못했습니다 — 예: "' + m[1] + ' 3반 배치"'); return; }
       assignTeacher(m[1], tgt); inp.value = ''; return;
     }
   }
   if (tMatch && /배치/.test(txt)) {
     const tgt = matchClass(txt);
-    if (!tgt || tgt === POOL) { showToast('❓ 배치할 반을 찾지 못했습니다 — 예: "' + tMatch + ' 3반 배치"'); return; }
+    if (!tgt || tgt === POOL) { showToast('배치할 반을 찾지 못했습니다 — 예: "' + tMatch + ' 3반 배치"'); return; }
     assignTeacher(tMatch, tgt); inp.value = ''; return;
   }
   const names = extractNames(txt);
@@ -1465,20 +1511,20 @@ function runCmd() {
   if (names.length >= 2 && /(교환|서로 *바꿔|스왑|맞바꿔)/.test(txt)) { swapStudents(names[0], names[1]); inp.value = ''; return; }
   if (names.length >= 2 && /(분리|떼어|떨어)/.test(txt)) {
     snapshot(); data().constraints.sep.push([names[0], names[1]]); markDirty(); render();
-    showToast('🚫 분리 제약 추가: ' + names[0] + '↔' + names[1]); inp.value = ''; return;
+    showToast('분리 제약 추가: ' + names[0] + '↔' + names[1]); inp.value = ''; return;
   }
   if (names.length >= 2 && /(같이|함께|묶어)/.test(txt)) {
     snapshot(); data().constraints.keep.push([names[0], names[1]]); markDirty(); render();
-    showToast('🤝 유지 제약 추가: ' + names[0] + '+' + names[1]); inp.value = ''; return;
+    showToast('유지 제약 추가: ' + names[0] + '+' + names[1]); inp.value = ''; return;
   }
   if (names.length && target) {
     let moved = 0;
     for (const n of names) if (moveStudent(n, target, names.length > 1)) moved++;
-    if (names.length > 1) showToast('➡️ ' + moved + '명 → ' + (target === POOL ? '미배정' : target));
+    if (names.length > 1) showToast(moved + '명 → ' + (target === POOL ? '미배정' : target));
     inp.value = ''; return;
   }
-  if (names.length && !target) { showToast('❓ 옮길 반을 찾지 못했습니다 — 예: "' + names[0] + ' 3반으로"'); return; }
-  showToast('❓ 명령을 이해하지 못했습니다 — 힌트를 참고해 주세요');
+  if (names.length && !target) { showToast('옮길 반을 찾지 못했습니다 — 예: "' + names[0] + ' 3반으로"'); return; }
+  showToast('명령을 이해하지 못했습니다 — 힌트를 참고해 주세요');
 }
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('cmd-input').addEventListener('keydown', e => { if (e.key === 'Enter') runCmd(); });
@@ -1493,10 +1539,10 @@ function addConsFromInput(kind) {
   if (kind === 'sep') {
     // 3명 이상이면 모든 쌍으로 등록
     for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) data().constraints.sep.push([names[i], names[j]]);
-    showToast('🚫 분리 제약 추가: ' + names.join(' · '));
+    showToast('분리 제약 추가: ' + names.join(' · '));
   } else {
     data().constraints.keep.push(names);
-    showToast('🤝 유지 제약 추가: ' + names.join('+'));
+    showToast('유지 제약 추가: ' + names.join('+'));
   }
   inp.value = '';
   markDirty(); render(); openConstraints();
@@ -1616,7 +1662,7 @@ function runAuto() {
   markDirty();
   closeModal('auto-ovl');
   render();
-  showToast('⚙️ 자동 편성 완료 — 실행취소 가능');
+  showToast('자동 편성 완료 — 실행취소 가능');
 }
 function sortRoster(arr) {
   return arr.slice().sort((a, b) => (STUDENTS[a].la ? 1 : 0) - (STUDENTS[b].la ? 1 : 0) || STUDENTS[a].g - STUDENTS[b].g || a.localeCompare(b, 'ko'));
@@ -1633,9 +1679,9 @@ function mockLogin() {
   const pin = (document.getElementById('pin-input').value || '').trim();
   const name = document.getElementById('teacher-select').value;
   const err = document.getElementById('gate-err');
-  if (pin !== PRIVATE_KEY) { err.textContent = '❌ 접근 코드가 일치하지 않습니다'; return; }
-  if (!name) { err.textContent = '❌ 본인 이름을 선택해 주세요'; return; }
-  if (!ADMINS.includes(name)) { err.textContent = '🔒 이 페이지는 교육국장단만 사용할 수 있습니다.'; return; }
+  if (pin !== PRIVATE_KEY) { err.textContent = '접근 코드가 일치하지 않습니다'; return; }
+  if (!name) { err.textContent = '본인 이름을 선택해 주세요'; return; }
+  if (!ADMINS.includes(name)) { err.textContent = '이 페이지는 교육국장단만 사용할 수 있습니다.'; return; }
   localStorage.setItem('mock_teacher', name);
   localStorage.setItem('access_pin', pin);
   showApp();
@@ -1647,8 +1693,9 @@ async function showApp() {
   document.getElementById('gate-root').style.display = 'none';
   document.getElementById('app-root').style.display = '';
   document.getElementById('my-badge').textContent = MY;
+  if (window.RunnersNav) { RunnersNav.setUser({ name: MY, admin: ADMINS.includes(MY) }); RunnersNav.onLogout = logout; }
   logAccess(MY, 'lineup-studio');
-  if (!LDB.ready()) showToast('⚠️ 라인업 저장소가 아직 연결되지 않았습니다 (설정 전)');
+  if (!LDB.ready()) showToast('라인업 저장소가 아직 연결되지 않았습니다 (설정 전)');
   await Promise.all([Photos.load().catch(() => {}), loadApps(), loadStageStatus()]);
   const rows = await loadDraftList();
   if (rows.length) await pickDraft(rows.find(d => d.status === 'final')?.id || rows[0].id);

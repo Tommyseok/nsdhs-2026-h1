@@ -5,846 +5,169 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="googlebot" content="noindex, nofollow">
-<link rel="icon" type="image/svg+xml" href="logo-runner.svg">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="내수동 경주자 2026">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · Home</title>
+<link rel="stylesheet" href="assets/runners.css?v=3">
 <style>
-  :root {
-    --bg: #0b0f17;
-    --bg2: #111827;
-    --card: #1e293b;
-    --border: #334155;
-    --text: #e5e7eb;
-    --muted: #94a3b8;
-    --accent: #a78bfa;
-    --accent2: #7c3aed;
-    --homeroom: #fbbf24;
-    --sub: #38bdf8;
-    --grade1: #fbbf24;
-    --grade2: #60a5fa;
-    --grade3: #34d399;
-    --ok: #10b981;
-    --warn: #f59e0b;
-    --danger: #ef4444;
-    --pink: #ec4899;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { overscroll-behavior-y: none; }
-  body {
-    margin: 0;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    background: linear-gradient(180deg, #0b0f17 0%, #0a0d14 100%);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "맑은 고딕", "Malgun Gothic", sans-serif;
-    line-height: 1.55;
-    font-size: 15px;
-    min-height: 100vh;
-  }
-  .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  /* Home 전용 */
+  .d-bento { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .d-hero { background: var(--r-accent); color: #fff; overflow: hidden; padding: 22px; }
+  .d-hero::after { content: ""; position: absolute; right: -30px; top: 0; bottom: 0; width: 58%; pointer-events: none;
+    background: repeating-linear-gradient(90deg, transparent 0 30px, rgba(255,255,255,.16) 30px 33px);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%); mask-image: linear-gradient(90deg, transparent, #000 40%); }
+  .d-hero > * { position: relative; z-index: 1; }
+  .d-hero .lbl { font-size: 13px; font-weight: 700; opacity: .88; }
+  .d-hero .big { font-size: 34px; font-weight: 800; margin: 4px 0 0; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .d-hero .big small { font-size: 16px; font-weight: 700; opacity: .85; letter-spacing: -.02em; }
+  .d-prog { height: 8px; border-radius: 99px; background: rgba(255,255,255,.25); margin: 12px 0 14px; overflow: hidden; }
+  .d-prog i { display: block; height: 100%; width: 0; background: #fff; border-radius: 99px; transition: width .9s var(--r-ease); }
+  .d-hero p { margin: 0 0 16px; font-size: 14px; opacity: .92; }
+  .d-hero-btn { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: var(--r-accent-ink); font-weight: 800; padding: 12px 18px; border-radius: 14px; transition: transform .2s var(--r-ease); }
+  .d-hero-btn:active { transform: scale(.97); }
+  .d-hero.done { background: var(--r-ink); }
+  .d-hero.done .d-hero-btn { color: var(--r-ink); }
 
-  /* ============== Gate (mock login) ============== */
-  .gate {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    padding: 20px;
-    background: linear-gradient(135deg, #0b0f17 0%, #1e1b3a 100%);
-  }
-  .gate-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 32px 28px;
-    max-width: 460px;
-    width: 100%;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-  }
-  .gate-card .lock { font-size: 48px; text-align: center; margin-bottom: 16px; }
-  .gate-card h1 {
-    margin: 0 0 6px;
-    font-size: 20px;
-    color: #f1f5f9;
-    text-align: center;
-  }
-  .gate-card .gate-sub {
-    margin: 0 0 24px;
-    font-size: 13px;
-    color: var(--muted);
-    text-align: center;
-  }
-  .gate-card .badge-proto {
-    display: inline-block;
-    background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
-    color: #1c1410;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    padding: 3px 8px;
-    border-radius: 999px;
-    margin-left: 6px;
-  }
-  .gate-card select {
-    width: 100%;
-    background: var(--bg);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 12px;
-    font-size: 15px;
-    font-family: inherit;
-    margin-bottom: 12px;
-  }
-  .gate-card button {
-    width: 100%;
-    background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%);
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    padding: 13px;
-    font-size: 14px;
-    font-weight: 800;
-    cursor: pointer;
-    font-family: inherit;
-    margin-top: 4px;
-  }
-  .gate-card .gate-note {
-    font-size: 11.5px;
-    color: var(--muted);
-    margin-top: 16px;
-    padding: 10px 12px;
-    background: rgba(255,255,255,.03);
-    border-radius: 6px;
-    border-left: 2px solid var(--accent);
-    line-height: 1.6;
-  }
-  .gate-card .gate-note strong { color: #c4b5fd; }
+  .d-minis { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .d-mini { display: flex; flex-direction: column; gap: 8px; min-height: 128px; }
+  .d-mini .ico { width: 40px; height: 40px; border-radius: 13px; background: var(--r-accent-soft); color: var(--r-accent-ink); display: grid; place-items: center; }
+  .d-mini b { font-size: 15px; margin-top: 4px; }
+  .d-mini .sub { font-size: 13px; color: var(--r-muted); line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .d-mini .r-badge { position: absolute; top: 16px; right: 16px; }
 
-  /* ============== Header ============== */
-  header {
-    background: linear-gradient(135deg, #1e1b3a 0%, #312e81 100%);
-    padding: 18px 0;
-    border-bottom: 2px solid var(--accent);
-    position: sticky;
-    top: 0;
-    z-index: 100;
-  }
-  header .container {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  header .greeting {
-    flex: 1;
-    min-width: 0;
-  }
-  header h1 {
-    margin: 0;
-    font-size: 18px;
-    color: #f1f5f9;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  header h1 .my-cell {
-    background: rgba(167,139,250,.2);
-    color: #c4b5fd;
-    font-size: 12px;
-    padding: 3px 10px;
-    border-radius: 999px;
-    border: 1px solid rgba(167,139,250,.4);
-    font-weight: 700;
-  }
-  header h1 .my-position {
-    background: rgba(245,158,11,.2);
-    color: #fcd34d;
-    font-size: 11px;
-    padding: 3px 10px;
-    border-radius: 999px;
-    border: 1px solid rgba(245,158,11,.4);
-    font-weight: 700;
-  }
-  header .header-actions {
-    display: flex;
-    gap: 6px;
-  }
-  header button {
-    background: rgba(255,255,255,.08);
-    border: 1px solid rgba(255,255,255,.15);
-    color: #e2e8f0;
-    padding: 8px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    font-family: inherit;
-  }
-  header button:hover { background: rgba(255,255,255,.15); }
-  header button.logout { background: rgba(239,68,68,.15); border-color: rgba(239,68,68,.35); color: #fca5a5; }
+  .d-notices { display: grid; gap: 10px; margin-bottom: 12px; }
+  .d-notice { background: var(--r-note-soft); border-radius: 18px; padding: 14px 16px; }
+  .d-notice-h { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .d-notice-h b { font-size: 15px; }
+  .d-notice-h span { font-size: 12px; color: var(--r-note); font-weight: 700; }
+  .d-notice-body { font-size: 14px; color: var(--r-ink2); margin-top: 4px; white-space: pre-wrap; }
 
-  header .badge-proto {
-    background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
-    color: #1c1410;
-    font-size: 9.5px;
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    padding: 3px 8px;
-    border-radius: 999px;
-    margin-left: 4px;
-  }
+  .d-sum { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--r-muted); margin: 10px 0 2px; }
+  .d-sum b { color: var(--r-ink); font-weight: 700; }
+  .d-alert { background: var(--r-warn-soft); color: var(--r-warn-ink); border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 600; margin-top: 10px; line-height: 1.6; }
+  .d-stu { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+  .d-stu + .d-stu { border-top: 1px solid var(--r-line); }
+  .d-stu .nm { font-weight: 700; }
+  .d-bars { display: flex; gap: 3px; margin-left: auto; flex: none; }
+  .d-bars i { width: 7px; height: 20px; border-radius: 3px; background: var(--r-line); }
+  .d-bars i.f { background: var(--r-accent); }
+  .d-bars i.p { background: linear-gradient(var(--r-line) 50%, var(--r-accent) 50%); }
+  .d-bars i.a { background: var(--r-warn-soft); box-shadow: inset 0 0 0 1.5px #F3B4B6; }
+  .d-pct { width: 46px; text-align: right; font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; flex: none; }
+  .d-pct.low { color: var(--r-warn); }
+  .d-pct.none { color: var(--r-faint); }
+  .d-legend { font-size: 12px; color: var(--r-faint); margin-top: 8px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .d-legend i { display: inline-block; width: 7px; height: 12px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .d-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .d-actions .r-btn { flex: 1; min-width: 140px; }
 
-  /* ============== Notices ============== */
-  .notice-card {
-    margin-top: 18px;
-    padding: 14px 16px;
-    background: linear-gradient(135deg, rgba(245,158,11,.12) 0%, rgba(249,115,22,.08) 100%);
-    border: 1px solid rgba(245,158,11,.35);
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,.2);
-  }
-  .notice-card .notice-tag {
-    display: inline-block;
-    background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
-    color: #1c1410;
-    font-size: 10px;
-    font-weight: 800;
-    padding: 3px 10px;
-    border-radius: 999px;
-    letter-spacing: 0.5px;
-    margin-right: 8px;
-  }
-  .notice-card .notice-head {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 8px;
-    flex-wrap: wrap;
-  }
-  .notice-card .notice-title {
-    font-size: 15px;
-    font-weight: 800;
-    color: #fcd34d;
-  }
-  .notice-card .notice-meta {
-    margin-left: auto;
-    font-size: 11px;
-    color: var(--muted);
-  }
-  .notice-card .notice-body {
-    font-size: 13.5px;
-    color: #e2e8f0;
-    line-height: 1.6;
-    white-space: pre-wrap;
-  }
-  .notice-card + .notice-card { margin-top: 8px; }
+  .d-pr { padding: 12px 0; }
+  .d-pr + .d-pr { border-top: 1px solid var(--r-line); }
+  .d-pr-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .d-pr-h b { font-size: 14.5px; }
+  .d-pr-h .r-row-s { flex: 1; }
+  .d-pr-t { font-size: 14px; color: var(--r-ink2); margin-top: 4px; white-space: pre-wrap; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  .d-pr.open .d-pr-t { -webkit-line-clamp: unset; display: block; }
 
-  /* ============== Grid Layout ============== */
-  .dashboard-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    margin-top: 18px;
-  }
-  .dashboard-grid .col-full { grid-column: 1 / -1; }
+  .d-lesson-label { font-size: 13px; font-weight: 700; color: var(--r-accent-ink); }
+  .d-lesson-title { font-size: 17px; font-weight: 800; margin: 2px 0 8px; letter-spacing: -.03em; }
+  .d-lesson-body { font-size: 14px; color: var(--r-ink2); }
+  .d-lesson-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .d-lesson-btns .r-btn { padding: 9px 14px; font-size: 13px; }
 
-  /* ============== Cards ============== */
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 16px 18px;
-    box-shadow: 0 4px 12px rgba(0,0,0,.25);
-  }
-  .card-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid rgba(255,255,255,.06);
-  }
-  .card-head .card-icon { font-size: 20px; }
-  .card-head .card-title {
-    font-size: 15px;
-    font-weight: 800;
-    color: #f1f5f9;
-  }
-  .card-head .card-count {
-    margin-left: auto;
-    font-size: 11px;
-    color: var(--muted);
-    background: rgba(255,255,255,.05);
-    padding: 2px 8px;
-    border-radius: 999px;
-  }
-
-  /* ===== Schedule ===== */
-  .schedule-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .schedule-item {
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    padding: 8px 10px;
-    background: rgba(255,255,255,.02);
-    border-radius: 8px;
-    border-left: 3px solid var(--accent);
-  }
-  .schedule-item .date-badge {
-    flex-shrink: 0;
-    background: rgba(167,139,250,.15);
-    color: #c4b5fd;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 4px 8px;
-    border-radius: 6px;
-    min-width: 60px;
-    text-align: center;
-    line-height: 1.3;
-  }
-  .schedule-item .date-badge .d-day {
-    font-size: 9px;
-    color: #94a3b8;
-    display: block;
-    margin-top: 1px;
-  }
-  .schedule-item.d-soon .date-badge { background: rgba(239,68,68,.18); color: #fca5a5; }
-  .schedule-item .schedule-text {
-    flex: 1;
-    min-width: 0;
-  }
-  .schedule-item .schedule-title {
-    font-size: 13.5px;
-    color: #e2e8f0;
-    font-weight: 600;
-  }
-  .schedule-item .schedule-note {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-
-  /* ===== Birthday ===== */
-  .birthday-list {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .bd-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    background: rgba(236,72,153,.06);
-    border: 1px solid rgba(236,72,153,.2);
-    border-radius: 8px;
-  }
-  .bd-item.today {
-    background: rgba(236,72,153,.18);
-    border-color: rgba(236,72,153,.5);
-    animation: bdPulse 2s ease-in-out infinite;
-  }
-  @keyframes bdPulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(236,72,153,.4); }
-    50% { box-shadow: 0 0 0 6px rgba(236,72,153,0); }
-  }
-  .bd-item .bd-icon { font-size: 18px; }
-  .bd-item .bd-name {
-    font-weight: 700;
-    color: #f8fafc;
-    font-size: 14px;
-  }
-  .bd-item .bd-meta {
-    margin-left: auto;
-    font-size: 11.5px;
-    color: var(--muted);
-  }
-  .bd-item .bd-meta .d-day {
-    color: #f9a8d4;
-    font-weight: 700;
-  }
-  .bd-empty {
-    text-align: center;
-    color: var(--muted);
-    font-size: 12.5px;
-    padding: 20px;
-    font-style: italic;
-  }
-  .more-btn {
-    margin-top: 8px;
-    width: 100%;
-    background: rgba(167,139,250,.08);
-    border: 1px dashed rgba(167,139,250,.3);
-    color: #c4b5fd;
-    padding: 8px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    font-family: inherit;
-  }
-  .more-btn:hover {
-    background: rgba(167,139,250,.15);
-    border-style: solid;
-  }
-
-  /* ===== 공과공부 (이번 주 미리보기, 상세는 lessons.html) ===== */
-  .lesson-list { display: flex; flex-direction: column; gap: 8px; }
-  .lesson-item { background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.08); border-radius: 8px; overflow: hidden; }
-  .lesson-item.this-week { border-color: rgba(167,139,250,.5); background: rgba(167,139,250,.08); }
-  .lesson-head { display: flex; align-items: center; gap: 8px; padding: 9px 11px; flex-wrap: wrap; }
-  .lesson-week { flex-shrink: 0; font-size: 11px; font-weight: 700; color: #c4b5fd; background: rgba(167,139,250,.15); padding: 3px 8px; border-radius: 6px; }
-  .lesson-title { flex: 1; min-width: 0; font-size: 13.5px; color: #e2e8f0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .lesson-flag { flex-shrink: 0; font-size: 10.5px; color: var(--muted); }
-  .lesson-body { padding: 0 11px 12px; border-top: 1px solid rgba(255,255,255,.06); }
-  .lesson-body-text { font-size: 13px; color: #d8dee9; line-height: 1.6; white-space: pre-wrap; word-break: break-word; padding-top: 10px; }
-  .lesson-body-empty { font-size: 12.5px; color: var(--muted); padding-top: 10px; font-style: italic; }
-
-  /* 대가족 셀 토글 (내 반 위) */
-  .family-tabs {
-    display: flex;
-    gap: 6px;
-    margin: 0 0 12px 0;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: thin;
-  }
-  .family-tabs::-webkit-scrollbar { height: 4px; }
-  .family-tabs::-webkit-scrollbar-thumb { background: rgba(167,139,250,.3); border-radius: 2px; }
-  .family-tab {
-    flex-shrink: 0;
-    background: rgba(255,255,255,.04);
-    border: 1px solid rgba(255,255,255,.08);
-    color: #cbd5e1;
-    padding: 7px 14px;
-    border-radius: 999px;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    font-family: inherit;
-    white-space: nowrap;
-  }
-  .family-tab:hover {
-    background: rgba(167,139,250,.1);
-    border-color: var(--accent);
-  }
-  .family-tab.active {
-    background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%);
-    color: #fff;
-    border-color: var(--accent);
-    box-shadow: 0 4px 10px rgba(124,58,237,.3);
-  }
-  .family-tab.my-cell {
-    border-left: 3px solid #fbbf24;
-  }
-  .family-tab.special {
-    background: rgba(251,146,60,.08);
-    border-color: rgba(251,146,60,.3);
-    color: #fdba74;
-  }
-  .family-tab.special.active {
-    background: linear-gradient(135deg, #f97316 0%, #fb923c 100%);
-    color: #1c1410;
-  }
-  /* 목사님 전체 보기 — 대가족 선택기 */
-  .family-tabs.admin-fam { margin-bottom: 8px; }
-  .family-tab.fam-pick { background: rgba(245,158,11,.08); border-color: rgba(245,158,11,.3); color: #fcd34d; }
-  .family-tab.fam-pick.active { background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%); color: #1c1410; border-color: #f59e0b; box-shadow: 0 4px 10px rgba(245,158,11,.3); }
-  /* ===== Prayers ===== */
-  .prayer-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .prayer-item {
-    padding: 10px 12px;
-    background: rgba(16,185,129,.06);
-    border: 1px solid rgba(16,185,129,.2);
-    border-radius: 8px;
-  }
-  .prayer-item.urgent {
-    background: rgba(239,68,68,.08);
-    border-color: rgba(239,68,68,.3);
-  }
-  .prayer-head {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 4px;
-  }
-  .prayer-head .prayer-student {
-    font-weight: 800;
-    color: #f1f5f9;
-    font-size: 14px;
-  }
-  .prayer-head .prayer-source {
-    font-size: 11px;
-    color: var(--muted);
-    background: rgba(255,255,255,.04);
-    padding: 2px 7px;
-    border-radius: 4px;
-  }
-  .prayer-head .prayer-date {
-    margin-left: auto;
-    font-size: 11px;
-    color: var(--muted);
-  }
-  .prayer-text {
-    font-size: 13px;
-    color: #cbd5e1;
-    line-height: 1.5;
-  }
-  .prayer-empty {
-    text-align: center;
-    color: var(--muted);
-    font-size: 12.5px;
-    padding: 30px 20px;
-    font-style: italic;
-  }
-
-  /* ===== My Class ===== */
-  .my-class-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-  }
-  .my-class-table th {
-    text-align: left;
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 700;
-    padding: 6px 4px;
-    border-bottom: 1px solid var(--border);
-  }
-  .my-class-table th.center { text-align: center; }
-  .my-class-table th.right { text-align: right; }
-  .my-class-table td {
-    padding: 10px 4px;
-    border-bottom: 1px solid rgba(255,255,255,.04);
-  }
-  .my-class-table tr:last-child td { border-bottom: none; }
-  .my-class-table .col-name { font-weight: 700; color: #f1f5f9; }
-  .my-class-table .col-meta { font-size: 11px; color: var(--muted); }
-  .gender-pill {
-    font-size: 10px;
-    font-weight: 700;
-    padding: 1.5px 5px;
-    border-radius: 3px;
-    margin-left: 4px;
-  }
-  .gender-pill.male {
-    color: #93c5fd;
-    background: rgba(96,165,250,.15);
-    border: 1px solid rgba(96,165,250,.3);
-  }
-  .gender-pill.female {
-    color: #fbcfe8;
-    background: rgba(244,114,182,.15);
-    border: 1px solid rgba(244,114,182,.3);
-  }
-  .att-dots {
-    font-family: monospace;
-    font-size: 16px;
-    letter-spacing: 1px;
-    color: #6ee7b7;
-  }
-  .att-dots .miss { color: #fca5a5; }
-  .att-dots .partial { color: #fcd34d; }
-  .cum-rate {
-    font-size: 12px;
-    font-weight: 800;
-    padding: 2px 7px;
-    border-radius: 4px;
-  }
-  .cum-rate.cum-ok   { background: rgba(16,185,129,.15);  color: #6ee7b7; border: 1px solid rgba(16,185,129,.35); }
-  .cum-rate.cum-mid  { background: rgba(245,158,11,.15); color: #fcd34d; border: 1px solid rgba(245,158,11,.35); }
-  .cum-rate.cum-low  { background: rgba(239,68,68,.15);  color: #fca5a5; border: 1px solid rgba(239,68,68,.35); }
-  .cum-rate.cum-none { background: rgba(148,163,184,.10); color: #94a3b8; border: 1px solid rgba(148,163,184,.25); }
-  .cum-meta {
-    font-size: 9.5px;
-    color: var(--muted);
-    margin-left: 3px;
-    display: block;
-  }
-  .my-class-table th.center, .my-class-table td.center { text-align: center; }
-  .att-action {
-    background: rgba(167,139,250,.15);
-    color: #c4b5fd;
-    border: 1px solid rgba(167,139,250,.3);
-    padding: 3px 8px;
-    border-radius: 4px;
-    font-size: 11px;
-    cursor: pointer;
-    font-family: inherit;
-    font-weight: 700;
-  }
-  .att-action:hover { background: rgba(167,139,250,.25); }
-
-  .my-class-summary {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    flex-wrap: wrap;
-    padding: 10px 12px;
-    background: rgba(167,139,250,.06);
-    border-radius: 8px;
-    margin-bottom: 14px;
-    font-size: 13px;
-  }
-  .my-class-summary .stat {
-    color: #cbd5e1;
-  }
-  .my-class-summary .stat-num {
-    font-weight: 800;
-    color: #f1f5f9;
-    font-size: 16px;
-  }
-  .my-class-alert {
-    margin-left: auto;
-    background: rgba(239,68,68,.15);
-    color: #fca5a5;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    font-weight: 700;
-    border: 1px solid rgba(239,68,68,.3);
-  }
-  .my-class-alert-list {
-    margin-top: 8px;
-    padding: 8px 12px;
-    background: rgba(239,68,68,.1);
-    border: 1px solid rgba(239,68,68,.25);
-    border-radius: 8px;
-    color: #fca5a5;
-    font-size: 12.5px;
-    font-weight: 600;
-    line-height: 1.6;
-  }
-  .my-class-actions {
-    margin-top: 12px;
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .my-class-actions button {
-    background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%);
-    color: #fff;
-    border: none;
-    padding: 9px 16px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    font-family: inherit;
-    flex: 1;
-    min-width: 140px;
-  }
-  .my-class-actions button.secondary {
-    background: rgba(255,255,255,.06);
-    border: 1px solid rgba(255,255,255,.1);
-    color: #e2e8f0;
-  }
-  .no-class {
-    text-align: center;
-    padding: 30px 20px;
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.6;
-  }
-  .no-class .icon { font-size: 32px; margin-bottom: 8px; }
-  .no-class a {
-    color: var(--accent);
-    text-decoration: none;
-    font-weight: 700;
-  }
-
-  /* ===== Quick Menu ===== */
-  .quick-menu {
-    margin-top: 18px;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 10px;
-  }
-  .quick-menu a {
-    background: var(--card);
-    border: 1px solid var(--border);
-    color: #cbd5e1;
-    padding: 14px 16px;
-    border-radius: 12px;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 700;
-    text-align: center;
-    transition: all 0.15s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
-  .quick-menu a:hover {
-    background: rgba(167,139,250,.1);
-    border-color: var(--accent);
-    transform: translateY(-2px);
-  }
-  .quick-menu a.admin {
-    background: rgba(239,68,68,.06);
-    border-color: rgba(239,68,68,.25);
-    color: #fca5a5;
-  }
-  .quick-menu a.admin:hover {
-    background: rgba(239,68,68,.15);
-    border-color: #ef4444;
-  }
-
-  footer {
-    margin-top: 32px;
-    padding: 24px 0;
-    text-align: center;
-    color: var(--muted);
-    font-size: 11.5px;
-    border-top: 1px solid var(--border);
-    line-height: 1.7;
-  }
-  footer .church { color: #c4b5fd; font-weight: 600; margin-bottom: 4px; }
-
-  @media (max-width: 700px) {
-    .dashboard-grid { grid-template-columns: 1fr; }
-    header h1 { font-size: 15px; }
-    header .header-actions { width: 100%; justify-content: flex-end; margin-top: 4px; }
+  @media (min-width: 880px) {
+    .d-bento { grid-template-columns: repeat(12, 1fr); }
+    .d-hero { grid-column: span 7; padding: 26px; }
+    .d-minis { grid-column: span 5; }
+    .d-cls { grid-column: span 7; grid-row: span 2; }
+    .d-sch, .d-bd, .d-lesson { grid-column: span 5; }
+    .d-pray { grid-column: span 7; }
+    .d-hero .big { font-size: 40px; }
   }
 </style>
 </head>
-<body>
+<body class="r-body">
 
-<!-- =================================================== -->
-<!--  Mock Login Gate                                      -->
-<!-- =================================================== -->
+<!-- 로그인 화면 -->
 <div id="gate-root">
-  <div class="gate">
-    <div class="gate-card">
-      <div class="lock"><img src="logo-runner.svg" alt="Runners" style="width:62px;height:62px;border-radius:16px;box-shadow:0 8px 24px rgba(124,58,237,.4)"></div>
-      <div style="text-align:center;font-weight:800;letter-spacing:1px;color:#c4b5fd;font-size:13px;margin-bottom:10px">RUNNERS 2026</div>
-      <h1>내수동 고등부 교사 대시보드</h1>
-      <p class="gate-sub">2026년 4학기 (9월~) · 자기 반 학생을 깊이 케어하기 위한 통합 화면</p>
-      <input id="pin-input" type="password" placeholder="🔑 접근 코드" autocomplete="off" style="width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:15px;font-family:inherit;margin-bottom:12px;text-align:center;letter-spacing:2px;">
-      <select id="teacher-select"></select>
-      <button onclick="mockLogin()">접속</button>
-      <div id="gate-err" style="color:#fca5a5;font-size:12px;margin-top:10px;min-height:16px;text-align:center;"></div>
-      <div class="gate-note">
-        <strong>📌 안내</strong><br>
-        • 접근 코드는 관리자가 카톡으로 안내합니다 (학기마다 변경됨)<br>
-        • 본인 이름을 선택하면 본인 반 학생 정보가 표시됩니다<br>
-        • 출석·기도제목 데이터는 현재 시범 운영 중 (실데이터 연결 진행 중)
+  <div class="r-gate">
+    <div class="r-gate-card">
+      <span class="r-lane" aria-hidden="true"></span>
+      <h1>내수동 고등부 교사</h1>
+      <p class="r-gate-sub">접근 코드와 이름을 넣으면 내 반 화면이 열려요.</p>
+      <div class="r-field">
+        <label for="pin-input">접근 코드</label>
+        <input id="pin-input" class="r-input" type="password" autocomplete="off" placeholder="관리자가 카톡으로 안내한 코드">
+      </div>
+      <div class="r-field">
+        <label for="teacher-select">이름</label>
+        <select id="teacher-select" class="r-select"></select>
+      </div>
+      <button class="r-btn r-btn-accent r-btn-block" onclick="mockLogin()">들어가기</button>
+      <div id="gate-err" class="r-err" style="margin-top:10px;text-align:center"></div>
+      <div class="r-gate-note">
+        접근 코드는 학기마다 바뀌어요. 한 번 들어오면 이 기기에서는 다시 묻지 않아요.
       </div>
     </div>
   </div>
 </div>
 
-<!-- =================================================== -->
-<!--  Main App                                             -->
-<!-- =================================================== -->
+<!-- 메인 -->
 <div id="app-root" style="display:none">
-  <header>
-    <div class="container">
-      <div class="greeting">
-        <h1>
-          <span id="greeting-text">👋 환영합니다, <span id="my-name">…</span> 선생님</span>
-          <span id="my-cell-badge" class="my-cell"></span>
-          <span id="my-position-badge" class="my-position" style="display:none"></span>
-          <span class="badge-proto">PROTO</span>
-        </h1>
-      </div>
-      <div class="header-actions">
-        <button onclick="location.reload()">🔄 새로고침</button>
-        <button class="logout" onclick="logout()">🚪 로그아웃</button>
-      </div>
+  <div data-r-nav></div>
+  <main class="r-wrap">
+    <div class="r-hello">
+      <div class="r-hello-sub" id="hello-sub"></div>
+      <h1 id="hello-title"></h1>
     </div>
-  </header>
 
-  <div class="container">
-    <div id="notices-area"></div>
-    <div class="dashboard-grid">
-      <!-- 📅 일정 -->
-      <div class="card">
-        <div class="card-head">
-          <span class="card-icon">📅</span>
-          <span class="card-title">고등부 주요 일정</span>
-          <span class="card-count" id="schedule-count"></span>
-        </div>
-        <div class="schedule-list" id="schedule-list"></div>
+    <div class="d-notices" id="notices-area"></div>
+
+    <div class="d-bento">
+      <section class="r-tile d-hero" id="hero"></section>
+
+      <div class="d-minis">
+        <a class="r-tile d-mini" href="prayer.html"><span id="mini-pray-badge"></span><span class="ico" data-ic="pray"></span><b>학생상황·기도</b><span class="sub" id="mini-pray">불러오는 중</span></a>
+        <a class="r-tile d-mini" href="lessons.html"><span class="ico" data-ic="book"></span><b>공과공부</b><span class="sub" id="mini-lesson">불러오는 중</span></a>
+        <a class="r-tile d-mini" href="worship-duty.html"><span class="ico" data-ic="church"></span><b>예배위원</b><span class="sub" id="mini-duty">불러오는 중</span></a>
+        <a class="r-tile d-mini" href="students.html"><span class="ico" data-ic="users"></span><b>학생 정보</b><span class="sub" id="mini-stu"></span></a>
       </div>
 
-      <!-- 🎂 생일 -->
-      <div class="card">
-        <div class="card-head">
-          <span class="card-icon">🎂</span>
-          <span class="card-title">다가오는 생일</span>
-          <span class="card-count" id="bd-count"></span>
-        </div>
-        <div class="birthday-list" id="birthday-list"></div>
-      </div>
-
-      <!-- ⛪ 예배위원 -->
-      <div class="card col-full">
-        <div class="card-head">
-          <span class="card-icon">⛪</span>
-          <span class="card-title">예배위원</span>
-          <span class="card-count" id="duty-count"></span>
-        </div>
-        <div class="lesson-list" id="duty-preview"></div>
-      </div>
-
-      <!-- 📖 공과공부 -->
-      <div class="card col-full">
-        <div class="card-head">
-          <span class="card-icon">📖</span>
-          <span class="card-title">공과공부</span>
-          <span class="card-count" id="lesson-count"></span>
-        </div>
-        <div class="lesson-list" id="lesson-list"></div>
-      </div>
-
-      <!-- 🙏 기도제목 -->
-      <div class="card col-full">
-        <div class="card-head">
-          <span class="card-icon">🙏</span>
-          <span class="card-title">🌸 전체 공유 학생상황+기도제목</span>
-          <span class="card-count" id="prayer-count"></span>
-        </div>
-        <div class="prayer-list" id="prayer-list"></div>
-      </div>
-
-      <!-- 📊 내 반 -->
-      <div class="card col-full">
-        <div class="card-head">
-          <span class="card-icon">📊</span>
-          <span class="card-title" id="my-class-title">내 반</span>
-        </div>
+      <section class="r-tile d-cls">
+        <h2 class="r-tile-h"><span id="my-class-title">우리 반</span><small>최근 6주</small><a class="r-more" href="attendance.html">출석 입력</a></h2>
         <div id="my-class-body"></div>
-      </div>
+      </section>
+
+      <section class="r-tile d-sch">
+        <h2 class="r-tile-h">다가오는 일정 <small id="schedule-count"></small></h2>
+        <div id="schedule-list"></div>
+      </section>
+
+      <section class="r-tile d-bd">
+        <h2 class="r-tile-h">다가오는 생일 <small id="bd-count"></small></h2>
+        <div id="birthday-list"></div>
+      </section>
+
+      <section class="r-tile d-pray">
+        <h2 class="r-tile-h">함께 보는 학생상황·기도 <small id="prayer-count"></small><a class="r-more" href="prayer.html">추가하기</a></h2>
+        <div id="prayer-list"></div>
+      </section>
+
+      <section class="r-tile d-lesson">
+        <h2 class="r-tile-h">이번 주 공과 <small id="lesson-count"></small><a class="r-more" href="lessons.html">전체</a></h2>
+        <div id="lesson-list"></div>
+      </section>
     </div>
 
-    <!-- 🔗 빠른 이동 -->
-    <div class="quick-menu" id="quick-menu"></div>
-  </div>
-
-  <footer>
-    <div class="church">내수동교회 고등부 · 교사 대시보드</div>
-    <div>2026년 4학기 (9월~) 텀 · 프로토타입 v0.1</div>
-  </footer>
+    <footer class="r-foot">내수동교회 고등부 교사용</footer>
+  </main>
 </div>
 
+<script src="assets/runners-nav.js?v=3"></script>
 <script>
 /* ============================================================
  * 0. 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -861,7 +184,7 @@ const Photos = (function () {
   function slug(name) { const b = new TextEncoder().encode(name); let h = ''; for (let i = 0; i < b.length; i++) h += b[i].toString(16).padStart(2, '0'); return h; }
   function publicUrl(name, ver) { let u = REST + '/object/public/' + BUCKET + '/' + slug(name) + '.jpg'; if (ver) u += '?v=' + encodeURIComponent(ver); return u; }
   function defaultAvatar(gender) {
-    const isF = gender === '여'; const bg = isF ? '#3a2435' : '#1e2a44'; const fg = isF ? '#ec8fc0' : '#6ba6e8';
+    const isF = gender === '여'; const bg = isF ? '#FBE9EE' : '#E6EEF8'; const fg = isF ? '#E79AB0' : '#8DAAD3';
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="' + bg + '"/><circle cx="32" cy="25" r="11" fill="' + fg + '"/><path d="M13 58c0-11 8.5-18 19-18s19 7 19 18z" fill="' + fg + '"/></svg>';
     return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
   }
@@ -871,7 +194,7 @@ const Photos = (function () {
     const src = ver ? publicUrl(name, ver) : def; const nm = String(name).replace(/"/g, '&quot;');
     return '<img class="stu-photo" data-name="' + nm + '" data-gender="' + (gender || '') + '" src="' + src + '" data-def="' + def + '" ' +
       'onerror="this.onerror=null;this.src=this.dataset.def;" title="클릭하면 크게 보기" ' +
-      'style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:#0f172a;vertical-align:middle;cursor:zoom-in;" alt="">';
+      'style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:#F2F4F1;vertical-align:middle;cursor:zoom-in;" alt="">';
   }
   function refresh() {
     document.querySelectorAll('img.stu-photo[data-name]').forEach(img => {
@@ -895,7 +218,7 @@ const Photos = (function () {
       lb.addEventListener('click', () => lb.classList.remove('show'));
       document.body.appendChild(lb);
       const st = document.createElement('style');
-      st.textContent = '#photo-lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:10000;padding:24px}#photo-lb.show{display:flex}#photo-lb .lb-inner{text-align:center}#photo-lb img{max-width:min(86vw,400px);max-height:74vh;border-radius:18px;border:3px solid #a78bfa;background:#0f172a;box-shadow:0 20px 60px rgba(0,0,0,.6);object-fit:contain}#photo-lb #photo-lb-cap{margin-top:14px;color:#fff;font-size:19px;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.6)}#photo-lb .lb-hint{margin-top:6px;color:#cbd5e1;font-size:12px}';
+      st.textContent = '#photo-lb{position:fixed;inset:0;background:rgba(24,32,27,.82);display:none;align-items:center;justify-content:center;z-index:10000;padding:24px}#photo-lb.show{display:flex}#photo-lb .lb-inner{text-align:center}#photo-lb img{max-width:min(86vw,400px);max-height:74vh;border-radius:18px;border:3px solid #fff;background:#F2F4F1;box-shadow:0 20px 60px rgba(0,0,0,.6);object-fit:contain}#photo-lb #photo-lb-cap{margin-top:14px;color:#fff;font-size:19px;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.6)}#photo-lb .lb-hint{margin-top:6px;color:#cbd5e1;font-size:12px}';
       document.head.appendChild(st);
     }
     document.getElementById('photo-lb-img').src = src;
@@ -1110,7 +433,7 @@ function familyCells(famN) {
 const JANGGYEOL = new Set(['김강희','김나현','김도헌','김민채','김유진','김은','김재원','박동하','박민주','박시우','박진서','배유나','백결','오희수','이서현','이소현','이준호','이하준','임소명','임태민','장세민','전지훈','정원영','조혁준','최서윤','최승아','최지윤']);
 function specialTag(name) {
   if (!JANGGYEOL.has(name)) return '';
-  return '<span title="장기결석(장결) 케어 대상" style="display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:#fce7f3;color:#9d174d;margin-left:5px;white-space:nowrap;vertical-align:middle">🤍 장결</span>';
+  return '<span class="r-tag r-tag-note" title="장기결석(장결) 케어 대상">장결</span>';
 }
 
 /* ============================================================
@@ -1210,12 +533,12 @@ function historicalRec(name, week) {
  * ============================================================ */
 function fillSelect() {
   const sel = document.getElementById('teacher-select');
-  sel.innerHTML = '<option value="">— 본인 이름 선택 —</option>';
+  sel.innerHTML = '<option value="">이름을 고르세요</option>';
   // 그룹별 정렬
   const groups = [
-    {label:'👑 관리자 (국장단·목사)', filter: t => t.admin},
-    {label:'📚 고3 담임', filter: t => !t.admin && t.role.includes('담임')},
-    {label:'🌟 교사', filter: t => !t.admin && !t.role.includes('담임')},
+    {label:'관리자 (국장단·목사)', filter: t => t.admin},
+    {label:'고3 담임', filter: t => !t.admin && t.role.includes('담임')},
+    {label:'교사', filter: t => !t.admin && !t.role.includes('담임')},
   ];
   groups.forEach(g => {
     const og = document.createElement('optgroup');
@@ -1245,11 +568,11 @@ function mockLogin() {
   const pin = (document.getElementById('pin-input').value || '').trim();
   const name = document.getElementById('teacher-select').value;
   if (pin !== PRIVATE_KEY) {
-    showErr('❌ 접근 코드가 일치하지 않습니다');
+    showErr('접근 코드가 맞지 않아요. 다시 확인해 주세요.');
     return;
   }
   if (!name) {
-    showErr('❌ 본인 이름을 선택해 주세요');
+    showErr('이름을 골라 주세요.');
     return;
   }
   showErr('');
@@ -1284,33 +607,65 @@ function showApp() {
 
   document.getElementById('gate-root').style.display = 'none';
   document.getElementById('app-root').style.display = '';
+  if (window.RunnersNav) { RunnersNav.setUser({ name: me.name, admin: !!me.admin }); RunnersNav.onLogout = logout; }
+  document.querySelectorAll('[data-ic]').forEach(el => { if (window.RunnersNav) el.innerHTML = RunnersNav.icon(el.getAttribute('data-ic'), 22); });
 
-  // 헤더
-  const greetEl = document.getElementById('greeting-text');
-  const cellBadge = document.getElementById('my-cell-badge');
-  const posBadge = document.getElementById('my-position-badge');
-  {
-    greetEl.innerHTML = '👋 환영합니다, ' + escapeHtml(me.name) + ' 선생님';
-    if (me.cell) { cellBadge.textContent = me.cell + ' · ' + me.role; cellBadge.style.display = ''; }
-    else { cellBadge.style.display = 'none'; }
-    if (me.position) { posBadge.textContent = me.position; posBadge.style.display = ''; }
-    else { posBadge.style.display = 'none'; }
-  }
+  // 인사
+  const now = new Date();
+  const wd = ['주일','월요일','화요일','수요일','목요일','금요일','토요일'][now.getDay()];
+  const roleText = me.cell ? me.cell + ' ' + (me.role || '') : (me.position || me.role || '');
+  document.getElementById('hello-sub').textContent = `${now.getMonth()+1}월 ${now.getDate()}일 ${wd} · ${me.name} 선생님` + (roleText ? ' · ' + roleText.trim() : '');
+  document.getElementById('hello-title').innerHTML = `오늘도 <em class="r-pill-em">${escapeHtml(me.cell || '고등부')}</em> 달려 볼까요`;
+  const myCount = me.cell ? (CELL_STUDENTS[me.cell] || []).length : Object.values(CELL_STUDENTS).reduce((n, a) => n + a.length, 0);
+  document.getElementById('mini-stu').textContent = me.cell ? `${me.cell} ${myCount}명` : `전체 ${myCount}명`;
 
+  renderHero(me);
   renderSchedule();
   renderBirthdays(me);
   loadDutyPreview();
   loadLessons();
   renderPrayers();
   renderMyClass(me);
-  renderQuickMenu(me);
 
-  // 접속 기록 + Supabase 공유 출석 병합 후 내 반 재렌더
+  // 접속 기록 + Supabase 공유 출석 병합 후 다시 그리기
   Hub.logAccess(me.name, 'dashboard');
-  (async () => { try { REMOTE_ATT = await Hub.loadAttendance(); renderMyClass(me); } catch (e) { console.warn(e); } })();
+  (async () => { try { REMOTE_ATT = await Hub.loadAttendance(); renderMyClass(me); renderHero(me); } catch (e) { console.warn(e); } })();
 
   // 시트에서 최신 데이터 가져와 다시 렌더 (성공 시)
   refreshFromSheet();
+}
+
+/* ===== 오늘 출석 (상단 초록 타일) ===== */
+function renderHero(me) {
+  const root = document.getElementById('hero');
+  const week = getRecentWeeks(1)[0];
+  const wd = new Date(week + 'T00:00:00');
+  const today = new Date(); today.setHours(0,0,0,0);
+  const isToday = wd.getTime() === today.getTime();
+  const weekLabel = isToday ? '오늘' : `${wd.getMonth()+1}/${wd.getDate()} 주일`;
+  const data = loadAttendanceFromStorage()[week] || {};
+  const names = me.cell
+    ? (CELL_STUDENTS[me.cell] || []).map(s => s.name)
+    : Object.values(CELL_STUDENTS).flat().map(s => s.name);
+  const total = names.length;
+  const entered = names.filter(n => data[n] && data[n].status).length;
+  const pct = total ? Math.round(entered / total * 100) : 0;
+  const done = total > 0 && entered >= total;
+  const left = total - entered;
+  const msg = done ? '이번 주 입력을 마쳤어요.'
+    : entered === 0 ? '예배 끝나고 출석을 입력해 주세요.'
+    : `${left}명 남았어요.`;
+  const btn = me.cell
+    ? `<a class="d-hero-btn" href="attendance.html">${done ? '출석 다시 보기' : '출석 입력하기'} ${RunnersNav.icon('arrow', 18)}</a>`
+    : `<a class="d-hero-btn" href="attendance-overview.html">전체 출석현황 보기 ${RunnersNav.icon('arrow', 18)}</a>`;
+  root.className = 'r-tile d-hero' + (done ? ' done' : '');
+  root.innerHTML = `
+    <div class="lbl">${escapeHtml(me.cell || '고등부 전체')} · ${weekLabel} 출석</div>
+    <div class="big">${entered} <small>/ ${total}명 입력</small></div>
+    <div class="d-prog"><i style="width:0"></i></div>
+    <p>${msg}</p>
+    ${btn}`;
+  requestAnimationFrame(() => { const bar = root.querySelector('.d-prog i'); if (bar) bar.style.width = Math.max(pct, 3) + '%'; });
 }
 
 async function refreshFromSheet() {
@@ -1363,13 +718,9 @@ function renderNotices() {
   root.innerHTML = sorted.map(n => {
     const date = String(n['등록일']||'').substring(0,10);
     return `
-      <div class="notice-card">
-        <div class="notice-head">
-          <span class="notice-tag">📢 공지</span>
-          <span class="notice-title">${escapeHtml(n['제목']||'')}</span>
-          <span class="notice-meta">${escapeHtml(n['작성자']||'')} · ${escapeHtml(date.substring(5))}</span>
-        </div>
-        <div class="notice-body">${escapeHtml(n['내용']||'')}</div>
+      <div class="d-notice">
+        <div class="d-notice-h"><span>공지</span><b>${escapeHtml(n['제목']||'')}</b><span>${escapeHtml(n['작성자']||'')} · ${escapeHtml(date.substring(5))}</span></div>
+        ${n['내용'] ? `<div class="d-notice-body">${escapeHtml(n['내용'])}</div>` : ''}
       </div>
     `;
   }).join('');
@@ -1394,34 +745,33 @@ function renderSchedule() {
   today.setHours(0,0,0,0);
   const upcoming = SCHEDULE.filter(s => new Date(s.date + 'T00:00:00') >= today)
     .sort((a, b) => a.date.localeCompare(b.date));
-  document.getElementById('schedule-count').textContent = `${upcoming.length}건`;
+  document.getElementById('schedule-count').textContent = upcoming.length ? `${upcoming.length}건` : '';
   if (upcoming.length === 0) {
-    list.innerHTML = '<div class="prayer-empty">예정된 일정이 없습니다</div>';
+    list.innerHTML = '<div class="r-empty">예정된 일정이 없어요.</div>';
     return;
   }
-  const visible = SCHEDULE_EXPANDED ? upcoming : upcoming.slice(0, 3);
+  const visible = SCHEDULE_EXPANDED ? upcoming : upcoming.slice(0, 4);
   const remaining = upcoming.length - visible.length;
+  const wdName = ['일','월','화','수','목','금','토'];
   const itemsHtml = visible.map(s => {
     const d = new Date(s.date + 'T00:00:00');
     const dd = dDay(s.date);
     const soon = (dd === '오늘' || dd === '내일' || /^D-[1-7]$/.test(dd));
     return `
-      <div class="schedule-item ${soon ? 'd-soon' : ''}">
-        <div class="date-badge">
-          ${d.getMonth()+1}/${d.getDate()}
-          <span class="d-day">${dd}</span>
+      <div class="r-row">
+        <div class="r-cal"><small>${d.getMonth()+1}월</small><b>${d.getDate()}</b></div>
+        <div class="r-row-main">
+          <div class="r-row-t">${escapeHtml(s.title)}</div>
+          <div class="r-row-s">${d.getDay() === 0 ? '주일' : wdName[d.getDay()] + '요일'}${s.note ? ' · ' + escapeHtml(s.note) : ''}</div>
         </div>
-        <div class="schedule-text">
-          <div class="schedule-title">${escapeHtml(s.title)}</div>
-          ${s.note ? `<div class="schedule-note">${escapeHtml(s.note)}</div>` : ''}
-        </div>
+        <span class="r-dd ${soon ? 'hot' : ''}">${dd}</span>
       </div>
     `;
   }).join('');
   const moreBtn = remaining > 0
-    ? `<button class="more-btn" onclick="SCHEDULE_EXPANDED=true;renderSchedule();">+ 더보기 (${remaining}건)</button>`
-    : (SCHEDULE_EXPANDED && upcoming.length > 3
-        ? `<button class="more-btn" onclick="SCHEDULE_EXPANDED=false;renderSchedule();">접기</button>`
+    ? `<button class="r-more-btn" onclick="SCHEDULE_EXPANDED=true;renderSchedule();">${remaining}건 더 보기</button>`
+    : (SCHEDULE_EXPANDED && upcoming.length > 4
+        ? `<button class="r-more-btn" onclick="SCHEDULE_EXPANDED=false;renderSchedule();">접기</button>`
         : '');
   list.innerHTML = itemsHtml + moreBtn;
 }
@@ -1441,7 +791,7 @@ function renderBirthdays(me) {
     if (bdThis < today) bdThis = new Date(yyyy+1, m-1, d);
     const diff = Math.round((bdThis - today) / 86400000);
     if (diff > 60) return;
-    upcoming.push({name, mmdd, diff, cell: STUDENT_TO_CELL[name]});
+    upcoming.push({name, mmdd, m, d, diff, cell: STUDENT_TO_CELL[name]});
   });
   upcoming.sort((a, b) => a.diff - b.diff);
 
@@ -1451,38 +801,37 @@ function renderBirthdays(me) {
   const others = upcoming.filter(b => b.cell !== myCell);
   const sorted = [...myClass, ...others];
 
-  document.getElementById('bd-count').textContent = `${upcoming.length}명 · 60일내`;
+  document.getElementById('bd-count').textContent = upcoming.length ? `${upcoming.length}명 · 60일 안` : '';
 
   if (sorted.length === 0) {
-    list.innerHTML = '<div class="bd-empty">다가오는 생일이 없습니다</div>';
+    list.innerHTML = '<div class="r-empty">60일 안에 생일인 학생이 없어요.</div>';
     return;
   }
 
-  const visible = BIRTHDAY_EXPANDED ? sorted : sorted.slice(0, 3);
+  const visible = BIRTHDAY_EXPANDED ? sorted : sorted.slice(0, 4);
   const remaining = sorted.length - visible.length;
 
   const itemsHtml = visible.map(b => {
     const isToday = b.diff === 0;
-    const ddText = isToday ? '오늘! 🎉' : `D-${b.diff}`;
-    const myMark = (b.cell === myCell) ? '⭐ ' : '';
+    const mine = b.cell === myCell;
     const t = CELL_TEACHERS[b.cell];
-    const fam = CELL_FAMILY[b.cell];
     const isG3 = (b.cell || '').startsWith('고3');
-    const teacherText = t ? (isG3 ? `담임 ${t.homeroom}` : `교사1 ${t.homeroom}${t.sub ? ' · 교사2 ' + t.sub : ''}`) : '';
-    const famText = fam ? `대가족${fam}` : '';
-    const extra = [famText, teacherText].filter(Boolean).join(' · ');
+    const teacherText = t ? (isG3 ? `담임 ${t.homeroom}` : `${t.homeroom}${t.sub ? '·' + t.sub : ''}`) : '';
     return `
-      <div class="bd-item ${isToday ? 'today' : ''}">
-        <span class="bd-icon">🎂</span>
-        <span class="bd-name">${myMark}${escapeHtml(b.name)}</span>
-        <span class="bd-meta">${escapeHtml(b.cell || '?')}${extra ? ' · ' + escapeHtml(extra) : ''} · ${escapeHtml(b.mmdd)} <span class="d-day">${ddText}</span></span>
+      <div class="r-row">
+        <span class="r-face" style="${mine ? 'background:var(--r-accent-soft);color:var(--r-accent-ink)' : ''}">${escapeHtml(b.name.charAt(0))}</span>
+        <div class="r-row-main">
+          <div class="r-row-t">${escapeHtml(b.name)} <span class="r-row-s">${escapeHtml(b.cell || '')}${mine ? ' · 우리 반' : ''}</span></div>
+          <div class="r-row-s">${b.m}월 ${b.d}일${teacherText ? ' · ' + escapeHtml(teacherText) : ''}</div>
+        </div>
+        <span class="r-dd ${isToday || b.diff <= 7 ? 'hot' : ''}">${isToday ? '오늘' : 'D-' + b.diff}</span>
       </div>
     `;
   }).join('');
   const moreBtn = remaining > 0
-    ? `<button class="more-btn" onclick="BIRTHDAY_EXPANDED=true;renderBirthdays(window.CURRENT_ME);">+ 더보기 (${remaining}명)</button>`
-    : (BIRTHDAY_EXPANDED && sorted.length > 3
-        ? `<button class="more-btn" onclick="BIRTHDAY_EXPANDED=false;renderBirthdays(window.CURRENT_ME);">접기</button>`
+    ? `<button class="r-more-btn" onclick="BIRTHDAY_EXPANDED=true;renderBirthdays(window.CURRENT_ME);">${remaining}명 더 보기</button>`
+    : (BIRTHDAY_EXPANDED && sorted.length > 4
+        ? `<button class="r-more-btn" onclick="BIRTHDAY_EXPANDED=false;renderBirthdays(window.CURRENT_ME);">접기</button>`
         : '');
   list.innerHTML = itemsHtml + moreBtn;
 }
@@ -1513,32 +862,18 @@ async function loadDutyPreview() {
   const week = dutyNextWeek();
   const cls = dutyClassForWeek(week);
   const md = fmtLessonMD(week);
-  document.getElementById('duty-count').textContent = md + ' (다음 주)';
+  const el = document.getElementById('mini-duty');
+  el.textContent = `${md} ${cls} 차례`;
 
   let row = null;
   try {
     const rows = await Hub.select('worship_duty?select=*&week=eq.' + week);
     row = (rows && rows[0]) || null;
   } catch (e) { console.warn(e); }
-
-  const detailHtml = row && row.confirmed
-    ? `<div class="lesson-body">` + DUTY_ROLES.map(r => {
-        const names = Array.isArray(row[r.field]) ? row[r.field] : [];
-        return `<div class="lesson-body-text" style="padding-top:6px"><b>${escapeHtml(r.label)}</b> · ${escapeHtml(names.length ? names.join(', ') : '미정')}</div>`;
-      }).join('') + `</div>`
-    : `<div class="lesson-body"><div class="lesson-body-empty">아직 인원이 정해지지 않았어요.</div></div>`;
-
-  document.getElementById('duty-preview').innerHTML = `
-    <a class="lesson-item this-week" href="worship-duty.html" style="display:block;text-decoration:none;color:inherit">
-      <div class="lesson-head">
-        <span class="lesson-week">${escapeHtml(cls)}</span>
-        <span class="lesson-title">예배기도 · 헌금위원 · 안내위원</span>
-        <span class="lesson-flag">다음 주</span>
-      </div>
-      ${detailHtml}
-    </a>
-    <a class="more-btn" href="worship-duty.html" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box">⛪ 전체 일정·인원 선택 →</a>
-  `;
+  const me = window.CURRENT_ME || {};
+  const mine = me.cell && me.cell === cls;
+  el.textContent = `${md} ${cls} 차례 · ${row && row.confirmed ? '인원 확정' : '인원 미정'}`;
+  if (mine && !(row && row.confirmed)) el.innerHTML = `${escapeHtml(md)} 우리 반 차례 · <span style="color:var(--r-warn-ink);font-weight:700">인원 정하기</span>`;
 }
 
 /* ===== 공과공부 (이번 주만 미리보기 — 전체 목록/수정은 lessons.html) ===== */
@@ -1555,38 +890,38 @@ function fmtLessonMD(dateStr) {
 
 async function loadLessons() {
   const list = document.getElementById('lesson-list');
-  list.innerHTML = '<div class="bd-empty">불러오는 중…</div>';
+  list.innerHTML = '<div class="r-empty">불러오는 중…</div>';
   let lessons = [];
   try { lessons = await Hub.select('lessons?select=*&active=eq.true&order=week.asc'); } catch (e) { console.warn(e); }
   const cur = currentLessonWeek();
   const hit = lessons.find(l => l.week === cur) || lessons.find(l => l.week > cur) || lessons[lessons.length - 1];
-  document.getElementById('lesson-count').textContent = hit ? hit.label : '';
-  if (!hit) { list.innerHTML = '<div class="bd-empty">등록된 공과 일정이 없습니다</div>'; return; }
-  const weekNo = (hit.label || '').split(' ')[1] || '';
+  document.getElementById('lesson-count').textContent = hit ? fmtLessonMD(hit.week) : '';
+  const mini = document.getElementById('mini-lesson');
+  if (!hit) {
+    list.innerHTML = '<div class="r-empty">등록된 공과 일정이 없어요.</div>';
+    mini.textContent = '등록된 일정 없음';
+    return;
+  }
+  mini.textContent = `${hit.label || fmtLessonMD(hit.week)}${hit.title ? ' · ' + hit.title : ''}`;
   const preview = hit.body
-    ? `<div class="lesson-body-text">${escapeHtml(hit.body.length > 90 ? hit.body.slice(0, 90) + '…' : hit.body)}</div>`
-    : '<div class="lesson-body-empty">아직 등록된 상세 내용이 없어요.</div>';
+    ? `<div class="d-lesson-body">${escapeHtml(hit.body.length > 120 ? hit.body.slice(0, 120) + '…' : hit.body)}</div>`
+    : '<div class="d-lesson-body" style="color:var(--r-muted)">아직 상세 내용이 등록되지 않았어요.</div>';
   const videoBtns = [
-    hit.preview_video_url ? `<a href="${escapeHtml(hit.preview_video_url)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#7c3aed 0%,#a78bfa 100%);color:#fff;border-radius:8px;padding:8px 16px;font-size:12.5px;font-weight:800;text-decoration:none">📚 선행학습</a>` : '',
-    hit.lecture_video_url ? `<a href="${escapeHtml(hit.lecture_video_url)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#dc2626 0%,#ef4444 100%);color:#fff;border-radius:8px;padding:8px 16px;font-size:12.5px;font-weight:800;text-decoration:none">▶️ 강의보기</a>` : '',
+    hit.preview_video_url ? `<a class="r-btn r-btn-soft" href="${escapeHtml(hit.preview_video_url)}" target="_blank" rel="noopener">선행학습 영상</a>` : '',
+    hit.lecture_video_url ? `<a class="r-btn r-btn-soft" href="${escapeHtml(hit.lecture_video_url)}" target="_blank" rel="noopener">강의 영상</a>` : '',
   ].filter(Boolean).join('');
   list.innerHTML = `
-    <div class="lesson-item this-week">
-      <a href="lessons.html" style="display:block;text-decoration:none;color:inherit">
-        <div class="lesson-head">
-          <span class="lesson-week">${escapeHtml(weekNo)} (${fmtLessonMD(hit.week)})</span>
-          <span class="lesson-title">${escapeHtml(hit.title || '')}</span>
-          <span class="lesson-flag">이번 주</span>
-        </div>
-        <div class="lesson-body">${preview}</div>
-      </a>
-      ${videoBtns ? `<div class="lesson-body" style="border-top:none;padding-top:0;display:flex;flex-wrap:wrap;gap:8px">${videoBtns}</div>` : ''}
-    </div>
-    <a class="more-btn" href="lessons.html" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box">📖 전체 공과 목록 보기 →</a>
+    <a href="lessons.html" style="display:block">
+      <div class="d-lesson-label">${escapeHtml(hit.label || '')} · ${fmtLessonMD(hit.week)}${hit.week === cur ? ' 이번 주' : ''}</div>
+      <div class="d-lesson-title">${escapeHtml(hit.title || '')}</div>
+      ${preview}
+    </a>
+    ${videoBtns ? `<div class="d-lesson-btns">${videoBtns}</div>` : ''}
   `;
 }
 
 /* ===== 기도제목 ===== */
+let PRAYER_EXPANDED = false;
 function renderPrayers() {
   const list = document.getElementById('prayer-list');
   // 우선순위: 1) 시트(공유 기도제목) 2) localStorage(prayer.html) 3) Mock
@@ -1613,25 +948,37 @@ function renderPrayers() {
   if (items.length === 0) items = PRAYERS;
   // 최신 날짜 우선
   items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  document.getElementById('prayer-count').textContent = `${items.length}건`;
+  document.getElementById('prayer-count').textContent = items.length ? `${items.length}건` : '';
+
+  // Home 작은 타일: 최근 7일 건수
+  const weekAgo = new Date(); weekAgo.setHours(0,0,0,0); weekAgo.setDate(weekAgo.getDate() - 7);
+  const recent = items.filter(p => p.date && new Date(p.date + 'T00:00:00') >= weekAgo).length;
+  document.getElementById('mini-pray').textContent = items.length ? `최근 7일 ${recent}건 · 전체 ${items.length}건` : '아직 공유된 내용 없음';
+  document.getElementById('mini-pray-badge').innerHTML = recent ? `<span class="r-badge">${recent}</span>` : '';
+
   if (items.length === 0) {
-    list.innerHTML = '<div class="prayer-empty">전체 공유된 학생상황·기도제목이 없습니다. <a href="prayer.html" style="color:#a78bfa;text-decoration:underline">+ 추가하기</a></div>';
+    list.innerHTML = '<div class="r-empty">함께 볼 학생상황·기도제목이 아직 없어요.</div>';
     return;
   }
-  list.innerHTML = items.map(p => {
+  const visible = PRAYER_EXPANDED ? items : items.slice(0, 3);
+  const remaining = items.length - visible.length;
+  list.innerHTML = visible.map(p => {
     const d = new Date(p.date + 'T00:00:00');
-    const dateStr = `${d.getMonth()+1}/${d.getDate()}`;
+    const dateStr = isNaN(d) ? '' : `${d.getMonth()+1}/${d.getDate()}`;
     return `
-      <div class="prayer-item ${p.urgent ? 'urgent' : ''}">
-        <div class="prayer-head">
-          <span class="prayer-student">${p.urgent ? '🚨 ' : ''}${escapeHtml(p.student)}</span>
-          <span class="prayer-source">${escapeHtml(p.cell)} · ${escapeHtml(p.teacher)}T</span>
-          <span class="prayer-date">${dateStr}</span>
+      <div class="d-pr" onclick="this.classList.toggle('open')">
+        <div class="d-pr-h">
+          <b>${escapeHtml(p.student)}</b>
+          ${p.urgent ? '<span class="r-tag r-tag-warn">긴급</span>' : ''}
+          <span class="r-row-s">${escapeHtml(p.cell || '')}${p.teacher ? ' · ' + escapeHtml(p.teacher) + ' 선생님' : ''}</span>
+          <span class="r-dd">${dateStr}</span>
         </div>
-        <div class="prayer-text">${escapeHtml(p.text)}</div>
+        <div class="d-pr-t">${escapeHtml(p.text)}</div>
       </div>
     `;
-  }).join('');
+  }).join('') + (remaining > 0
+    ? `<button class="r-more-btn" onclick="PRAYER_EXPANDED=true;renderPrayers();">${remaining}건 더 보기</button>`
+    : (PRAYER_EXPANDED && items.length > 3 ? `<button class="r-more-btn" onclick="PRAYER_EXPANDED=false;renderPrayers();">접기</button>` : ''));
 }
 
 /* ===== 내 반 + 대가족 셀 토글 ===== */
@@ -1640,186 +987,110 @@ let SELECTED_CELL = null;
 function renderMyClass(me) {
   const titleEl = document.getElementById('my-class-title');
   const bodyEl = document.getElementById('my-class-body');
-  const seeAll = false;  // (전용 전체보기 폐지)
-  // 담임 셀 없는 '일반' 케이스(목사님 제외)만 안내 표시
-  if (!me.cell && !seeAll) {
-    titleEl.textContent = '내 반';
+  // 담임 반이 없는 교사
+  if (!me.cell) {
+    titleEl.textContent = '반 보기';
     bodyEl.innerHTML = `
-      <div class="no-class">
-        <div class="icon">👑</div>
-        ${escapeHtml(me.position || me.role)} 역할은 배정된 반이 따로 없습니다.<br>
-        <a href="teachers.html?key=runners2026@jesus">전체 셀편성 보기 →</a>
+      <div class="r-empty" style="text-align:left;padding:4px 0 8px">
+        ${escapeHtml(me.position || me.role)} 역할은 맡은 반이 따로 없어요.
+      </div>
+      <div class="d-actions">
+        <a class="r-btn r-btn-soft" href="teachers.html?key=${encodeURIComponent(localStorage.getItem('access_pin') || '')}">전체 셀편성 보기</a>
+        <a class="r-btn r-btn-soft" href="attendance-overview.html">전체 출석현황</a>
       </div>
     `;
     return;
   }
 
-  // 반 토글 (목사님은 대가족 1~4 전체 선택기로 모든 반 열람)
-  if (!SELECTED_CELL) SELECTED_CELL = me.cell || '1반';
+  if (!SELECTED_CELL) SELECTED_CELL = me.cell;
   const navFamN = CELL_FAMILY[SELECTED_CELL];
-  let famSelectorHtml = '';
-  if (seeAll) {
-    famSelectorHtml = '<div class="family-tabs admin-fam">' + FAMILY_IDS.map(f =>
-      `<button class="family-tab fam-pick${f === navFamN ? ' active' : ''}" onclick="SELECTED_CELL=familyCells(${f})[0];renderMyClass(window.CURRENT_ME);">대가족 ${f}</button>`
-    ).join('') + '</div>';
-  }
   const famCells = familyCells(navFamN);
-  const sortedFamCells = (me.cell && CELL_FAMILY[me.cell] === navFamN)
+  const sortedFamCells = (CELL_FAMILY[me.cell] === navFamN)
     ? [me.cell, ...famCells.filter(c => c !== me.cell)]
     : famCells;
   const tabsHtml = sortedFamCells.map(c => {
-    const isActive = c === SELECTED_CELL;
-    const isMy = c === me.cell;
-    const label = `${c}${isMy ? ' (내반)' : ''}`;
-    const cls = ['family-tab'];
-    if (isActive) cls.push('active');
-    if (isMy) cls.push('my-cell');
-    return `<button class="${cls.join(' ')}" onclick="SELECTED_CELL='${c}';renderMyClass(window.CURRENT_ME);">${label}</button>`;
+    const label = c === me.cell ? `${c} 우리 반` : c;
+    return `<button class="r-chip${c === SELECTED_CELL ? ' on' : ''}" onclick="SELECTED_CELL='${c}';renderMyClass(window.CURRENT_ME);">${escapeHtml(label)}</button>`;
   }).join('');
 
   const cell = SELECTED_CELL;
-  const isSp = false;
   const isG3 = (cell || '').startsWith('고3');
-  const teachers = CELL_TEACHERS[cell] || {homeroom:'(대가족 선생님 함께)', sub:''};
-  const cellTitle = cell;
+  const teachers = CELL_TEACHERS[cell] || {homeroom:'', sub:''};
   const students = (CELL_STUDENTS[cell] || []).slice().sort((a,b) => {
     if (a.grade !== b.grade) return b.grade - a.grade;
     return a.name.localeCompare(b.name, 'ko');
   });
 
-  titleEl.innerHTML = seeAll ? `🌟 전체 보기 · 대가족 ${navFamN}` : `내 반 + 대가족 ${navFamN}`;
+  titleEl.textContent = cell === me.cell ? '우리 반' : `${cell} (대가족 ${navFamN})`;
 
-  // 출석 데이터: localStorage(attendance.html에서 입력) 또는 Mock fallback
+  // 출석: f=출석 p=부분 a=결석 null=기록 없음
   const attendanceFromStorage = loadAttendanceFromStorage();
-  const recentWeeks = getRecentWeeks(4);
-  function attStringFor(name) {
+  const recentWeeks = getRecentWeeks(6);
+  function attFor(name) {
     return recentWeeks.map(w => {
-      // 사용자 입력 우선
       const rec = (attendanceFromStorage[w] || {})[name];
       if (rec && rec.status) {
-        if (rec.status === 'full') return '●';
-        if (rec.status === 'partial') return '◐';
-        if (rec.status === 'absent') return '○';
+        if (rec.status === 'full') return 'f';
+        if (rec.status === 'partial') return 'p';
+        if (rec.status === 'absent') return 'a';
       }
-      // historical 1학기 데이터
       const h = historicalRec(name, w);
       if (h) {
-        if (h.status === 'full') return '●';
-        if (h.status === 'absent') return '○';
+        if (h.status === 'full') return 'f';
+        if (h.status === 'absent') return 'a';
       }
       return null;
     });
   }
 
-  // 출석 통계
-  let total4w = 0, sum4w = 0, alerts = [];
-  students.forEach(s => {
-    const dots = attStringFor(s.name);
-    let att = dots.map(d => d || '•').join('');
-    // 입력 0건이면 Mock 사용
-    if (dots.every(d => !d)) att = MOCK_ATTENDANCE[s.name] || '••••';
-    [...att].forEach(c => {
-      if (c === '•') return;
-      total4w++;
-      if (c === '●') sum4w++;
-      else if (c === '◐') sum4w += 0.5;
-    });
-    let absentStreak = 0;
-    for (let i = att.length - 1; i >= 0; i--) {
-      if (att[i] === '○') absentStreak++;
-      else break;
-    }
-    if (absentStreak >= 2) alerts.push(`${s.name} 학생이 ${absentStreak}주 이상 안 나오고 있어요`);
+  let total = 0, sum = 0; const alerts = [];
+  const rowsData = students.map(s => {
+    const att = attFor(s.name);
+    att.forEach(c => { if (!c) return; total++; if (c === 'f') sum++; else if (c === 'p') sum += .5; });
+    let streak = 0;
+    for (let i = att.length - 1; i >= 0; i--) { if (att[i] === 'a') streak++; else if (att[i]) break; }
+    if (streak >= 2) alerts.push(`${s.name} 학생이 ${streak}주째 안 나왔어요`);
+    return { s, att };
   });
-  const rate = total4w > 0 ? Math.round(sum4w / total4w * 100) : null;
+  const rate = total > 0 ? Math.round(sum / total * 100) : null;
 
   const summaryHtml = `
-    ${famSelectorHtml}
-    <div class="family-tabs">${tabsHtml}</div>
-    <div class="my-class-summary">
-      <span class="stat"><strong style="color:#f1f5f9">${escapeHtml(cellTitle)}</strong></span>
-      <span class="stat"><span class="stat-num">${students.length}</span>명</span>
-      <span class="stat">최근 4주: <span class="stat-num">${rate !== null ? rate + '%' : '—'}</span></span>
-      ${!isSp ? `<span class="stat">${isG3 ? '담임' : '교사1'} <span style="color:#fcd34d;font-weight:700">${escapeHtml(teachers.homeroom||'')}</span></span>` : ''}
-      ${!isSp && !isG3 && teachers.sub ? `<span class="stat">교사2 <span style="color:#7dd3fc;font-weight:700">${escapeHtml(teachers.sub)}</span></span>` : ''}
-      ${alerts.length > 0 ? `<span class="my-class-alert" title="${escapeHtml(alerts.join('\n'))}">⚠️ ${alerts.length}건 주의</span>` : ''}
+    <div class="r-seg">${tabsHtml}</div>
+    <div class="d-sum">
+      <span><b>${students.length}</b>명</span>
+      <span>최근 6주 출석 <b>${rate !== null ? rate + '%' : '—'}</b></span>
+      ${teachers.homeroom ? `<span>${isG3 ? '담임' : '교사1'} <b>${escapeHtml(teachers.homeroom)}</b></span>` : ''}
+      ${!isG3 && teachers.sub ? `<span>교사2 <b>${escapeHtml(teachers.sub)}</b></span>` : ''}
     </div>
-    ${alerts.length > 0 ? `<div class="my-class-alert-list">${alerts.map(a => `⚠️ ${escapeHtml(a)}`).join('<br>')}</div>` : ''}
+    ${alerts.length ? `<div class="d-alert">${alerts.map(escapeHtml).join('<br>')}</div>` : ''}
   `;
 
-  const rows = students.map(s => {
-    const dots = attStringFor(s.name);
-    let att = dots.map(d => d || '•').join('');
-    if (dots.every(d => !d)) att = MOCK_ATTENDANCE[s.name] || '••••';
-    const attHtml = [...att].map(c => {
-      if (c === '○') return '<span class="miss">○</span>';
-      if (c === '◐') return '<span class="partial">◐</span>';
-      if (c === '●') return '●';
-      return '<span class="miss" style="opacity:.3">·</span>';
-    }).join('');
-    const gCls = s.gender === '남' ? 'male' : 'female';
+  const rows = rowsData.map(({ s, att }) => {
     const cum = cumulativeAttRate(s.name);
-    let cumHtml;
-    if (cum) {
-      const cls = cum.rate >= 85 ? 'cum-ok' : cum.rate >= 50 ? 'cum-mid' : 'cum-low';
-      cumHtml = `<span class="cum-rate ${cls}">${cum.rate}%</span><span class="cum-meta">${cum.total}주</span>`;
-    } else {
-      cumHtml = `<span class="cum-rate cum-none">—</span>`;
-    }
+    const pct = cum ? `<span class="d-pct ${cum.rate < 50 ? 'low' : ''}" title="누적 ${cum.total}주 기준">${cum.rate}%</span>` : '<span class="d-pct none">—</span>';
     return `
-      <tr>
-        <td>
-          <span style="display:inline-flex;align-items:center;gap:8px;vertical-align:middle">${Photos.avatarImg(s.name, s.gender, 32)}<span class="col-name">${escapeHtml(s.name)}</span>${specialTag(s.name, cell)}</span>
-          <span class="gender-pill ${gCls}">${s.gender}</span>
-          <span class="col-meta"> ${s.grade}학년</span>
-        </td>
-        <td><span class="att-dots">${attHtml}</span></td>
-        <td class="center">${cumHtml}</td>
-        <td class="right"><button class="att-action" onclick="location.href='attendance.html'">✏️</button></td>
-      </tr>
+      <div class="d-stu">
+        ${Photos.avatarImg(s.name, s.gender, 40)}
+        <div class="r-row-main">
+          <div><span class="nm">${escapeHtml(s.name)}</span> ${specialTag(s.name, cell)}</div>
+          <div class="r-row-s">${s.grade}학년 · ${escapeHtml(s.gender || '')}</div>
+        </div>
+        <div class="d-bars" title="최근 6주">${att.map(c => `<i class="${c || ''}"></i>`).join('')}</div>
+        ${pct}
+      </div>
     `;
   }).join('');
 
   bodyEl.innerHTML = summaryHtml + `
-    <table class="my-class-table">
-      <thead>
-        <tr>
-          <th>학생</th>
-          <th>최근 4주</th>
-          <th class="center">누적</th>
-          <th class="right">입력</th>
-        </tr>
-      </thead>
-      <tbody>${rows}</tbody>
-    </table>
-    <div class="my-class-actions">
-      <button onclick="location.href='attendance.html'">📋 출석 입력</button>
-      <button class="secondary" onclick="location.href='prayer.html'">+ 학생상황·기도 추가</button>
+    <div style="margin-top:6px">${rows || '<div class="r-empty">학생 명단이 없어요.</div>'}</div>
+    <div class="d-legend"><span><i style="background:var(--r-accent)"></i>출석</span><span><i style="background:var(--r-warn-soft);box-shadow:inset 0 0 0 1.5px #F3B4B6"></i>결석</span><span><i style="background:var(--r-line)"></i>기록 없음</span><span>오른쪽 숫자는 누적 출석률</span></div>
+    <div class="d-actions">
+      <a class="r-btn r-btn-accent" href="attendance.html">출석 입력</a>
+      <a class="r-btn r-btn-soft" href="prayer.html">학생상황·기도 추가</a>
     </div>
   `;
 }
 
-/* ===== 빠른 이동 ===== */
-function renderQuickMenu(me) {
-  const links = [
-    {label:'📝 출석 입력', href:'attendance.html'},
-    {label:'🙏 학생상황·기도', href:'prayer.html'},
-    {label:'🗂 셀편성', href:'teachers.html?key=runners2026@jesus'},
-    {label:'🕸 관계도 (1·3학기)', href:'relations.html?key=runners2026@jesus'},
-    {label:'📊 전체 출석현황', href:'attendance-overview.html'},
-    {label:'📸 학생 사진 등록', href:'photos.html'},
-    {label:'🌱 공개용 편성표', href:'assignments.html'},
-  ];
-  if (me.admin) {
-    links.push({label:'👑 관리자 페이지', href:'admin.html', admin:true});
-  }
-  const root = document.getElementById('quick-menu');
-  root.innerHTML = links.map(l => {
-    const cls = l.admin ? 'admin' : '';
-    const onclick = l.click ? `onclick="${l.click}; return false;"` : '';
-    return `<a href="${escapeHtml(l.href)}" class="${cls}" ${onclick}>${l.label}</a>`;
-  }).join('');
-}
 
 /* ===== 유틸 ===== */
 function escapeHtml(s) {
@@ -1896,73 +1167,6 @@ document.getElementById('pin-input').addEventListener('keydown', e => {
 });
 </script>
 
-<script>
-/* 공통 페이지 네비게이션 — 모든 교사 페이지 연결 + 사진 등록 링크 (assignments 공개 페이지 제외) */
-(function () {
-  const KEY = 'runners2026@jesus';
-  const PRIMARY = [
-    ['dashboard.html', '🏠 Home', ''],
-    ['attendance.html', '📝 출석 입력', ''],
-    ['prayer.html', '🙏 학생상황·기도', ''],
-    ['students.html', '👤 학생 정보', ''],
-  ];
-  const GROUPS = [
-    { label: '운영', items: [
-      ['council.html', '🏛 국장단 포털', ''],
-      ['meeting-2027.html', '🗓 2027 교사총회', ''],
-      ['menu.html', '🍱 메뉴신청', ''],
-      ['2027-1/lineup-studio.html', '🧩 2027 1학기 라인업', ''],
-      ['lineup-studio.html', '🧩 2026 라인업 (기록)', ''],
-      ['term3.html', '🗳 새학기 편성', ''],
-    ] },
-    { label: '자료', items: [
-      ['lessons.html', '📖 공과공부', ''],
-      ['worship-duty.html', '⛪ 예배위원', ''],
-      ['teachers.html', '🗂 셀편성', '?key=' + KEY],
-      ['relations.html', '🕸 관계도', '?key=' + KEY],
-      ['attendance-overview.html', '📊 전체 출석현황', ''],
-      ['photos.html', '📸 사진 등록', ''],
-      ['outings.html', '🎒 아웃팅', ''],
-    ] },
-  ];
-  const ALL_ITEMS = PRIMARY.concat(GROUPS.flatMap(function (g) { return g.items; }));
-  const cur = location.pathname.split('/').pop() || 'dashboard.html';
-  const curItem = ALL_ITEMS.find(function (it) { return it[0] === cur; });
-  const curInGroup = GROUPS.some(function (g) { return g.items.some(function (it) { return it[0] === cur; }); });
 
-  function link(it, disabled) {
-    if (disabled && disabled.has(it[0])) return '';
-    return '<a class="site-nav-link' + (it[0] === cur ? ' active' : '') + '" href="' + it[0] + it[2] + '">' + it[1] + '</a>';
-  }
-  const nav = document.createElement('nav');
-  nav.className = 'site-nav';
-  function renderNav(disabled) {
-    const primaryHtml = PRIMARY.map(function (it) { return link(it, disabled); }).join('');
-    const moreLabel = curInGroup && curItem ? '📍 ' + curItem[1] : '더보기';
-    const groupsHtml = GROUPS.map(function (g) {
-      const itemsHtml = g.items.map(function (it) { return link(it, disabled); }).join('');
-      return itemsHtml ? '<div class="site-nav-group"><span class="site-nav-group-label">' + g.label + '</span>' + itemsHtml + '</div>' : '';
-    }).join('');
-    nav.innerHTML =
-      '<div class="site-nav-row">' + primaryHtml +
-        '<button type="button" class="site-nav-more' + (curInGroup ? ' active' : '') + '" id="site-nav-more-btn">' + moreLabel + ' <span class="site-nav-caret">▾</span></button>' +
-      '</div>' +
-      '<div class="site-nav-panel" id="site-nav-panel">' + groupsHtml + '</div>';
-    const btn = nav.querySelector('#site-nav-more-btn');
-    if (btn) btn.addEventListener('click', function () { nav.querySelector('#site-nav-panel').classList.toggle('show'); });
-  }
-  renderNav(null);
-  fetch('https://hycwzggbgnimuuhporwf.supabase.co/rest/v1/nav_settings?select=key&enabled=eq.false', { headers: { apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg' } })
-    .then(function (r) { return r.ok ? r.json() : []; })
-    .then(function (rows) { const d = new Set((rows || []).map(function (r) { return r.key; })); if (d.size) renderNav(d); })
-    .catch(function () {});
-  const style = document.createElement('style');
-  style.textContent = '.site-nav{background:rgba(12,16,24,.96);border-bottom:1px solid rgba(167,139,250,.22)}.site-nav-row{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:9px 14px;scrollbar-width:thin}.site-nav-row::-webkit-scrollbar{height:4px}.site-nav-link{flex-shrink:0;white-space:nowrap;text-decoration:none;font-size:12.5px;font-weight:700;color:#cbd5e1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;font-family:inherit}.site-nav-link:hover{background:rgba(167,139,250,.15);border-color:#a78bfa;color:#fff}.site-nav-link.active{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border-color:#a78bfa}.site-nav-more{flex-shrink:0;white-space:nowrap;margin-left:auto;cursor:pointer;font-size:12.5px;font-weight:700;color:#fcd34d;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);border-radius:999px;padding:6px 12px;font-family:inherit}.site-nav-more:hover{background:rgba(245,158,11,.22)}.site-nav-more.active{background:rgba(167,139,250,.18);color:#c4b5fd;border-color:#a78bfa}.site-nav-caret{font-size:10px}.site-nav-panel{display:none;flex-wrap:wrap;gap:14px;padding:10px 14px;border-top:1px solid rgba(255,255,255,.08)}.site-nav-panel.show{display:flex}.site-nav-group{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.site-nav-group-label{font-size:11px;color:#64748b;margin-right:2px;white-space:nowrap}';
-  document.head.appendChild(style);
-  const header = document.querySelector('header');
-  if (header) header.insertAdjacentElement('afterend', nav);
-  else document.body.insertBefore(nav, document.body.firstChild);
-})();
-</script>
 </body>
 </html>

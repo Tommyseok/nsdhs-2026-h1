@@ -5,445 +5,218 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="googlebot" content="noindex, nofollow">
-<link rel="icon" type="image/svg+xml" href="logo-runner.svg">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="내수동 경주자 2026">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · 출석 입력</title>
+<link rel="stylesheet" href="assets/runners.css?v=3">
 <style>
-  :root {
-    --bg: #0b0f17;
-    --card: #1e293b;
-    --border: #334155;
-    --text: #e5e7eb;
-    --muted: #94a3b8;
-    --accent: #a78bfa;
-    --accent2: #7c3aed;
-    --ok: #10b981;
-    --warn: #f59e0b;
-    --danger: #ef4444;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  /* 출석 입력 — 페이지 전용 (색은 runners.css 변수 사용) */
   html, body { overscroll-behavior-y: none; }
-  body {
-    margin: 0;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    background: linear-gradient(180deg, #0b0f17 0%, #0a0d14 100%);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "맑은 고딕", "Malgun Gothic", sans-serif;
-    line-height: 1.55;
-    font-size: 15px;
-    min-height: 100vh;
-  }
-  .container { max-width: 700px; margin: 0 auto; padding: 16px; }
+  .att-main { padding-bottom: 88px; }
+  .att-hello #my-cell-badge:not(:empty)::before { content: "· "; }
 
-  /* Gate */
-  .gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, #0b0f17 0%, #1e1b3a 100%); }
-  .gate-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 30px 26px; max-width: 380px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.5); text-align: center; }
-  .gate-card .lock { font-size: 44px; margin-bottom: 14px; }
-  .gate-card h1 { margin: 0 0 6px; font-size: 18px; color: #f1f5f9; }
-  .gate-card .gate-sub { margin: 0 0 22px; font-size: 13px; color: var(--muted); }
-  .gate-card input, .gate-card select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 15px; font-family: inherit; margin-bottom: 12px; text-align: center; }
-  .gate-card button { width: 100%; background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%); color: #fff; border: none; border-radius: 8px; padding: 13px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
-  .gate-card .gate-err { color: #fca5a5; font-size: 12px; margin-top: 10px; min-height: 16px; }
+  /* 반·주차·요약 패널 */
+  .att-panel { display: flex; flex-direction: column; gap: 14px; padding: 16px; }
 
-  /* Header */
-  header {
-    background: linear-gradient(135deg, #1e1b3a 0%, #312e81 100%);
-    padding: 16px 0;
-    border-bottom: 2px solid var(--accent);
-    position: sticky;
-    top: 0;
-    z-index: 100;
-  }
-  header h1 {
-    margin: 0;
-    font-size: 17px;
-    color: #f1f5f9;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  header h1 .my-cell {
-    background: rgba(167,139,250,.2);
-    color: #c4b5fd;
-    font-size: 12px;
-    padding: 3px 10px;
-    border-radius: 999px;
-    border: 1px solid rgba(167,139,250,.4);
-    font-weight: 700;
-  }
-  .back-link {
-    color: #cbd5e1;
-    text-decoration: none;
-    background: rgba(255,255,255,.06);
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-    border: 1px solid rgba(255,255,255,.12);
-  }
-
-  /* Week selector */
-  .week-bar {
-    margin-top: 16px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 14px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .week-bar button {
-    background: rgba(167,139,250,.15);
-    color: #c4b5fd;
-    border: 1px solid rgba(167,139,250,.3);
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    font-family: inherit;
-  }
-  .week-bar button:active { transform: scale(0.95); }
-  .week-bar .week-info {
-    flex: 1;
-    text-align: center;
-    font-size: 15px;
-    font-weight: 800;
-    color: #f1f5f9;
-  }
-  .week-bar .week-info .week-sub {
-    display: block;
-    font-size: 11px;
-    color: var(--muted);
-    font-weight: 500;
-    margin-top: 1px;
-  }
-  .week-bar .week-info .today-mark {
-    color: #6ee7b7;
-    font-weight: 700;
-    margin-left: 4px;
-  }
-
-  /* Summary */
-  .summary {
-    margin-top: 12px;
-    background: rgba(167,139,250,.06);
-    border: 1px solid rgba(167,139,250,.2);
-    border-radius: 10px;
-    padding: 10px 14px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    flex-wrap: wrap;
-    font-size: 13px;
-  }
-  .summary .stat { color: #cbd5e1; }
-  .summary .stat-num { font-weight: 800; color: #f1f5f9; font-size: 17px; margin-right: 2px; }
-  .summary .stat-num.ok { color: #6ee7b7; }
-  .summary .stat-num.partial { color: #fcd34d; }
-  .summary .stat-num.miss { color: #fca5a5; }
-  .summary .stat-num.pending { color: #94a3b8; }
-
-  /* Student list */
-  .student-list {
-    margin-top: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .student {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px;
-    transition: border-color 0.15s;
-  }
-  .student.selected { border-color: var(--accent); }
-  .student-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
-    flex-wrap: wrap;
-  }
-  .student-name { font-size: 16px; font-weight: 800; color: #f1f5f9; }
-  .student-meta {
-    font-size: 11px;
-    color: var(--muted);
-    background: rgba(255,255,255,.04);
-    padding: 2px 7px;
-    border-radius: 4px;
-  }
-  .gender-pill {
-    font-size: 10px;
-    font-weight: 700;
-    padding: 2px 6px;
-    border-radius: 4px;
-  }
-  .gender-pill.male {
-    color: #93c5fd;
-    background: rgba(96,165,250,.12);
-    border: 1px solid rgba(96,165,250,.35);
-  }
-  .gender-pill.female {
-    color: #fbcfe8;
-    background: rgba(244,114,182,.12);
-    border: 1px solid rgba(244,114,182,.35);
-  }
-  .cum-rate {
-    margin-left: auto;
-    font-size: 11.5px;
-    font-weight: 800;
-    padding: 3px 8px;
-    border-radius: 4px;
-  }
-  .cum-rate.cum-ok  { background: rgba(16,185,129,.15);  color: #6ee7b7; border: 1px solid rgba(16,185,129,.35); }
-  .cum-rate.cum-mid { background: rgba(245,158,11,.15); color: #fcd34d; border: 1px solid rgba(245,158,11,.35); }
-  .cum-rate.cum-low { background: rgba(239,68,68,.15);  color: #fca5a5; border: 1px solid rgba(239,68,68,.35); }
-  .hist-tag {
-    margin-left: auto;
-    font-size: 10.5px;
-    font-weight: 700;
-    padding: 3px 7px;
-    border-radius: 4px;
-    background: rgba(148,163,184,.12);
-    color: #94a3b8;
-    border: 1px solid rgba(148,163,184,.3);
-  }
-  .hist-tag + .cum-rate { margin-left: 6px; }
-  .week-bar.historical {
-    background: rgba(148,163,184,.05);
-    border-color: rgba(148,163,184,.3);
-  }
-  .week-bar .term-tag {
-    font-size: 10px;
-    font-weight: 800;
-    padding: 2px 7px;
-    border-radius: 4px;
-    background: rgba(148,163,184,.15);
-    color: #94a3b8;
-    margin-left: 6px;
-    display: inline-block;
-  }
-  .week-bar .term-tag.h2 {
-    background: rgba(167,139,250,.15);
-    color: #c4b5fd;
-  }
-
-  /* 셀 토글 */
-  .cell-tabs {
-    margin-top: 16px;
-    display: flex; gap: 6px; flex-wrap: wrap;
-    background: var(--card); border: 1px solid var(--border);
-    padding: 8px; border-radius: 10px;
-  }
+  .cell-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -2px; padding: 0 2px; }
+  .cell-tabs::-webkit-scrollbar { display: none; }
   .cell-tab {
-    flex-shrink: 0;
-    background: rgba(255,255,255,.04);
-    border: 1px solid rgba(255,255,255,.08);
-    color: #cbd5e1;
-    padding: 7px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    font-family: inherit;
+    flex: none; min-height: 40px; padding: 8px 15px; border-radius: 99px; border: 0;
+    background: var(--r-sunken); color: var(--r-muted); font-size: 14px; font-weight: 700;
+    white-space: nowrap; cursor: pointer; transition: background .2s, color .2s;
   }
-  .cell-tab.my-cell { border-left: 3px solid #fbbf24; }
-  .cell-tab.special { background: rgba(251,146,60,.06); color: #fdba74; border-color: rgba(251,146,60,.25); }
-  .cell-tab.active {
-    background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%);
-    color: #fff;
-    border-color: var(--accent);
-    box-shadow: 0 3px 8px rgba(124,58,237,.35);
-  }
-  .cell-tab.special.active {
-    background: linear-gradient(135deg, #f97316 0%, #fb923c 100%);
-    color: #1c1410;
-  }
+  .cell-tab:hover { color: var(--r-ink); }
+  .cell-tab.active { background: var(--r-ink); color: #fff; }
+  .cell-tab.special { background: var(--r-note-soft); color: var(--r-note); }
+  .cell-tab.special.active { background: var(--r-note); color: #fff; }
 
-  /* Status buttons */
-  .status-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 6px;
+  .week-bar { display: flex; align-items: center; gap: 8px; background: var(--r-sunken); border-radius: 18px; padding: 6px; }
+  .week-bar button {
+    flex: none; width: 46px; height: 46px; border-radius: 14px; border: 0; cursor: pointer;
+    background: var(--r-card); color: var(--r-ink); display: grid; place-items: center;
+    box-shadow: inset 0 0 0 1px var(--r-line); transition: transform .12s var(--r-ease);
   }
+  .week-bar button:active { transform: scale(.94); }
+  .week-bar .week-info { flex: 1; min-width: 0; text-align: center; font-size: 16px; font-weight: 800; letter-spacing: -.03em; line-height: 1.35; }
+  .week-bar .week-info .week-sub { display: block; font-size: 12px; color: var(--r-muted); font-weight: 600; letter-spacing: -.01em; }
+  .week-bar .week-info .today-mark { color: var(--r-accent-ink); font-weight: 700; }
+  .week-bar .term-tag {
+    display: inline-block; vertical-align: 2px; margin-left: 4px; font-size: 11px; font-weight: 700;
+    padding: 2px 7px; border-radius: 7px; background: var(--r-card); color: var(--r-ink2); letter-spacing: 0;
+  }
+  .week-bar .term-tag.h2 { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .week-bar.historical { background: var(--r-note-soft); }
+  .week-bar.historical .term-tag { background: var(--r-card); color: var(--r-note); }
+
+  .summary { display: flex; flex-wrap: wrap; gap: 5px; }
+  .summary .stat {
+    display: inline-flex; align-items: baseline; gap: 4px; padding: 6px 9px; border-radius: 99px;
+    background: var(--r-sunken); color: var(--r-muted); font-size: 12.5px; font-weight: 700; white-space: nowrap;
+  }
+  .summary .stat-num { font-size: 15px; font-weight: 800; color: var(--r-ink); font-variant-numeric: tabular-nums; }
+  .summary .stat-num.ok { color: var(--r-accent-ink); }
+  .summary .stat-num.partial { color: var(--r-note); }
+  .summary .stat-num.miss { color: var(--r-warn-ink); }
+  .summary .stat-num.pending { color: var(--r-faint); }
+
+  /* 학생 카드 */
+  .student-list { margin-top: 12px; display: grid; gap: 10px; align-items: start; }
+  .student { background: var(--r-card); border-radius: var(--r-radius); padding: 16px; min-width: 0; }
+  .student-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; min-width: 0; }
+  .student-head img.stu-photo { width: 44px !important; height: 44px !important; }
+  .stu-id { flex: 1; min-width: 0; }
+  .stu-line1 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .student-name { font-size: 17px; font-weight: 800; letter-spacing: -.03em; }
+  .stu-line2 { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 3px; }
+  .student-meta, .gender-pill, .hist-tag {
+    font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 7px; white-space: nowrap;
+  }
+  .student-meta { background: var(--r-sunken); color: var(--r-ink2); }
+  .gender-pill.male { background: #E6EEF8; color: #3D679E; }
+  .gender-pill.female { background: #FBE9EE; color: #B0466A; }
+  .hist-tag { background: var(--r-note-soft); color: var(--r-note); }
+  .cum-rate {
+    flex: none; align-self: flex-start; margin-top: 2px; font-size: 12.5px; font-weight: 800;
+    padding: 4px 9px; border-radius: 99px; font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .cum-rate.cum-ok  { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .cum-rate.cum-mid { background: var(--r-note-soft); color: var(--r-note); }
+  .cum-rate.cum-low { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+
+  /* 출석 상태 버튼 */
+  .status-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .status-btn {
-    background: rgba(255,255,255,.03);
-    border: 1px solid rgba(255,255,255,.08);
-    color: #94a3b8;
-    padding: 10px 8px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    font-family: inherit;
-    transition: all 0.15s;
+    min-height: 54px; border: 0; border-radius: 16px; cursor: pointer;
+    background: var(--r-sunken); color: var(--r-ink2); font-size: 16px; font-weight: 800;
+    transition: background .15s, color .15s, box-shadow .15s, transform .12s var(--r-ease);
   }
-  .status-btn:active { transform: scale(0.97); }
-  .status-btn.active.full {
-    background: rgba(16,185,129,.18);
-    border-color: #10b981;
-    color: #6ee7b7;
-  }
-  .status-btn.active.partial {
-    background: rgba(245,158,11,.18);
-    border-color: #f59e0b;
-    color: #fcd34d;
-  }
-  .status-btn.active.absent {
-    background: rgba(239,68,68,.18);
-    border-color: #ef4444;
-    color: #fca5a5;
-  }
+  .status-btn:active { transform: scale(.96); }
+  .student.selected .status-btn:not(.active) { color: var(--r-faint); }
+  .status-btn.active.full { background: var(--r-accent); color: #fff; }
+  .status-btn.active.partial { background: var(--r-note-soft); color: var(--r-note); box-shadow: inset 0 0 0 2px #E9C77E; }
+  .status-btn.active.absent { background: var(--r-warn-soft); color: var(--r-warn-ink); box-shadow: inset 0 0 0 2px #F3B4B6; }
 
-  /* Note input */
+  /* 메모 */
   .note-input {
-    display: none;
-    margin-top: 10px;
-    width: 100%;
-    background: rgba(255,255,255,.03);
-    border: 1px solid rgba(255,255,255,.1);
-    color: var(--text);
-    border-radius: 8px;
-    padding: 10px;
-    font-size: 13px;
-    font-family: inherit;
-    resize: vertical;
-    min-height: 50px;
+    display: none; margin-top: 10px; width: 100%; min-height: 54px; resize: vertical;
+    background: var(--r-sunken); color: var(--r-ink); border: 1.5px solid transparent; border-radius: 14px;
+    padding: 11px 13px; font-size: 14px; line-height: 1.5; transition: border-color .2s, background .2s;
   }
+  .note-input:focus { outline: none; border-color: var(--r-accent); background: #fff; }
+  .note-input::placeholder { color: var(--r-faint); }
   .student.show-note .note-input { display: block; }
 
-  /* Save bar */
-  .save-bar {
-    position: sticky;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: linear-gradient(180deg, transparent 0%, var(--bg) 30%);
-    padding: 14px 0;
-    margin-top: 20px;
-  }
+  /* 저장 바 — 모바일은 하단 탭바 위, PC는 화면 아래 */
+  .save-bar { position: fixed; z-index: 45; left: 12px; right: 12px; bottom: calc(var(--r-tabs-h) + 18px + env(safe-area-inset-bottom)); }
   .save-bar .inner {
-    display: flex;
-    gap: 8px;
+    display: flex; gap: 6px; max-width: 560px; margin: 0 auto; padding: 6px; border-radius: 20px;
+    background: rgba(255,255,255,.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px -10px rgba(24,32,27,.28), inset 0 0 0 1px var(--r-line);
   }
   .save-bar button {
-    flex: 1;
-    border: none;
-    padding: 14px;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 800;
-    cursor: pointer;
-    font-family: inherit;
+    min-height: 48px; border: 0; border-radius: 15px; font-size: 15px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: transform .12s var(--r-ease);
   }
-  .save-bar button.save {
-    background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%);
-    color: #fff;
-    box-shadow: 0 6px 14px rgba(124,58,237,.4);
-  }
-  .save-bar button.cancel {
-    background: rgba(255,255,255,.06);
-    border: 1px solid rgba(255,255,255,.1);
-    color: #cbd5e1;
-    flex: 0 0 100px;
-  }
+  .save-bar button:active { transform: scale(.97); }
+  .save-bar button.save { flex: 1; background: var(--r-accent); color: #fff; }
+  .save-bar button.cancel { flex: 0 0 92px; background: var(--r-sunken); color: var(--r-ink2); }
 
   .toast {
-    position: fixed;
-    bottom: 80px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(16,185,129,.95);
-    color: #fff;
-    padding: 12px 22px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 700;
-    box-shadow: 0 8px 24px rgba(0,0,0,.4);
-    z-index: 200;
-    opacity: 0;
-    transition: opacity 0.3s, transform 0.3s;
-    pointer-events: none;
+    position: fixed; z-index: 70; left: 50%; bottom: calc(var(--r-tabs-h) + 88px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(8px); max-width: calc(100% - 32px); width: max-content;
+    background: var(--r-ink); color: #fff; padding: 11px 18px; border-radius: 14px;
+    font-size: 14px; font-weight: 700; text-align: center; box-shadow: var(--r-shadow);
+    opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s var(--r-ease);
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  .no-class {
-    margin-top: 30px;
-    text-align: center;
-    padding: 40px 20px;
-    color: var(--muted);
-    background: var(--card);
-    border-radius: 12px;
-    border: 1px solid var(--border);
+  .no-class { grid-column: 1 / -1; text-align: center; padding: 36px 20px; color: var(--r-muted); background: var(--r-card); border-radius: var(--r-radius); line-height: 1.6; }
+  .no-class b { display: block; color: var(--r-ink); font-size: 16px; margin-bottom: 2px; }
+  .no-class .r-btn { margin-top: 16px; }
+
+  @media (min-width: 700px) {
+    .student-list { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
   }
-  .no-class .icon { font-size: 40px; margin-bottom: 10px; }
-  .no-class a { color: var(--accent); text-decoration: none; font-weight: 700; }
+  @media (min-width: 880px) {
+    .att-main { padding-bottom: 100px; }
+    .att-panel {
+      display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-areas: "tabs week" "sum week";
+      gap: 12px 24px; align-items: center; padding: 18px 20px;
+    }
+    .cell-tabs { grid-area: tabs; }
+    .week-bar { grid-area: week; }
+    .summary { grid-area: sum; }
+    .save-bar { bottom: calc(18px + env(safe-area-inset-bottom)); }
+    .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
+  }
 </style>
 </head>
-<body>
+<body class="r-body">
 
-<!-- Gate -->
+<!-- 로그인 화면 -->
 <div id="gate-root">
-  <div class="gate">
-    <div class="gate-card">
-      <div class="lock"><img src="logo-runner.svg" alt="Runners" style="width:62px;height:62px;border-radius:16px;box-shadow:0 8px 24px rgba(124,58,237,.4)"></div>
-      <div style="text-align:center;font-weight:800;letter-spacing:1px;color:#c4b5fd;font-size:13px;margin-bottom:10px">RUNNERS 2026</div>
+  <div class="r-gate">
+    <div class="r-gate-card">
+      <span class="r-lane" aria-hidden="true"></span>
       <h1>출석 입력</h1>
-      <p class="gate-sub">접근 코드 + 본인 이름 선택 후 진입</p>
-      <input id="pin-input" type="password" placeholder="🔑 접근 코드" autocomplete="off" style="letter-spacing: 2px;">
-      <select id="teacher-select"></select>
-      <button onclick="login()">접속</button>
-      <div class="gate-err" id="gate-err"></div>
+      <p class="r-gate-sub">접근 코드와 이름을 넣으면 반 출석표가 열려요.</p>
+      <div class="r-field">
+        <label for="pin-input">접근 코드</label>
+        <input id="pin-input" class="r-input" type="password" autocomplete="off" placeholder="관리자가 카톡으로 안내한 코드">
+      </div>
+      <div class="r-field">
+        <label for="teacher-select">이름</label>
+        <select id="teacher-select" class="r-select"></select>
+      </div>
+      <button class="r-btn r-btn-accent r-btn-block" onclick="login()">들어가기</button>
+      <div class="r-err" id="gate-err" style="margin-top:10px;text-align:center"></div>
     </div>
   </div>
 </div>
 
-<!-- App -->
+<!-- 메인 -->
 <div id="app-root" style="display:none">
-  <header>
-    <div class="container" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-      <h1>
-        <span id="my-name">…</span>
-        <span id="my-cell-badge" class="my-cell"></span>
-      </h1>
-      <a class="back-link" href="dashboard.html">🏠 Home</a>
+  <div data-r-nav></div>
+  <main class="r-wrap att-main">
+    <div class="r-hello att-hello">
+      <div class="r-hello-sub"><span id="my-name">…</span> <span id="my-cell-badge"></span></div>
+      <h1>출석 입력</h1>
     </div>
-  </header>
 
-  <div class="container">
-    <div class="cell-tabs" id="cell-tabs"></div>
+    <section class="r-tile att-panel">
+      <div class="cell-tabs" id="cell-tabs"></div>
 
-    <div class="week-bar">
-      <button onclick="prevWeek()">◀</button>
-      <div class="week-info">
-        <span id="week-label">…</span>
-        <span class="week-sub" id="week-sub"></span>
+      <div class="week-bar">
+        <button type="button" onclick="prevWeek()" aria-label="이전 주"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <div class="week-info">
+          <span id="week-label">…</span>
+          <span class="week-sub" id="week-sub"></span>
+        </div>
+        <button type="button" onclick="nextWeek()" aria-label="다음 주"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
-      <button onclick="nextWeek()">▶</button>
-    </div>
 
-    <div class="summary" id="summary"></div>
+      <div class="summary" id="summary"></div>
+    </section>
+
     <div class="student-list" id="student-list"></div>
 
     <div class="save-bar">
       <div class="inner">
-        <button class="cancel" onclick="resetAll()">초기화</button>
-        <button class="save" onclick="saveAttendance()">💾 저장</button>
+        <button type="button" class="cancel" onclick="resetAll()">초기화</button>
+        <button type="button" class="save" onclick="saveAttendance()">저장</button>
       </div>
     </div>
-  </div>
+  </main>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="assets/runners-nav.js?v=3"></script>
 <script>
 /* ============================================================
  * 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -459,7 +232,7 @@ const Photos = (function () {
   function slug(name) { const b = new TextEncoder().encode(name); let h = ''; for (let i = 0; i < b.length; i++) h += b[i].toString(16).padStart(2, '0'); return h; }
   function publicUrl(name, ver) { let u = REST + '/object/public/' + BUCKET + '/' + slug(name) + '.jpg'; if (ver) u += '?v=' + encodeURIComponent(ver); return u; }
   function defaultAvatar(gender) {
-    const isF = gender === '여'; const bg = isF ? '#3a2435' : '#1e2a44'; const fg = isF ? '#ec8fc0' : '#6ba6e8';
+    const isF = gender === '여'; const bg = isF ? '#FBE9EE' : '#E6EEF8'; const fg = isF ? '#E79AB0' : '#8DAAD3';
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="' + bg + '"/><circle cx="32" cy="25" r="11" fill="' + fg + '"/><path d="M13 58c0-11 8.5-18 19-18s19 7 19 18z" fill="' + fg + '"/></svg>';
     return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
   }
@@ -468,7 +241,7 @@ const Photos = (function () {
     const src = ver ? publicUrl(name, ver) : def; const nm = String(name).replace(/"/g, '&quot;');
     return '<img class="stu-photo" data-name="' + nm + '" data-gender="' + (gender || '') + '" src="' + src + '" data-def="' + def + '" ' +
       'onerror="this.onerror=null;this.src=this.dataset.def;" title="클릭하면 크게 보기" ' +
-      'style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:#0f172a;vertical-align:middle;cursor:zoom-in;" alt="">';
+      'style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:#F2F4F1;vertical-align:middle;cursor:zoom-in;" alt="">';
   }
   function refresh() {
     document.querySelectorAll('img.stu-photo[data-name]').forEach(img => {
@@ -492,7 +265,7 @@ const Photos = (function () {
       lb.addEventListener('click', () => lb.classList.remove('show'));
       document.body.appendChild(lb);
       const st = document.createElement('style');
-      st.textContent = '#photo-lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:10000;padding:24px}#photo-lb.show{display:flex}#photo-lb .lb-inner{text-align:center}#photo-lb img{max-width:min(86vw,400px);max-height:74vh;border-radius:18px;border:3px solid #a78bfa;background:#0f172a;box-shadow:0 20px 60px rgba(0,0,0,.6);object-fit:contain}#photo-lb #photo-lb-cap{margin-top:14px;color:#fff;font-size:19px;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.6)}#photo-lb .lb-hint{margin-top:6px;color:#cbd5e1;font-size:12px}';
+      st.textContent = '#photo-lb{position:fixed;inset:0;background:rgba(24,32,27,.82);display:none;align-items:center;justify-content:center;z-index:10000;padding:24px}#photo-lb.show{display:flex}#photo-lb .lb-inner{text-align:center}#photo-lb img{max-width:min(86vw,400px);max-height:74vh;border-radius:18px;border:3px solid #fff;background:#F2F4F1;box-shadow:0 20px 60px rgba(0,0,0,.6);object-fit:contain}#photo-lb #photo-lb-cap{margin-top:14px;color:#fff;font-size:19px;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.6)}#photo-lb .lb-hint{margin-top:6px;color:#cbd5e1;font-size:12px}';
       document.head.appendChild(st);
     }
     document.getElementById('photo-lb-img').src = src;
@@ -676,7 +449,7 @@ function cellRoster(cell) {
 const JANGGYEOL = new Set(['김강희','김나현','김도헌','김민채','김유진','김은','김재원','박동하','박민주','박시우','박진서','배유나','백결','오희수','이서현','이소현','이준호','이하준','임소명','임태민','장세민','전지훈','정원영','조혁준','최서윤','최승아','최지윤']);
 function specialTag(name) {
   if (!JANGGYEOL.has(name)) return '';
-  return '<span title="장기결석(장결) 케어 대상" style="display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:#fce7f3;color:#9d174d;margin-left:5px;white-space:nowrap;vertical-align:middle">🤍 장결</span>';
+  return '<span class="r-tag r-tag-warn" title="장기결석(장결) 케어 대상">장결</span>';
 }
 
 /* =========================================================
@@ -684,7 +457,7 @@ function specialTag(name) {
  * ========================================================= */
 function fillSelect() {
   const sel = document.getElementById('teacher-select');
-  sel.innerHTML = '<option value="">— 본인 선택 —</option>';
+  sel.innerHTML = '<option value="">이름을 선택하세요</option>';
   TEACHERS.forEach(t => {
     const opt = document.createElement('option');
     opt.value = t.name;
@@ -700,10 +473,10 @@ function login() {
   const pin = (document.getElementById('pin-input').value || '').trim();
   const name = document.getElementById('teacher-select').value;
   const errEl = document.getElementById('gate-err');
-  if (pin !== PRIVATE_KEY) { errEl.textContent = '❌ 접근 코드 불일치'; return; }
-  if (!name) { errEl.textContent = '❌ 본인을 선택해 주세요'; return; }
+  if (pin !== PRIVATE_KEY) { errEl.textContent = '접근 코드가 맞지 않아요'; return; }
+  if (!name) { errEl.textContent = '이름을 선택해 주세요'; return; }
   const me = TEACHERS.find(t => t.name === name);
-  if (!me) { errEl.textContent = '❌ 알 수 없는 선생님'; return; }
+  if (!me) { errEl.textContent = '명단에 없는 이름이에요'; return; }
   errEl.textContent = '';
   localStorage.setItem('mock_teacher', name);
   localStorage.setItem('access_pin', pin);
@@ -780,7 +553,7 @@ function renderWeek() {
   const isHistorical = HISTORICAL_WEEKS.includes(CURRENT_WEEK);
   const TERM4_START = '2026-09-06'; // 4학기(새 반편성) 시작 주
   const termTag = isHistorical
-    ? '<span class="term-tag">🗓️ 1학기</span>'
+    ? '<span class="term-tag">1학기</span>'
     : (CURRENT_WEEK >= TERM4_START ? '<span class="term-tag h2">4학기</span>' : '<span class="term-tag h2">3학기</span>');
   label.innerHTML = fmtKor(d) + ' ' + termTag;
   if (ymd(d) === thisSunday()) {
@@ -847,22 +620,23 @@ function renderStudents() {
     let cumBadge = '';
     if (cum) {
       const cls = cum.rate >= 85 ? 'cum-ok' : cum.rate >= 50 ? 'cum-mid' : 'cum-low';
-      cumBadge = `<span class="cum-rate ${cls}" title="누적 출석률 (전체 ${cum.total}주)">📊 ${cum.rate}%</span>`;
+      cumBadge = `<span class="cum-rate ${cls}" title="누적 출석률 (전체 ${cum.total}주)">누적 ${cum.rate}%</span>`;
     }
-    const histTag = fromHistorical ? '<span class="hist-tag" title="1학기 기록">🗓️ 1학기</span>' : '';
+    const histTag = fromHistorical ? '<span class="hist-tag" title="1학기 기록">1학기 기록</span>' : '';
     return `
       <div class="student ${rec.status ? 'selected' : ''} ${rec.note ? 'show-note' : ''}" data-name="${name}">
         <div class="student-head">
-          <span style="display:inline-flex;align-items:center;gap:8px;vertical-align:middle">${Photos.avatarImg(name, info.s, 34)}<span class="student-name">${escapeHtml(name)}</span></span>${specialTag(name, SELECTED_CELL)}
-          <span class="gender-pill ${gCls}">${info.s}</span>
-          <span class="student-meta">${info.g}학년</span>
-          ${histTag}
+          ${Photos.avatarImg(name, info.s, 44)}
+          <div class="stu-id">
+            <div class="stu-line1"><span class="student-name">${escapeHtml(name)}</span>${specialTag(name, SELECTED_CELL)}</div>
+            <div class="stu-line2"><span class="gender-pill ${gCls}">${info.s}</span><span class="student-meta">${info.g}학년</span>${histTag}</div>
+          </div>
           ${cumBadge}
         </div>
         <div class="status-row">
-          <button class="status-btn full ${rec.status==='full'?'active':''}" onclick="setStatus('${name}','full')">● 전참</button>
-          <button class="status-btn partial ${rec.status==='partial'?'active':''}" onclick="setStatus('${name}','partial')">◐ 부분</button>
-          <button class="status-btn absent ${rec.status==='absent'?'active':''}" onclick="setStatus('${name}','absent')">○ 불참</button>
+          <button class="status-btn full ${rec.status==='full'?'active':''}" onclick="setStatus('${name}','full')">전참</button>
+          <button class="status-btn partial ${rec.status==='partial'?'active':''}" onclick="setStatus('${name}','partial')">부분</button>
+          <button class="status-btn absent ${rec.status==='absent'?'active':''}" onclick="setStatus('${name}','absent')">불참</button>
         </div>
         <textarea class="note-input" placeholder="결석 사유·메모 (선택)" oninput="setNote('${name}', this.value)">${escapeHtml(rec.note||'')}</textarea>
         ${rec.status==='absent' || rec.status==='partial' ? '' : ''}
@@ -910,11 +684,11 @@ function renderSummary() {
     else pending++;
   });
   document.getElementById('summary').innerHTML = `
-    <span class="stat"><span class="stat-num">${students.length}</span>명</span>
-    <span class="stat"><span class="stat-num ok">${full}</span>전참</span>
-    <span class="stat"><span class="stat-num partial">${partial}</span>부분</span>
-    <span class="stat"><span class="stat-num miss">${absent}</span>불참</span>
-    ${pending > 0 ? `<span class="stat"><span class="stat-num pending">${pending}</span>미입력</span>` : ''}
+    <span class="stat">전체 <span class="stat-num">${students.length}</span></span>
+    <span class="stat">전참 <span class="stat-num ok">${full}</span></span>
+    <span class="stat">부분 <span class="stat-num partial">${partial}</span></span>
+    <span class="stat">불참 <span class="stat-num miss">${absent}</span></span>
+    ${pending > 0 ? `<span class="stat">미입력 <span class="stat-num pending">${pending}</span></span>` : ''}
   `;
 }
 
@@ -927,24 +701,24 @@ async function saveAttendance() {
     const rec = (ATTENDANCE[week] || {})[student]; if (!rec) return;
     records.push({ cell: STUDENT_TO_CELL[student] || (MY && MY.cell) || '', week: week, student: student, status: rec.status || '', note: rec.note || '', teacher: MY ? MY.name : '' });
   });
-  if (!records.length) { showToast('💾 저장됨'); return; }
-  showToast('💾 저장 중…');
+  if (!records.length) { showToast('저장했어요'); return; }
+  showToast('저장 중…');
   try {
     await Hub.saveAttendance(records);
     DIRTY.clear();
-    showToast('✅ 저장 완료 — 전체 공유됨');
+    showToast('저장했어요. 다른 선생님도 볼 수 있어요');
   } catch (e) {
     console.error(e);
-    showToast('⚠️ 브라우저에는 저장됨 / 공유 실패 — 인터넷 확인 후 다시 저장');
+    showToast('이 기기에만 저장됐어요. 인터넷 확인 후 다시 저장해 주세요');
   }
 }
 
 function resetAll() {
-  if (!confirm('이번 주차 입력을 모두 지우시겠습니까?')) return;
+  if (!confirm('이번 주 입력을 모두 지울까요?')) return;
   delete ATTENDANCE[CURRENT_WEEK];
   persistAttendance();
   renderStudents();
-  showToast('이번 주차 입력 삭제');
+  showToast('이번 주 입력을 지웠어요');
 }
 
 function showToast(msg) {
@@ -964,20 +738,21 @@ function escapeHtml(s) {
 async function showApp() {
   document.getElementById('gate-root').style.display = 'none';
   document.getElementById('app-root').style.display = '';
+  if (window.RunnersNav) { RunnersNav.setUser({ name: MY.name, admin: !!MY.admin }); RunnersNav.onLogout = logout; }
   document.getElementById('my-name').textContent = MY.name + ' 선생님';
   Hub.logAccess(MY.name, 'attendance');
   if (MY.cell) {
     document.getElementById('my-cell-badge').textContent = MY.cell + ' · ' + MY.role;
   }
   if (!MY.cell || !CELL_STUDENTS[MY.cell]) {
-    document.querySelector('.container .week-bar').style.display = 'none';
+    document.querySelector('.week-bar').style.display = 'none';
     document.getElementById('summary').style.display = 'none';
     document.querySelector('.save-bar').style.display = 'none';
     document.getElementById('student-list').innerHTML = `
       <div class="no-class">
-        <div class="icon">👑</div>
-        담당 셀이 없습니다 (관리자·헬퍼 역할).<br><br>
-        <a href="dashboard.html">🏠 Home으로 →</a>
+        <b>담당 반이 없어요</b>
+        관리자·헬퍼 역할은 출석 입력 대상이 아니에요.<br>
+        <a class="r-btn r-btn-soft" href="dashboard.html">홈으로</a>
       </div>
     `;
     return;
@@ -995,6 +770,15 @@ async function showApp() {
   } catch (e) { console.warn(e); }
 }
 
+function logout() {
+  localStorage.removeItem('mock_teacher');
+  // 접근 코드는 유지 (dashboard와 같은 방식)
+  MY = null;
+  document.getElementById('app-root').style.display = 'none';
+  document.getElementById('gate-root').style.display = '';
+  fillSelect();
+}
+
 function checkAutoLogin() {
   const pin = localStorage.getItem('access_pin');
   const name = localStorage.getItem('mock_teacher');
@@ -1010,75 +794,6 @@ function checkAutoLogin() {
 
 fillSelect();
 checkAutoLogin();
-</script>
-
-<script>
-/* 공통 페이지 네비게이션 — 모든 교사 페이지 연결 + 사진 등록 링크 (assignments 공개 페이지 제외) */
-(function () {
-  const KEY = 'runners2026@jesus';
-  const PRIMARY = [
-    ['dashboard.html', '🏠 Home', ''],
-    ['attendance.html', '📝 출석 입력', ''],
-    ['prayer.html', '🙏 학생상황·기도', ''],
-    ['students.html', '👤 학생 정보', ''],
-  ];
-  const GROUPS = [
-    { label: '운영', items: [
-      ['council.html', '🏛 국장단 포털', ''],
-      ['meeting-2027.html', '🗓 2027 교사총회', ''],
-      ['menu.html', '🍱 메뉴신청', ''],
-      ['2027-1/lineup-studio.html', '🧩 2027 1학기 라인업', ''],
-      ['lineup-studio.html', '🧩 2026 라인업 (기록)', ''],
-      ['term3.html', '🗳 새학기 편성', ''],
-    ] },
-    { label: '자료', items: [
-      ['lessons.html', '📖 공과공부', ''],
-      ['worship-duty.html', '⛪ 예배위원', ''],
-      ['teachers.html', '🗂 셀편성', '?key=' + KEY],
-      ['relations.html', '🕸 관계도', '?key=' + KEY],
-      ['attendance-overview.html', '📊 전체 출석현황', ''],
-      ['photos.html', '📸 사진 등록', ''],
-      ['outings.html', '🎒 아웃팅', ''],
-    ] },
-  ];
-  const ALL_ITEMS = PRIMARY.concat(GROUPS.flatMap(function (g) { return g.items; }));
-  const cur = location.pathname.split('/').pop() || 'dashboard.html';
-  const curItem = ALL_ITEMS.find(function (it) { return it[0] === cur; });
-  const curInGroup = GROUPS.some(function (g) { return g.items.some(function (it) { return it[0] === cur; }); });
-
-  function link(it, disabled) {
-    if (disabled && disabled.has(it[0])) return '';
-    return '<a class="site-nav-link' + (it[0] === cur ? ' active' : '') + '" href="' + it[0] + it[2] + '">' + it[1] + '</a>';
-  }
-  const nav = document.createElement('nav');
-  nav.className = 'site-nav';
-  function renderNav(disabled) {
-    const primaryHtml = PRIMARY.map(function (it) { return link(it, disabled); }).join('');
-    const moreLabel = curInGroup && curItem ? '📍 ' + curItem[1] : '더보기';
-    const groupsHtml = GROUPS.map(function (g) {
-      const itemsHtml = g.items.map(function (it) { return link(it, disabled); }).join('');
-      return itemsHtml ? '<div class="site-nav-group"><span class="site-nav-group-label">' + g.label + '</span>' + itemsHtml + '</div>' : '';
-    }).join('');
-    nav.innerHTML =
-      '<div class="site-nav-row">' + primaryHtml +
-        '<button type="button" class="site-nav-more' + (curInGroup ? ' active' : '') + '" id="site-nav-more-btn">' + moreLabel + ' <span class="site-nav-caret">▾</span></button>' +
-      '</div>' +
-      '<div class="site-nav-panel" id="site-nav-panel">' + groupsHtml + '</div>';
-    const btn = nav.querySelector('#site-nav-more-btn');
-    if (btn) btn.addEventListener('click', function () { nav.querySelector('#site-nav-panel').classList.toggle('show'); });
-  }
-  renderNav(null);
-  fetch('https://hycwzggbgnimuuhporwf.supabase.co/rest/v1/nav_settings?select=key&enabled=eq.false', { headers: { apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg' } })
-    .then(function (r) { return r.ok ? r.json() : []; })
-    .then(function (rows) { const d = new Set((rows || []).map(function (r) { return r.key; })); if (d.size) renderNav(d); })
-    .catch(function () {});
-  const style = document.createElement('style');
-  style.textContent = '.site-nav{background:rgba(12,16,24,.96);border-bottom:1px solid rgba(167,139,250,.22)}.site-nav-row{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:9px 14px;scrollbar-width:thin}.site-nav-row::-webkit-scrollbar{height:4px}.site-nav-link{flex-shrink:0;white-space:nowrap;text-decoration:none;font-size:12.5px;font-weight:700;color:#cbd5e1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;font-family:inherit}.site-nav-link:hover{background:rgba(167,139,250,.15);border-color:#a78bfa;color:#fff}.site-nav-link.active{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border-color:#a78bfa}.site-nav-more{flex-shrink:0;white-space:nowrap;margin-left:auto;cursor:pointer;font-size:12.5px;font-weight:700;color:#fcd34d;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);border-radius:999px;padding:6px 12px;font-family:inherit}.site-nav-more:hover{background:rgba(245,158,11,.22)}.site-nav-more.active{background:rgba(167,139,250,.18);color:#c4b5fd;border-color:#a78bfa}.site-nav-caret{font-size:10px}.site-nav-panel{display:none;flex-wrap:wrap;gap:14px;padding:10px 14px;border-top:1px solid rgba(255,255,255,.08)}.site-nav-panel.show{display:flex}.site-nav-group{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.site-nav-group-label{font-size:11px;color:#64748b;margin-right:2px;white-space:nowrap}';
-  document.head.appendChild(style);
-  const header = document.querySelector('header');
-  if (header) header.insertAdjacentElement('afterend', nav);
-  else document.body.insertBefore(nav, document.body.firstChild);
-})();
 </script>
 </body>
 </html>

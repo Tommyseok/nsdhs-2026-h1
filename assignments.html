@@ -4,755 +4,189 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" type="image/svg+xml" href="logo-runner.svg">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="내수동 경주자 2026">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#F2F4F1">
 <title>Runners 2026 · 편성표 (공개용)</title>
+<link rel="stylesheet" href="assets/runners.css?v=3">
 <style>
-  :root {
-    --bg: #0b0f17;
-    --card: #111827;
-    --border: #1f2937;
-    --text: #e5e7eb;
-    --muted: #94a3b8;
-    --accent: #a78bfa;
-    --homeroom: #fbbf24;
-    --sub: #38bdf8;
-    --grade1: #fbbf24; /* 1학년 노랑 */
-    --grade2: #60a5fa; /* 2학년 파랑 */
-    --grade3: #34d399; /* 3학년 초록 */
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "맑은 고딕", "Malgun Gothic", sans-serif;
-    line-height: 1.5;
-    font-size: 15px;
-  }
-  .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  /* ---------- 머리말 ---------- */
+  .pg-head { padding: calc(18px + env(safe-area-inset-top)) 0 14px; }
+  .pg-top { display: flex; align-items: center; gap: 10px; }
+  .pg-brand { display: flex; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 700; color: var(--r-muted); }
+  .pg-brand .r-lane { width: 30px; height: 30px; }
+  .print-btn { margin-left: auto; padding: 9px 14px; font-size: 13px; background: var(--r-card); }
+  .pg-head h1 { margin: 16px 0 6px; font-size: 26px; font-weight: 800; letter-spacing: -.04em; line-height: 1.3; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .badge-public { font-size: 12px; padding: 3px 9px; border-radius: 9px; }
+  .pg-sub { color: var(--r-muted); font-size: 14px; font-weight: 600; }
 
-  header {
-    background: linear-gradient(135deg, #1e1b3a 0%, #312e81 100%);
-    padding: 24px 0;
-    border-bottom: 2px solid var(--accent);
-  }
-  header h1 {
-    margin: 0;
-    font-size: 22px;
-    color: #f1f5f9;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  header .badge-public {
-    background: #059669;
-    color: #fff;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 999px;
-    letter-spacing: 0.3px;
-  }
-  header .subtitle {
-    color: #c4b5fd;
-    font-size: 13px;
-    margin-top: 6px;
-  }
-  header .notice {
-    color: #d1d5db;
-    font-size: 12px;
-    margin-top: 10px;
-    background: rgba(255,255,255,.05);
-    padding: 8px 12px;
-    border-radius: 6px;
-    border-left: 3px solid #34d399;
-  }
+  /* ---------- 안내 · 범례 ---------- */
+  .pg-info { display: grid; gap: 12px; margin-bottom: 14px; }
+  .notice { font-size: 13.5px; color: var(--r-ink2); }
+  .legend-box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+  .legend-box + .legend-box { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--r-line); }
+  .legend-title { flex-basis: 100%; font-size: 12.5px; font-weight: 700; color: var(--r-muted); }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+  .legend-desc { font-size: 12.5px; color: var(--r-muted); }
 
-  .family-section {
-    margin-top: 28px;
-    border: 3px solid #6d28d9;
-    border-radius: 14px;
-    padding: 16px;
-    /* 가족 배경: 진한 보라 톤 — 내부 카드와 확실한 대비 */
-    background: linear-gradient(180deg, rgba(91, 33, 182, 0.22) 0%, rgba(76, 29, 149, 0.16) 100%);
-    position: relative;
+  /* ---------- 대가족 ---------- */
+  #root { display: grid; gap: 14px; }
+  .family-section { background: var(--r-card); border-radius: var(--r-radius); padding: 18px 14px 14px; min-width: 0; }
+  .family-header { padding: 0 4px 14px; }
+  .family-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+  .family-icon { display: none; }
+  .family-name { font-size: 21px; font-weight: 800; letter-spacing: -.035em; }
+  .family-meta { font-size: 13px; color: var(--r-muted); font-weight: 600; }
+  .family-role-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 13.5px; }
+  .role-label { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 7px; }
+  .role-label.leader { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .role-label.helper { background: var(--r-sunken); color: var(--r-ink2); }
+  .role-name { font-weight: 700; }
+  .role-note { color: var(--r-muted); font-size: 12.5px; }
+
+  /* ---------- 소그룹반 ---------- */
+  .cell-grid { display: grid; gap: 10px; }
+  .cell-card { background: var(--r-sunken); border-radius: 18px; padding: 14px; min-width: 0; }
+  .cell-head { display: grid; gap: 6px; padding-bottom: 12px; }
+  .cell-name { font-size: 19px; font-weight: 800; letter-spacing: -.03em; display: flex; align-items: center; gap: 8px; }
+  .cell-name .count { font-size: 12px; font-weight: 700; color: var(--r-muted); background: var(--r-card); padding: 2px 8px; border-radius: 99px; }
+  .teacher-row { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .teacher-row .label { flex: none; min-width: 38px; text-align: center; font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 7px; background: var(--r-card); color: var(--r-ink2); }
+  .teacher-row.homeroom .label { background: var(--r-accent); color: #fff; }
+  .teacher-row .name { font-weight: 700; }
+  .teacher-row .name.tba { color: var(--r-faint); font-weight: 600; }
+  .leader-badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 7px; background: var(--r-accent-soft); color: var(--r-accent-ink); }
+
+  .members-title { font-size: 12px; font-weight: 700; color: var(--r-muted); margin: 0 0 6px 2px; }
+  .member-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 6px; }
+  .member { background: var(--r-card); border-radius: 12px; padding: 8px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; transition: transform .16s var(--r-ease), box-shadow .2s; }
+  .member:active { transform: scale(.97); }
+  .member-name { flex-basis: 100%; font-weight: 700; font-size: 15px; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .member.has-label-new { box-shadow: inset 0 0 0 1.5px var(--r-accent); }
+  .member.has-label-rejoin { box-shadow: inset 0 0 0 1.5px var(--r-note); }
+  .member.has-label-urgent { box-shadow: inset 0 0 0 1.5px var(--r-warn); }
+
+  .gender, .grade-pill, .att-pill, .member-label { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; white-space: nowrap; line-height: 1.5; }
+  .gender.male { background: #E6EEF8; color: #3D5F8F; }
+  .gender.female { background: #FBE9EE; color: #A8436A; }
+  .grade-pill { background: var(--r-sunken); color: var(--r-ink2); }
+  .g3 { background: var(--r-ink); color: #fff; }
+  .att-pill { font-variant-numeric: tabular-nums; }
+  .att-excellent { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .att-good { background: #EAF5EF; color: #2F7A52; }
+  .att-warn { background: var(--r-note-soft); color: var(--r-note); }
+  .att-poor { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .att-absent { background: var(--r-sunken); color: var(--r-faint); }
+  .att-new { background: #E6EEF8; color: #3D5F8F; }
+  .member-label.new { background: var(--r-accent); color: #fff; }
+  .member-label.rejoin { background: var(--r-note-soft); color: var(--r-note); }
+  .member-label.urgent { background: var(--r-warn-soft); color: var(--r-warn-ink); white-space: normal; }
+  .member .member-label { flex-basis: auto; }
+
+  /* ---------- 더 보고 싶은 친구들 ---------- */
+  .special-card { margin-top: 10px; background: var(--r-note-soft); border-radius: 18px; padding: 14px; }
+  .special-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .special-tag { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; padding: 2px 7px; border-radius: 6px; background: var(--r-card); color: var(--r-note); }
+  .special-name { font-size: 17px; font-weight: 800; letter-spacing: -.03em; }
+  .special-meta { font-size: 12.5px; color: var(--r-muted); font-weight: 600; }
+  .special-note { font-size: 13px; color: var(--r-ink2); margin: 6px 0 10px; }
+
+  /* ---------- 바닥글 ---------- */
+  footer.r-foot { text-align: center; padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+  footer .church { font-weight: 700; color: var(--r-muted); }
+
+  @media (min-width: 640px) {
+    .cell-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .family-section { padding: 22px 18px 18px; }
   }
-  .family-section::before {
-    content: '';
-    position: absolute;
-    inset: 5px;
-    border: 1px solid rgba(167, 139, 250, 0.30);
-    border-radius: 10px;
-    pointer-events: none;
-  }
-  .family-header {
-    padding: 12px 16px;
-    background: #2e1065;
-    border-left: 4px solid var(--accent);
-    border-radius: 8px;
-    margin-bottom: 14px;
-    position: relative;
-    z-index: 1;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-  }
-  .family-header .family-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .family-header .family-icon {
-    font-size: 20px;
-  }
-  .family-header .family-name {
-    font-size: 17px;
-    font-weight: 800;
-    color: #f1f5f9;
-    letter-spacing: 0.3px;
-  }
-  .family-header .family-meta {
-    margin-left: auto;
-    font-size: 12px;
-    color: var(--muted);
-    font-weight: 500;
-  }
-  .family-role-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 8px;
-    font-size: 13px;
-  }
-  .family-role-row .role-label {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.3px;
-    padding: 3px 8px;
-    border-radius: 4px;
-    color: #0b0f17;
-    flex-shrink: 0;
-  }
-  .family-role-row .role-label.leader { background: #f97316; }
-  .family-role-row .role-label.helper { background: #14b8a6; }
-  .family-role-row .role-name {
-    font-weight: 700;
-    color: #f1f5f9;
-  }
-  .family-role-row .role-note {
-    font-size: 11px;
-    color: var(--muted);
-    font-weight: 500;
-  }
-  .leader-badge {
-    margin-left: 6px;
-    font-size: 10px;
-    font-weight: 700;
-    color: #fff;
-    background: #f97316;
-    padding: 2px 6px;
-    border-radius: 4px;
-    letter-spacing: 0.3px;
-  }
-  .cell-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-    gap: 16px;
-    position: relative;
-    z-index: 1;
-  }
-  .special-card {
-    /* 솔리드 다크 + 주황 톤 — 가족 보라 배경 위에서 별도 카드로 부각 */
-    background: linear-gradient(180deg, #1c1410 0%, #1a0f08 100%);
-    border: 1px dashed rgba(251,146,60,.55);
-    border-radius: 12px;
-    padding: 14px 16px;
-    margin-top: 12px;
-    position: relative;
-    z-index: 1;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-  }
-  .special-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding-bottom: 10px;
-    margin-bottom: 10px;
-    border-bottom: 1px dashed rgba(251,146,60,.4);
-  }
-  .special-name {
-    font-size: 15px;
-    font-weight: 800;
-    color: #fdba74;
-    letter-spacing: 0.3px;
-  }
-  .special-tag {
-    font-size: 10px;
-    font-weight: 700;
-    color: #0b0f17;
-    background: #fb923c;
-    padding: 2px 7px;
-    border-radius: 4px;
-    letter-spacing: 0.3px;
-  }
-  .special-meta {
-    margin-left: auto;
-    font-size: 12px;
-    color: var(--muted);
-    font-weight: 500;
-  }
-  .special-note {
-    font-size: 11px;
-    color: var(--muted);
-    margin-bottom: 8px;
-    font-style: italic;
-  }
-  .cell-card {
-    /* 솔리드 다크 — 가족 보라 배경 위에서 확실히 부각 */
-    background: #0f172a;
-    border: 1px solid rgba(167, 139, 250, 0.35);
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.2);
-  }
-  .cell-card .cell-head {
-    padding: 14px 16px 10px;
-    border-bottom: 1px solid var(--border);
-  }
-  .cell-name {
-    font-size: 18px;
-    font-weight: 800;
-    color: #f1f5f9;
-    letter-spacing: 0.3px;
-  }
-  .cell-name .count {
-    font-weight: 400;
-    color: var(--muted);
-    font-size: 14px;
-    margin-left: 6px;
+  @media (min-width: 880px) {
+    .pg-head { padding-top: 28px; }
+    .pg-head h1 { font-size: 32px; }
+    .pg-info { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; }
+    .family-section { padding: 24px 22px 22px; }
   }
 
-  .teacher-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 10px;
-    padding: 8px 10px;
-    border-radius: 8px;
-    font-size: 14px;
-  }
-  .teacher-row.homeroom {
-    background: rgba(251,191,36,.10);
-    border-left: 3px solid var(--homeroom);
-  }
-  .teacher-row.sub {
-    background: rgba(56,189,248,.10);
-    border-left: 3px solid var(--sub);
-    margin-top: 6px;
-  }
-  .teacher-row .label {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    color: #0b0f17;
-    flex-shrink: 0;
-  }
-  .teacher-row.homeroom .label { background: var(--homeroom); }
-  .teacher-row.sub .label { background: var(--sub); }
-  .teacher-row .name {
-    font-weight: 700;
-    color: #f1f5f9;
-  }
-  .teacher-row .name.tba {
-    color: var(--muted);
-    font-weight: 500;
-    font-style: italic;
-  }
-
-  .members {
-    padding: 12px 16px 16px;
-  }
-  .members-title {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--muted);
-    letter-spacing: 0.5px;
-    margin-bottom: 8px;
-  }
-  .member-list {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .member {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 10px;
-    background: #0f172a;
-    border: 1px solid #1e293b;
-    border-radius: 7px;
-  }
-  .member .member-name {
-    font-size: 14px;
-    font-weight: 600;
-    color: #f1f5f9;
-  }
-  .grade-pill {
-    margin-left: auto;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 999px;
-    color: #0b0f17;
-  }
-  .g1 { background: var(--grade1); }
-  .g2 { background: var(--grade2); }
-  .g3 { background: var(--grade3); }
-  .gender {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 2px 6px;
-    border-radius: 4px;
-  }
-  .gender.male {
-    color: #93c5fd;
-    background: rgba(96,165,250,.12);
-    border: 1px solid rgba(96,165,250,.35);
-  }
-  .gender.female {
-    color: #fbcfe8;
-    background: rgba(244,114,182,.12);
-    border: 1px solid rgba(244,114,182,.35);
-  }
-  .att-pill {
-    font-size: 10px;
-    font-weight: 700;
-    padding: 2px 6px;
-    border-radius: 4px;
-    margin-left: 4px;
-    white-space: nowrap;
-  }
-  .att-excellent { background: rgba(34,197,94,.15);  color: #86efac; border: 1px solid rgba(34,197,94,.45); }
-  .att-good      { background: rgba(132,204,22,.15); color: #bef264; border: 1px solid rgba(132,204,22,.45); }
-  .att-warn      { background: rgba(245,158,11,.15); color: #fcd34d; border: 1px solid rgba(245,158,11,.45); }
-  .att-poor      { background: rgba(249,115,22,.18); color: #fdba74; border: 1px solid rgba(249,115,22,.50); }
-  .att-absent    { background: rgba(239,68,68,.18);  color: #fca5a5; border: 1px solid rgba(239,68,68,.55); }
-  .att-new       { background: rgba(148,163,184,.18); color: #cbd5e1; border: 1px solid rgba(148,163,184,.40); }
-  .member-label {
-    font-size: 10px;
-    font-weight: 700;
-    padding: 2px 6px;
-    border-radius: 4px;
-    margin-left: 4px;
-    letter-spacing: 0.2px;
-    white-space: nowrap;
-  }
-  .member-label.new {
-    background: #065f46;
-    color: #d1fae5;
-    border: 1px solid #10b981;
-  }
-  .member-label.rejoin {
-    background: #78350f;
-    color: #fed7aa;
-    border: 1px solid #f59e0b;
-  }
-  .member-label.urgent {
-    background: #7f1d1d;
-    color: #fecaca;
-    border: 1px solid #ef4444;
-  }
-  .member.has-label-new { border-color: #10b981; }
-  .member.has-label-rejoin { border-color: #f59e0b; }
-  .member.has-label-urgent { border-color: #ef4444; }
-
-  /* 범례 박스 */
-  .legend-box {
-    margin: 14px 0 0;
-    padding: 10px 14px;
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 8px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    font-size: 12px;
-  }
-  .legend-box .legend-title {
-    font-weight: 700;
-    color: #cbd5e1;
-    font-size: 11px;
-    letter-spacing: 0.3px;
-    align-self: center;
-    margin-right: 4px;
-  }
-  .legend-box .legend-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: #cbd5e1;
-  }
-  .legend-box .legend-item .legend-desc {
-    font-size: 11px;
-    color: #94a3b8;
-  }
-
-  footer {
-    margin-top: 32px;
-    padding: 20px 0 28px;
-    text-align: center;
-    color: var(--muted);
-    font-size: 12px;
-    border-top: 1px solid var(--border);
-  }
-  footer .church { color: #c4b5fd; font-weight: 600; margin-bottom: 4px; }
-
-  @media (max-width: 480px) {
-    header h1 { font-size: 18px; }
-    .cell-name { font-size: 16px; }
-  }
-
-  /* ============================================ */
-  /* 프린트 버튼 (화면 전용)                      */
-  /* ============================================ */
-  .print-btn {
-    position: fixed; top: 14px; right: 14px; z-index: 1000;
-    background: linear-gradient(135deg,#7c3aed 0%,#a78bfa 100%);
-    color: #fff; border: none;
-    padding: 10px 16px; border-radius: 8px;
-    font-size: 13px; font-weight: 700; cursor: pointer;
-    box-shadow: 0 6px 16px rgba(124,58,237,.35);
-    display: inline-flex; align-items: center; gap: 6px;
-    font-family: inherit;
-  }
-  .print-btn:active { transform: scale(0.97); }
-
-  /* ============================================ */
-  /* 프린트 레이아웃 (A4 portrait, 1장)            */
-  /* ============================================ */
+  /* ---------- 인쇄 (A4 한 장, 대가족 2 × 2) ---------- */
   @media print {
     @page { size: A4 portrait; margin: 7mm; }
-
-    * {
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
-      color-adjust: exact !important;
-    }
-    .print-btn { display: none !important; }
-
-    body {
-      background: #fff !important;
-      color: #111 !important;
-      font-size: 8pt;
-      line-height: 1.25;
-      padding: 0 !important;
-      margin: 0 !important;
-    }
-
-    /* 화면용 헤더 → 프린트용 1줄 타이틀 */
-    header {
-      background: #fff !important;
-      border-bottom: 1.5pt solid #6b21a8 !important;
-      padding: 0 0 2mm 0 !important;
-      margin-bottom: 3mm !important;
-    }
-    header .container { padding: 0 !important; max-width: none !important; }
-    header h1 {
-      font-size: 13pt !important;
-      color: #111 !important;
-      margin: 0 !important;
-      gap: 6px !important;
-    }
-    header .badge-public {
-      font-size: 7pt !important;
-      background: #059669 !important;
-      padding: 1.5px 6px !important;
-    }
-    header .subtitle {
-      font-size: 8pt !important;
-      color: #444 !important;
-      margin-top: 1mm !important;
-    }
-    header .notice { display: none !important; }
-
-    .container {
-      max-width: none !important;
-      padding: 0 !important;
-      margin: 0 !important;
-    }
-
-    /* 4개 대가족 → 2 × 2 그리드 */
-    #root {
-      display: grid !important;
-      grid-template-columns: repeat(2, 1fr) !important;
-      gap: 2.5mm !important;
-    }
-
-    .family-section {
-      margin-top: 0 !important;
-      page-break-inside: avoid;
-      break-inside: avoid;
-      border: 1.2pt solid #4c1d95 !important;
-      border-radius: 1.5mm !important;
-      padding: 2mm !important;
-      background: #faf5ff !important;
-    }
-    .family-section::before {
-      inset: 0.8mm !important;
-      border: 0.3pt solid #c4b5fd !important;
-      border-radius: 1mm !important;
-    }
-
-    /* 대가족 헤더 */
-    .family-header {
-      background: #f5f3ff !important;
-      border-left: 2pt solid #6b21a8 !important;
-      padding: 1.5mm 2mm !important;
-      margin-bottom: 1.5mm !important;
-      border-radius: 1mm !important;
-    }
-    .family-title { gap: 4px !important; flex-wrap: wrap !important; }
-    .family-icon { font-size: 8pt !important; }
-    .family-name {
-      font-size: 9pt !important;
-      color: #111 !important;
-      letter-spacing: 0 !important;
-    }
-    .family-meta {
-      font-size: 6.5pt !important;
-      color: #555 !important;
-      margin-left: auto !important;
-    }
-    .family-role-row {
-      margin-top: 1mm !important;
-      gap: 3px !important;
-      font-size: 7.5pt !important;
-    }
-    .role-label {
-      font-size: 6pt !important;
-      padding: 0.3mm 1mm !important;
-      color: #000 !important;
-    }
-    .role-label.leader { background: #fb923c !important; }
-    .role-label.helper { background: #14b8a6 !important; }
-    .role-name { font-size: 7.5pt !important; color: #111 !important; font-weight: 700 !important; }
-    .role-note { font-size: 6.5pt !important; color: #666 !important; }
-
-    /* 소그룹반 카드 — 한 컬럼 안에 세로 스택 */
-    .cell-grid {
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 1.5mm !important;
-    }
-    .cell-card {
-      background: rgba(255,255,255,.6) !important;
-      border: 0.4pt solid #c4b5fd !important;
-      border-radius: 1mm !important;
-      padding: 1.5mm !important;
-      page-break-inside: avoid;
-      break-inside: avoid;
-    }
-    .cell-head {
-      padding: 0 !important;
-      border-bottom: 0.5pt dotted #e5e7eb !important;
-      padding-bottom: 1mm !important;
-      margin-bottom: 1mm !important;
-    }
-    .cell-name {
-      font-size: 8.5pt !important;
-      color: #111 !important;
-      font-weight: 800 !important;
-      letter-spacing: 0 !important;
-      margin-bottom: 1mm !important;
-    }
-    .cell-name .count { font-size: 6.5pt !important; margin-left: 3px !important; }
-
-    /* 담임/부담임 → 인라인 */
-    .teacher-row {
-      background: transparent !important;
-      border: none !important;
-      padding: 0 !important;
-      margin: 0.3mm 0 !important;
-      gap: 3px !important;
-      font-size: 7.5pt !important;
-    }
-    .teacher-row.homeroom .label {
-      background: #fde68a !important;
-      color: #78350f !important;
-    }
-    .teacher-row.sub .label {
-      background: #bae6fd !important;
-      color: #0c4a6e !important;
-    }
-    .teacher-row .label {
-      font-size: 6pt !important;
-      padding: 0.2mm 1.2mm !important;
-      letter-spacing: 0 !important;
-    }
-    .teacher-row .name {
-      font-size: 7.5pt !important;
-      color: #111 !important;
-      font-weight: 700 !important;
-    }
-    .teacher-row .name.tba { color: #9ca3af !important; font-weight: 400 !important; }
-    .leader-badge {
-      font-size: 5.5pt !important;
-      padding: 0.2mm 1mm !important;
-      background: #fb923c !important;
-      color: #000 !important;
-      margin-left: 2px !important;
-    }
-
-    /* 학생 명단 — 작은 칩 형태로 줄바꿈 자유롭게 */
-    .members { padding: 0 !important; margin-top: 1mm !important; }
-    .members-title { display: none !important; }
-    .member-list {
-      display: flex !important;
-      flex-direction: row !important;
-      flex-wrap: wrap !important;
-      gap: 1mm !important;
-    }
-    .member {
-      background: #fff !important;
-      border: 0.4pt solid #e5e7eb !important;
-      border-radius: 0.8mm !important;
-      padding: 0.3mm 1.2mm !important;
-      gap: 1mm !important;
-      font-size: 7pt !important;
-    }
-    .member-name { font-size: 7pt !important; color: #111 !important; font-weight: 600 !important; }
-    .gender {
-      font-size: 6pt !important;
-      padding: 0.2mm 1mm !important;
-      border-radius: 1mm !important;
-      font-weight: 700 !important;
-    }
-    .gender.male { background: #dbeafe !important; color: #1e3a8a !important; border: 0.3pt solid #3b82f6 !important; }
-    .gender.female { background: #fce7f3 !important; color: #831843 !important; border: 0.3pt solid #ec4899 !important; }
-
-    .att-pill {
-      font-size: 5.5pt !important;
-      padding: 0.2mm 1mm !important;
-      margin-left: 1mm !important;
-      border-width: 0.3pt !important;
-      font-weight: 700 !important;
-    }
-    .att-excellent { background: #d1fae5 !important; color: #064e3b !important; border-color: #10b981 !important; }
-    .att-good      { background: #ecfccb !important; color: #3f6212 !important; border-color: #84cc16 !important; }
-    .att-warn      { background: #fef3c7 !important; color: #78350f !important; border-color: #f59e0b !important; }
-    .att-poor      { background: #fed7aa !important; color: #7c2d12 !important; border-color: #f97316 !important; }
-    .att-absent    { background: #fecaca !important; color: #7f1d1d !important; border-color: #ef4444 !important; }
-    .att-new       { background: #e5e7eb !important; color: #374151 !important; border-color: #9ca3af !important; }
-    .grade-pill {
-      font-size: 5.5pt !important;
-      padding: 0.2mm 1mm !important;
-      margin-left: 0 !important;
-      color: #000 !important;
-      font-weight: 700 !important;
-    }
-    /* 학년 색은 유지 (인쇄 시 시각적 구분) */
-
-    .member-label {
-      font-size: 5.5pt !important;
-      padding: 0.2mm 1mm !important;
-      margin-left: 1mm !important;
-      border-width: 0.3pt !important;
-    }
-    .member-label.new { background: #d1fae5 !important; color: #064e3b !important; border-color: #10b981 !important; }
-    .member-label.rejoin { background: #fed7aa !important; color: #7c2d12 !important; border-color: #f59e0b !important; }
-    .member-label.urgent { background: #fecaca !important; color: #7f1d1d !important; border-color: #ef4444 !important; }
-    .legend-box {
-      background: #f9fafb !important;
-      border: 0.5pt solid #d1d5db !important;
-      padding: 1.5mm 2mm !important;
-      margin: 0 0 2mm 0 !important;
-      gap: 4mm !important;
-      font-size: 7pt !important;
-      border-radius: 1mm !important;
-    }
-    .legend-box .legend-title { font-size: 6.5pt !important; color: #111 !important; }
-    .legend-box .legend-item { gap: 3px !important; color: #333 !important; }
-    .legend-box .legend-desc { font-size: 6.5pt !important; color: #666 !important; }
-
-    /* Special 카드 */
-    .special-card {
-      background: rgba(255,237,213,.5) !important;
-      border: 0.4pt dashed #fdba74 !important;
-      border-radius: 1mm !important;
-      padding: 1.5mm !important;
-      margin-top: 1.5mm !important;
-      page-break-inside: avoid;
-      break-inside: avoid;
-    }
-    .special-head {
-      padding: 0 !important;
-      padding-bottom: 0.5mm !important;
-      margin-bottom: 1mm !important;
-      border-bottom: 0.4pt dashed #fed7aa !important;
-      gap: 3px !important;
-    }
-    .special-tag {
-      font-size: 5.5pt !important;
-      background: #fb923c !important;
-      color: #fff !important;
-      padding: 0.2mm 1.2mm !important;
-    }
-    .special-name {
-      font-size: 8pt !important;
-      color: #9a3412 !important;
-      letter-spacing: 0 !important;
-    }
-    .special-meta { font-size: 6.5pt !important; color: #666 !important; }
-    .special-note { display: none !important; }
-
-    footer { display: none !important; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; animation: none !important; }
+    .print-btn, .pg-brand, .pg-info .notice { display: none !important; }
+    body.r-body { background: #fff !important; font-size: 8pt; line-height: 1.25; min-height: 0; }
+    .r-wrap { max-width: none !important; padding: 0 !important; }
+    .pg-head { padding: 0 0 2mm !important; margin-bottom: 2mm; border-bottom: 1.2pt solid var(--r-accent); }
+    .pg-head h1 { font-size: 13pt !important; margin: 0 !important; }
+    .pg-sub { font-size: 8pt !important; }
+    .pg-info { display: block !important; margin-bottom: 2mm !important; }
+    .pg-info.r-tile { padding: 1.5mm 2mm !important; border-radius: 1.5mm !important; border: .4pt solid var(--r-line); }
+    .legend-box { gap: 1mm 3mm !important; }
+    .legend-box + .legend-box { margin-top: 1mm !important; padding-top: 1mm !important; }
+    .legend-title { flex-basis: auto !important; font-size: 7pt !important; }
+    .legend-desc { font-size: 6.5pt !important; }
+    #root { grid-template-columns: repeat(2, 1fr) !important; gap: 2.5mm !important; }
+    .family-section { padding: 2mm !important; border-radius: 1.5mm !important; border: .8pt solid var(--r-line); break-inside: avoid; page-break-inside: avoid; }
+    .family-header { padding: 0 0 1.5mm !important; }
+    .family-name { font-size: 10pt !important; }
+    .family-meta, .role-note { font-size: 7pt !important; }
+    .family-role-row { margin-top: .8mm !important; font-size: 7.5pt !important; }
+    .cell-grid { grid-template-columns: 1fr 1fr !important; gap: 1.5mm !important; }
+    .cell-card, .special-card { padding: 1.5mm !important; border-radius: 1mm !important; margin-top: 0; }
+    .special-card { margin-top: 1.5mm !important; }
+    .cell-head { gap: .6mm !important; padding-bottom: 1mm !important; }
+    .cell-name { font-size: 9pt !important; }
+    .teacher-row { font-size: 7.5pt !important; gap: 1.5mm !important; }
+    .members-title, .special-note { display: none !important; }
+    .member-list { grid-template-columns: 1fr 1fr !important; gap: .6mm !important; }
+    .member { padding: .6mm 1mm !important; border-radius: .8mm !important; gap: .6mm !important; }
+    .member-name { flex-basis: auto !important; font-size: 7.5pt !important; margin-right: .5mm; }
+    .gender, .grade-pill, .att-pill, .member-label, .role-label, .leader-badge, .teacher-row .label, .special-tag, .cell-name .count { font-size: 6pt !important; padding: 0 1mm !important; }
+    footer.r-foot { display: none !important; }
   }
 </style>
 </head>
-<body>
+<body class="r-body">
 
-<button class="print-btn" onclick="window.print()">🖨 프린트 / PDF 저장</button>
-
-<header>
-  <div class="container">
-    <h1>🌱 내수동 고등부 4학기 편성 <span class="badge-public">공개용</span></h1>
-    <div class="subtitle">2026년 4학기 · 4 대가족 · 10개 반(혼합 6 + 고3 4) · 총 85명 · 학생·학부모 공유용</div>
-    <div class="legend-box">
-      <span class="legend-title">📌 라벨</span>
-      <span class="legend-item"><span class="member-label new">🆕 새신자</span><span class="legend-desc">첫 출석</span></span>
-      <span class="legend-item"><span class="member-label rejoin">🔄 정규합류</span><span class="legend-desc">장결→정규</span></span>
-      <span class="legend-item"><span class="member-label urgent">🚨 선생님이 즉각 접촉하는 것 필요</span><span class="legend-desc">담당 사역자 직접 케어</span></span>
+<main class="r-wrap">
+  <header class="pg-head">
+    <div class="pg-top">
+      <div class="pg-brand"><span class="r-lane" aria-hidden="true"></span>내수동교회 고등부</div>
+      <button class="r-btn r-btn-soft print-btn" onclick="window.print()">인쇄 · PDF 저장</button>
     </div>
-    <div class="legend-box">
-      <span class="legend-title">📊 1학기 출석률</span>
-      <span class="legend-item"><span class="att-pill att-excellent">90~100%</span><span class="legend-desc">매우 우수</span></span>
-      <span class="legend-item"><span class="att-pill att-good">70~89%</span><span class="legend-desc">양호</span></span>
-      <span class="legend-item"><span class="att-pill att-warn">40~69%</span><span class="legend-desc">저조</span></span>
-      <span class="legend-item"><span class="att-pill att-poor">20~39%</span><span class="legend-desc">위험</span></span>
-      <span class="legend-item"><span class="att-pill att-absent">0~19%</span><span class="legend-desc">장결</span></span>
-      <span class="legend-item"><span class="att-pill att-new">신규</span><span class="legend-desc">새 학생</span></span>
-    </div>
-    <div class="notice">
-      이 페이지는 학생들에게 셀 편성을 안내하기 위한 공개용 페이지입니다. 자유롭게 공유 가능합니다.
-    </div>
-  </div>
-</header>
+    <h1>4학기 편성표 <span class="r-tag r-tag-ok badge-public">공개용</span></h1>
+    <div class="pg-sub subtitle">2026년 4학기 · 4 대가족 · 10개 반(혼합 6 + 고3 4) · 총 85명</div>
+  </header>
 
-<div class="container" id="root"></div>
+  <section class="r-tile pg-info">
+    <div class="notice">학생과 학부모에게 반 편성을 알려 드리는 페이지입니다. 자유롭게 공유해도 됩니다.</div>
+    <div>
+      <div class="legend-box">
+        <span class="legend-title">라벨</span>
+        <span class="legend-item"><span class="member-label new">새신자</span><span class="legend-desc">첫 출석</span></span>
+        <span class="legend-item"><span class="member-label rejoin">정규합류</span><span class="legend-desc">장결→정규</span></span>
+        <span class="legend-item"><span class="member-label urgent">선생님이 즉각 접촉하는 것 필요</span><span class="legend-desc">담당 사역자 직접 케어</span></span>
+      </div>
+      <div class="legend-box">
+        <span class="legend-title">1학기 출석률</span>
+        <span class="legend-item"><span class="att-pill att-excellent">90~100%</span><span class="legend-desc">매우 우수</span></span>
+        <span class="legend-item"><span class="att-pill att-good">70~89%</span><span class="legend-desc">양호</span></span>
+        <span class="legend-item"><span class="att-pill att-warn">40~69%</span><span class="legend-desc">저조</span></span>
+        <span class="legend-item"><span class="att-pill att-poor">20~39%</span><span class="legend-desc">위험</span></span>
+        <span class="legend-item"><span class="att-pill att-absent">0~19%</span><span class="legend-desc">장결</span></span>
+        <span class="legend-item"><span class="att-pill att-new">신규</span><span class="legend-desc">새 학생</span></span>
+      </div>
+    </div>
+  </section>
 
-<footer>
-  <div class="church">내수동교회 고등부</div>
-  <div>2026년 4학기 (9월~) 편성 · 공개 v2</div>
-</footer>
+  <div id="root"></div>
+
+  <footer class="r-foot">
+    <div class="church">내수동교회 고등부</div>
+    <div>2026년 4학기 (9월~) 편성 · 공개 v2</div>
+  </footer>
+</main>
 
 <script>
 /* ========== 소그룹반별 담임 (확정) ========== */
@@ -785,9 +219,9 @@ const SUB_TEACHERS = {
 
 /* ========== 학생 라벨 정의 ========== */
 const LABELS = {
-  new:     { text: '🆕 새신자',    title: '첫 출석한 신규 학생' },
-  rejoin:  { text: '🔄 정규합류',  title: '장결자에서 정규 셀로 전환' },
-  urgent:  { text: '🚨 선생님이 즉각 접촉하는 것 필요',  title: '담당 사역자 직접 케어 필요' },
+  new:     { text: '새신자',    title: '첫 출석한 신규 학생' },
+  rejoin:  { text: '정규합류',  title: '장결자에서 정규 셀로 전환' },
+  urgent:  { text: '선생님이 즉각 접촉하는 것 필요',  title: '담당 사역자 직접 케어 필요' },
 };
 
 /* ========== 학생 출석률 (1학기 6/21 기준, %) — null은 신규 ========== */
@@ -964,7 +398,7 @@ function cellHtml(cell, familyId) {
         <div class="teacher-row homeroom">
           <span class="label">${isG3 ? '담임' : '교사1'}</span>
           ${homeroom
-            ? `<span class="name">${escapeHtml(homeroom)}</span>${isLeaderCell ? '<span class="leader-badge">🌟 대가족장</span>' : ''}`
+            ? `<span class="name">${escapeHtml(homeroom)}</span>${isLeaderCell ? '<span class="leader-badge">대가족장</span>' : ''}`
             : `<span class="name tba">미정</span>`}
         </div>
         ${isG3 ? '' : `
@@ -996,7 +430,7 @@ function specialHtml(special) {
         <span class="special-name">${escapeHtml(special.name)}</span>
         <span class="special-meta">${special.students.length}명</span>
       </div>
-      <div class="special-note">대가족 선생님들이 더 자주 연락하며 함께 달려가는 친구들 :)</div>
+      <div class="special-note">대가족 선생님들이 더 자주 연락할 친구들입니다.</div>
       <div class="member-list">${sorted.map(memberHtml).join('')}</div>
     </div>
   `;
@@ -1016,20 +450,19 @@ function familyHtml(family) {
     <section class="family-section">
       <div class="family-header">
         <div class="family-title">
-          <span class="family-icon">👨‍👩‍👧‍👦</span>
           <span class="family-name">${escapeHtml(family.name)}</span>
           <span class="family-meta">${metaParts.join(' · ')}</span>
         </div>
         ${leader ? `
           <div class="family-role-row">
-            <span class="role-label leader">🌟 대가족장</span>
+            <span class="role-label leader">대가족장</span>
             <span class="role-name">${escapeHtml(leader.name)}</span>
             <span class="role-note">(${escapeHtml(leader.from)} ${leader.from.startsWith('고3') ? '담임' : '교사'} 겸임)</span>
           </div>
         ` : ''}
         ${helper ? `
           <div class="family-role-row">
-            <span class="role-label helper">🤝 헬퍼</span>
+            <span class="role-label helper">헬퍼</span>
             <span class="role-name">${escapeHtml(helper)}</span>
             <span class="role-note">(대가족반 공통)</span>
           </div>

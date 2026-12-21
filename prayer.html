@@ -5,575 +5,282 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="googlebot" content="noindex, nofollow">
-<link rel="icon" type="image/svg+xml" href="logo-runner.svg">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="내수동 경주자 2026">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · 학생상황·기도</title>
+<link rel="stylesheet" href="assets/runners.css?v=3">
 <style>
-  :root {
-    --bg: #0b0f17; --card: #1e293b; --border: #334155;
-    --text: #e5e7eb; --muted: #94a3b8;
-    --accent: #a78bfa; --accent2: #7c3aed;
-    --ok: #10b981; --warn: #f59e0b; --danger: #ef4444; --share: #ec4899;
-    --teacher: #38bdf8; --family: #c084fc;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { overscroll-behavior-y: none; }
-  body {
-    margin: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    background: linear-gradient(180deg, #0b0f17 0%, #0a0d14 100%);
-    color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "맑은 고딕", "Malgun Gothic", sans-serif;
-    line-height: 1.55; font-size: 15px; min-height: 100vh;
-  }
-  .container { max-width: 720px; margin: 0 auto; padding: 16px; }
+  /* 학생상황·기도 전용 */
+  .p-head { padding: 8px 0 14px; }
+  .p-head h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.04em; line-height: 1.3; }
+  .p-sub { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; color: var(--r-muted); font-weight: 600; }
+  .p-sub .r-tag:empty { display: none; }
 
-  /* Gate */
-  .gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, #0b0f17 0%, #1e1b3a 100%); }
-  .gate-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 30px 26px; max-width: 380px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.5); text-align: center; }
-  .gate-card .lock { font-size: 44px; margin-bottom: 14px; }
-  .gate-card h1 { margin: 0 0 6px; font-size: 18px; color: #f1f5f9; }
-  .gate-card .gate-sub { margin: 0 0 22px; font-size: 13px; color: var(--muted); }
-  .gate-card input, .gate-card select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 15px; font-family: inherit; margin-bottom: 12px; text-align: center; }
-  .gate-card button { width: 100%; background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%); color: #fff; border: none; border-radius: 8px; padding: 13px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
-  .gate-card .gate-err { color: #fca5a5; font-size: 12px; margin-top: 10px; min-height: 16px; }
+  /* 탭 */
+  .tab-bar { display: flex; gap: 4px; background: var(--r-card); padding: 4px; border-radius: 16px; margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
+  .tab-bar::-webkit-scrollbar { display: none; }
+  .tab-btn { flex: 1 0 auto; border: 0; background: none; padding: 10px 12px; border-radius: 12px; font-weight: 700; font-size: 14px; color: var(--r-muted); cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
+  .tab-btn:hover { color: var(--r-ink); }
+  .tab-btn.active { background: var(--r-ink); color: #fff; }
 
-  /* Header */
-  header {
-    background: linear-gradient(135deg, #1e1b3a 0%, #312e81 100%);
-    padding: 14px 0; border-bottom: 2px solid var(--accent);
-    position: sticky; top: 0; z-index: 100;
-  }
-  header h1 { margin: 0; font-size: 17px; color: #f1f5f9; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  header h1 .my-cell {
-    background: rgba(167,139,250,.2); color: #c4b5fd;
-    font-size: 12px; padding: 3px 10px; border-radius: 999px;
-    border: 1px solid rgba(167,139,250,.4); font-weight: 700;
-  }
-  header h1 .my-fam {
-    background: rgba(192,132,252,.2); color: var(--family);
-    font-size: 11px; padding: 3px 10px; border-radius: 999px;
-    border: 1px solid rgba(192,132,252,.4); font-weight: 700;
-  }
-  .back-link {
-    color: #cbd5e1; text-decoration: none;
-    background: rgba(255,255,255,.06); padding: 6px 12px;
-    border-radius: 999px; font-size: 12px; font-weight: 700;
-    border: 1px solid rgba(255,255,255,.12);
-  }
+  /* 배치: 모바일 1단, PC 2단(입력 왼쪽 · 목록 오른쪽) */
+  .p-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+  .p-main { min-width: 0; }
 
-  /* Tabs */
-  .tab-bar {
-    display: flex; gap: 4px; margin-top: 14px;
-    background: var(--card); border: 1px solid var(--border);
-    padding: 4px; border-radius: 12px; overflow-x: auto;
-  }
-  .tab-btn {
-    flex: 1; min-width: 100px; background: transparent;
-    border: none; color: var(--muted); padding: 10px 8px;
-    border-radius: 9px; font-size: 12.5px; font-weight: 700;
-    cursor: pointer; font-family: inherit; white-space: nowrap;
-  }
-  .tab-btn.active {
-    background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%);
-    color: #fff; box-shadow: 0 4px 10px rgba(124,58,237,.4);
-  }
+  /* 입력 카드 */
+  .new-prayer .r-tile-h { margin-bottom: 14px; }
+  .type-row { display: flex; gap: 4px; background: var(--r-sunken); padding: 4px; border-radius: 14px; }
+  .type-btn { flex: 1; border: 0; background: none; padding: 9px 8px; border-radius: 10px; font-weight: 700; font-size: 13.5px; color: var(--r-muted); cursor: pointer; transition: background .2s, color .2s; }
+  .type-btn.active { background: var(--r-card); color: var(--r-ink); box-shadow: 0 1px 3px rgba(24, 32, 27, .14); }
+  .r-textarea { min-height: 96px; resize: vertical; line-height: 1.55; }
 
-  /* New prayer form */
-  .new-prayer {
-    margin-top: 16px; background: var(--card);
-    border: 1px solid var(--border); border-radius: 12px; padding: 16px;
-  }
-  .new-prayer h2 {
-    margin: 0 0 12px; font-size: 15px; font-weight: 800; color: #f1f5f9;
-    display: flex; align-items: center; gap: 6px;
-  }
-  .form-row { margin-bottom: 10px; }
-  .form-label {
-    display: block; font-size: 11px; color: var(--muted);
-    font-weight: 700; margin-bottom: 4px; letter-spacing: 0.3px;
-  }
-  .type-row {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-  }
-  .type-btn {
-    background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.1);
-    color: #cbd5e1; padding: 10px; border-radius: 8px;
-    font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit;
-  }
-  .type-btn.active {
-    background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%);
-    color: #fff; border-color: var(--accent);
-  }
-  .form-row select, .form-row textarea {
-    width: 100%; background: var(--bg); color: var(--text);
-    border: 1px solid var(--border); border-radius: 8px;
-    padding: 10px 12px; font-size: 14px; font-family: inherit; resize: vertical;
-  }
-  .form-row textarea { min-height: 80px; }
-  .toggle-row {
-    display: flex; gap: 8px; align-items: center;
-    background: var(--bg); border: 1px solid var(--border);
-    border-radius: 8px; padding: 10px 12px; cursor: pointer;
-  }
-  .toggle-row input[type=checkbox] { width: auto; margin: 0; }
-  .toggle-row .toggle-text { flex: 1; font-size: 13.5px; color: var(--text); }
-  .toggle-row .toggle-text .toggle-hint {
-    display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px;
-  }
-  .share-row .toggle-row {
-    background: rgba(236,72,153,.08); border-color: rgba(236,72,153,.3);
-  }
-  .share-row .toggle-row.checked {
-    background: rgba(236,72,153,.15); border-color: var(--share);
-  }
-  .urgent-row .toggle-row {
-    background: rgba(239,68,68,.08); border-color: rgba(239,68,68,.3);
-  }
-  .urgent-row .toggle-row.checked {
-    background: rgba(239,68,68,.15); border-color: var(--danger);
-  }
-  .form-actions { display: flex; gap: 8px; margin-top: 14px; }
-  .form-actions button {
-    flex: 1; border: none; padding: 12px;
-    border-radius: 8px; font-size: 14px; font-weight: 800;
-    cursor: pointer; font-family: inherit;
-  }
-  .form-actions .add {
-    background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%);
-    color: #fff;
-  }
-  .form-actions .clear {
-    background: rgba(255,255,255,.06); color: #cbd5e1; flex: 0 0 80px;
-  }
+  .toggle-row { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--r-sunken); cursor: pointer; transition: background .2s; }
+  .toggle-row input[type=checkbox] { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--r-accent); }
+  .toggle-row .toggle-text { font-size: 14px; font-weight: 700; color: var(--r-ink); }
+  .toggle-row .toggle-hint { display: block; font-size: 12.5px; font-weight: 500; color: var(--r-muted); margin-top: 2px; }
+  .share-row .toggle-row.checked { background: var(--r-accent-soft); }
+  .urgent-row .toggle-row input[type=checkbox] { accent-color: var(--r-warn); }
+  .urgent-row .toggle-row.checked { background: var(--r-warn-soft); }
+  .form-actions { display: flex; gap: 8px; justify-content: flex-end; }
 
-  /* Prayer cards */
-  .prayer-list { margin-top: 14px; }
-  .prayer-card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 12px; padding: 14px; margin-bottom: 10px;
-  }
-  .prayer-card.shared { border-color: rgba(236,72,153,.4); }
-  .prayer-card.urgent { border-color: rgba(239,68,68,.5); }
-  .prayer-card.teacher { border-color: rgba(56,189,248,.35); background: rgba(56,189,248,.04); }
-  .prayer-head {
-    display: flex; align-items: baseline; gap: 8px;
-    flex-wrap: wrap; margin-bottom: 8px;
-  }
-  .prayer-student { font-weight: 800; color: #f1f5f9; font-size: 15px; }
-  .prayer-source {
-    font-size: 11px; color: var(--muted);
-    background: rgba(255,255,255,.04); padding: 2px 7px; border-radius: 4px;
-  }
-  .prayer-date { margin-left: auto; font-size: 11px; color: var(--muted); }
-  .prayer-text {
-    font-size: 13.5px; color: #cbd5e1;
-    line-height: 1.6; margin-bottom: 10px; white-space: pre-wrap;
-  }
-  .prayer-tags {
-    display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;
-  }
-  .tag {
-    font-size: 10.5px; font-weight: 700;
-    padding: 3px 8px; border-radius: 4px;
-  }
-  .tag.share { background: rgba(236,72,153,.15); color: #fbcfe8; border: 1px solid rgba(236,72,153,.35); }
-  .tag.urgent { background: rgba(239,68,68,.15); color: #fca5a5; border: 1px solid rgba(239,68,68,.35); }
-  .tag.mine { background: rgba(167,139,250,.15); color: #c4b5fd; border: 1px solid rgba(167,139,250,.35); }
-  .tag.teacher { background: rgba(56,189,248,.15); color: #7dd3fc; border: 1px solid rgba(56,189,248,.35); }
-  .tag.family { background: rgba(192,132,252,.15); color: #d8b4fe; border: 1px solid rgba(192,132,252,.35); }
-  .prayer-actions {
-    display: flex; gap: 6px;
-    border-top: 1px solid rgba(255,255,255,.06); padding-top: 10px;
-  }
-  .prayer-actions button {
-    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
-    color: #cbd5e1; padding: 6px 10px; border-radius: 6px;
-    font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
-  }
-  .prayer-actions button.delete { color: #fca5a5; border-color: rgba(239,68,68,.25); }
-  .prayer-actions button.toggle-share { color: #fbcfe8; border-color: rgba(236,72,153,.3); }
-  .prayer-actions button.toggle-share.on { background: rgba(236,72,153,.18); }
-  .prayer-actions button.copy { color: #fde68a; border-color: rgba(245,158,11,.3); }
-
-  /* Timeline view */
-  .timeline {
-    margin-top: 14px;
-    position: relative;
-    padding-left: 18px;
-  }
-  .timeline::before {
-    content: '';
-    position: absolute;
-    left: 6px; top: 4px; bottom: 4px;
-    width: 2px;
-    background: rgba(167,139,250,.3);
-  }
-  .timeline-item {
-    position: relative;
-    margin-bottom: 14px;
-  }
-  .timeline-item::before {
-    content: '';
-    position: absolute;
-    left: -18px; top: 18px;
-    width: 12px; height: 12px;
-    background: var(--accent2);
-    border: 2px solid var(--bg);
-    border-radius: 50%;
-  }
-  .timeline-item .timeline-date {
-    font-size: 11px;
-    color: var(--accent);
-    font-weight: 700;
-    margin-bottom: 4px;
-    letter-spacing: 0.3px;
-  }
-  .timeline-group {
-    font-size: 12px;
-    color: var(--muted);
-    margin: 18px 0 10px;
-    padding: 6px 12px;
-    background: rgba(167,139,250,.06);
-    border-radius: 8px;
-    border-left: 3px solid var(--accent);
-    font-weight: 700;
-  }
-  .filter-bar {
-    margin-top: 14px;
-    display: flex; gap: 6px; flex-wrap: wrap;
-    background: var(--card); border: 1px solid var(--border);
-    padding: 8px; border-radius: 10px;
-  }
-  .filter-btn {
-    background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
-    color: var(--muted); padding: 6px 12px;
-    border-radius: 999px; font-size: 12px; font-weight: 700;
-    cursor: pointer; font-family: inherit;
-  }
-  .filter-btn.active {
-    background: rgba(167,139,250,.18); color: #c4b5fd;
-    border-color: rgba(167,139,250,.4);
-  }
-
-  .empty {
-    text-align: center; padding: 30px 20px;
-    color: var(--muted); font-size: 13.5px; font-style: italic;
-  }
-
-  .toast {
-    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
-    background: rgba(16,185,129,.95); color: #fff;
-    padding: 12px 22px; border-radius: 999px;
-    font-size: 13px; font-weight: 700;
-    box-shadow: 0 8px 24px rgba(0,0,0,.4);
-    z-index: 200; opacity: 0; transition: opacity 0.3s;
-    pointer-events: none;
-  }
-  .toast.show { opacity: 1; }
-  .toast.pink { background: rgba(236,72,153,.95); }
-  .toast.orange { background: rgba(245,158,11,.95); }
-
-  /* 학생 선택기 */
-  .student-picker {
-    margin-top: 14px;
-  }
-  .student-picker input[type=search] {
-    width: 100%;
-    background: var(--card);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 14px;
-    font-size: 14px;
-    font-family: inherit;
-    margin-bottom: 12px;
-  }
-  .student-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 8px;
-  }
-  .student-tile {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 12px;
-    cursor: pointer;
-    transition: all 0.15s;
-    text-align: left;
-    font-family: inherit;
-    color: var(--text);
-  }
-  .student-tile:hover {
-    border-color: var(--accent);
-    background: rgba(167,139,250,.08);
-    transform: translateY(-1px);
-  }
-  .student-tile.active {
-    background: rgba(167,139,250,.15);
-    border-color: var(--accent);
-    box-shadow: 0 4px 12px rgba(124,58,237,.3);
-  }
-  .student-tile .st-name {
-    font-size: 14px;
-    font-weight: 800;
-    color: #f1f5f9;
-    margin-bottom: 4px;
-  }
-  .student-tile .st-meta {
-    font-size: 10.5px;
-    color: var(--muted);
-  }
-  .student-tile .st-count {
-    margin-top: 4px;
-    font-size: 10px;
-    font-weight: 700;
-    padding: 1px 6px;
-    border-radius: 999px;
-    display: inline-block;
-  }
-  .student-tile .st-count.has {
-    background: rgba(167,139,250,.18);
-    color: #c4b5fd;
-  }
-  .student-tile .st-count.zero {
-    background: rgba(148,163,184,.1);
-    color: var(--muted);
-  }
-  .picked-student {
-    margin-top: 14px;
-    padding: 14px 16px;
-    background: linear-gradient(135deg, rgba(167,139,250,.12) 0%, rgba(124,58,237,.06) 100%);
-    border: 1px solid rgba(167,139,250,.3);
-    border-radius: 12px;
-  }
-  .picked-student .ps-name {
-    font-size: 17px;
-    font-weight: 800;
-    color: #f1f5f9;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .picked-student .ps-back {
-    background: rgba(255,255,255,.08);
-    border: 1px solid rgba(255,255,255,.15);
-    color: #cbd5e1;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-    font-family: inherit;
-    margin-left: auto;
-  }
-  .picked-student .ps-att {
-    margin-top: 8px;
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    font-size: 12px;
-    color: #cbd5e1;
-  }
-  .picked-student .ps-att .ps-stat {
-    background: rgba(255,255,255,.04);
-    padding: 3px 10px;
-    border-radius: 999px;
-  }
-  .picked-student .ps-att .stat-num {
-    font-weight: 800;
-    color: #f1f5f9;
-  }
-
-  /* 시계열 */
-  .timeline {
-    margin-top: 14px;
-    position: relative;
-    padding-left: 18px;
-  }
-  .timeline::before {
-    content: '';
-    position: absolute;
-    left: 6px; top: 4px; bottom: 4px;
-    width: 2px;
-    background: rgba(167,139,250,.3);
-  }
-  .timeline-item {
-    position: relative;
-    margin-bottom: 14px;
-  }
-  .timeline-item::before {
-    content: '';
-    position: absolute;
-    left: -18px; top: 18px;
-    width: 12px; height: 12px;
-    background: var(--accent2);
-    border: 2px solid var(--bg);
-    border-radius: 50%;
-  }
-  .timeline-group {
-    font-size: 12px;
-    color: var(--muted);
-    margin: 18px 0 10px;
-    padding: 6px 12px;
-    background: rgba(167,139,250,.06);
-    border-radius: 8px;
-    border-left: 3px solid var(--accent);
-    font-weight: 700;
-  }
-
-  /* ===== 이번 주 체크리스트 (한 명씩 돌아가며 입력) ===== */
-  .week-checklist { margin-top: 4px; }
+  /* 이번 주 체크리스트 */
+  .week-checklist { margin-top: 16px; }
   .wc-header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
-  .wc-title { font-size: 13.5px; font-weight: 800; color: #f1f5f9; }
-  .wc-progress { margin-left: auto; font-size: 12px; font-weight: 800; color: #c4b5fd; background: rgba(167,139,250,.15); padding: 2px 10px; border-radius: 999px; }
-  .wc-hint { font-size: 11.5px; color: var(--muted); margin-bottom: 10px; }
-  .wc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
-  .wc-tile { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; transition: border-color .15s; }
-  .wc-tile.done { border-color: rgba(16,185,129,.4); }
-  .wc-tile.expanded { grid-column: 1 / -1; border-color: var(--accent); }
-  .wc-tile-head { display: flex; align-items: center; gap: 8px; cursor: pointer; }
-  .wc-name { font-size: 13.5px; font-weight: 700; color: #f1f5f9; flex: 1; }
-  .wc-check { font-size: 15px; }
-  .wc-preview { margin-top: 6px; font-size: 12px; color: var(--muted); padding-left: 38px; white-space: pre-wrap; }
+  .wc-title { font-size: 14px; font-weight: 700; color: var(--r-ink); }
+  .wc-progress { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--r-accent-ink); background: var(--r-accent-soft); padding: 3px 10px; border-radius: 99px; font-variant-numeric: tabular-nums; }
+  .wc-hint { font-size: 12.5px; color: var(--r-muted); margin-bottom: 10px; }
+  .wc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 8px; }
+  .wc-tile { background: var(--r-sunken); border: 1.5px solid transparent; border-radius: 16px; padding: 10px; min-width: 0; transition: border-color .2s, background .2s; }
+  .wc-tile.done { background: var(--r-accent-soft); }
+  .wc-tile.expanded { grid-column: 1 / -1; background: var(--r-card); border-color: var(--r-accent); }
+  .wc-tile-head { display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; }
+  .wc-name { font-size: 14px; font-weight: 700; color: var(--r-ink); flex: 1; min-width: 0; line-height: 1.3; }
+  .wc-check { width: 20px; height: 20px; border-radius: 99px; flex: none; box-shadow: inset 0 0 0 2px var(--r-line); background: var(--r-card); position: relative; }
+  .wc-tile.done .wc-check { background: var(--r-accent); box-shadow: none; }
+  .wc-tile.done .wc-check::after { content: ""; position: absolute; left: 7px; top: 4px; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .wc-preview { margin-top: 6px; font-size: 12.5px; color: var(--r-ink2); white-space: pre-wrap; word-break: break-word; line-height: 1.45; }
   .wc-form { margin-top: 10px; }
-  .wc-form textarea { width: 100%; min-height: 70px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 14px; font-family: inherit; resize: vertical; }
-  .wc-toggles { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-  .wc-chip { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: var(--muted); background: rgba(255,255,255,.03); border: 1px solid var(--border); border-radius: 999px; padding: 5px 11px; cursor: pointer; }
-  .wc-chip input { margin: 0; }
-  .wc-chip.on { background: rgba(236,72,153,.15); color: #fbcfe8; border-color: rgba(236,72,153,.4); }
-  .wc-chip.urgent.on { background: rgba(239,68,68,.15); color: #fca5a5; border-color: rgba(239,68,68,.4); }
-  .wc-actions { display: flex; gap: 6px; margin-top: 10px; }
-  .wc-actions button { border: none; padding: 8px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit; }
-  .wc-actions .wc-save { background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%); color: #fff; }
-  .wc-actions .wc-del { background: rgba(239,68,68,.15); color: #fca5a5; }
-  .wc-actions .wc-cancel { background: rgba(255,255,255,.06); color: #cbd5e1; margin-left: auto; }
+  .wc-toggles { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .wc-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--r-muted); background: var(--r-sunken); border-radius: 99px; padding: 7px 12px; cursor: pointer; transition: background .2s, color .2s; }
+  .wc-chip input { margin: 0; width: 15px; height: 15px; accent-color: var(--r-accent); }
+  .wc-chip.urgent input { accent-color: var(--r-warn); }
+  .wc-chip.on, .wc-chip:has(input:checked) { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .wc-chip.urgent.on, .wc-chip.urgent:has(input:checked) { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .wc-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .wc-actions button { border: 0; padding: 9px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .wc-actions .wc-save { background: var(--r-accent); color: #fff; }
+  .wc-actions .wc-del { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .wc-actions .wc-cancel { background: var(--r-sunken); color: var(--r-ink2); margin-left: auto; }
 
-  /* 카드 인라인 수정 */
-  .prayer-card.editing { border-color: var(--accent); }
-  .prayer-edit-area { width: 100%; min-height: 80px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; font-family: inherit; resize: vertical; margin-bottom: 10px; }
-  .prayer-actions button.edit { color: #c4b5fd; border-color: rgba(167,139,250,.3); }
-  .prayer-actions button.save { background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%); color: #fff; border: none; }
+  /* 필터 */
+  .filter-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 10px; scrollbar-width: none; }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-btn { font-size: 13px; font-weight: 700; padding: 7px 13px; border-radius: 99px; background: var(--r-card); color: var(--r-muted); white-space: nowrap; border: 0; cursor: pointer; transition: background .2s, color .2s; }
+  .filter-btn:hover { color: var(--r-ink); }
+  .filter-btn.active { background: var(--r-ink); color: #fff; }
+
+  /* 학생별 모아보기 */
+  .student-picker { background: var(--r-card); border-radius: var(--r-radius); padding: 16px; margin-bottom: 12px; }
+  .student-picker input[type=search] { width: 100%; background: var(--r-sunken); color: var(--r-ink); border: 1.5px solid transparent; border-radius: 12px; padding: 12px 14px; font-size: 15px; margin-bottom: 12px; }
+  .student-picker input[type=search]:focus { outline: none; border-color: var(--r-accent); background: #fff; }
+  .student-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .student-tile { background: var(--r-sunken); border: 1.5px solid transparent; border-radius: 16px; padding: 12px 6px 10px; text-align: center; cursor: pointer; color: var(--r-ink); transition: border-color .2s, background .2s; min-width: 0; }
+  .student-tile:hover { border-color: var(--r-line); background: #fff; }
+  .student-tile.active { border-color: var(--r-accent); background: var(--r-accent-soft); }
+  .student-tile .st-name { font-size: 13.5px; font-weight: 700; line-height: 1.35; }
+  .student-tile .st-name .r-tag { display: block; width: max-content; margin: 3px auto 0 !important; }
+  .student-tile .st-meta { font-size: 12px; color: var(--r-muted); }
+  .student-tile .st-count { margin-top: 4px; font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 99px; display: inline-block; font-variant-numeric: tabular-nums; }
+  .student-tile .st-count.has { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .student-tile .st-count.zero { background: var(--r-card); color: var(--r-faint); }
+  .p-scope { grid-column: 1 / -1; font-size: 13px; font-weight: 600; padding: 10px 12px; border-radius: 12px; background: var(--r-sunken); color: var(--r-ink2); }
+  .p-scope.admin { background: var(--r-note-soft); color: var(--r-note); }
+  .p-scope.fam { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .p-scope.none { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .student-grid .empty { grid-column: 1 / -1; }
+
+  .picked-student { background: var(--r-card); border-radius: var(--r-radius); padding: 16px; margin-bottom: 4px; }
+  .picked-student .ps-name { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; letter-spacing: -.03em; }
+  .picked-student .ps-back { margin-left: auto; border: 0; background: var(--r-sunken); color: var(--r-ink2); padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .picked-student .ps-back:hover { color: var(--r-ink); }
+  .picked-student .ps-att { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; font-size: 13px; color: var(--r-muted); font-weight: 600; }
+  .picked-student .ps-att .ps-stat { background: var(--r-sunken); padding: 4px 10px; border-radius: 99px; }
+  .picked-student .ps-att .stat-num { font-weight: 800; color: var(--r-ink); font-variant-numeric: tabular-nums; }
+
+  /* 기록 목록 */
+  .timeline { display: flex; flex-direction: column; gap: 8px; }
+  .timeline-group { font-size: 13px; font-weight: 700; color: var(--r-muted); margin: 10px 4px 0; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px; }
+  .timeline-group:first-child { margin-top: 0; }
+  .timeline-group .cnt { font-weight: 600; color: var(--r-faint); }
+  .timeline-item { min-width: 0; }
+  .prayer-card { background: var(--r-card); border-radius: 18px; padding: 14px 16px; border: 1.5px solid transparent; }
+  .prayer-card.urgent { border-color: #F5C4C6; }
+  .prayer-card.teacher { background: #FFFDF7; }
+  .prayer-card.editing { border-color: var(--r-accent); }
+  .prayer-head { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+  .prayer-student { font-size: 15px; font-weight: 700; color: var(--r-ink); display: inline-flex; align-items: center; gap: 6px; }
+  .prayer-source { font-size: 12.5px; color: var(--r-muted); font-weight: 600; }
+  .prayer-date { margin-left: auto; font-size: 12.5px; color: var(--r-faint); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .prayer-text { margin-top: 8px; font-size: 14.5px; color: var(--r-ink2); white-space: pre-wrap; word-break: break-word; line-height: 1.6; }
+  .prayer-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+  .prayer-tags:empty { display: none; }
+  .prayer-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .prayer-actions button { border: 0; background: var(--r-sunken); color: var(--r-ink2); padding: 7px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
+  .prayer-actions button:hover { color: var(--r-ink); }
+  .prayer-actions button.toggle-share.on { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .prayer-actions button.delete { color: var(--r-warn-ink); }
+  .prayer-actions button.save { background: var(--r-accent); color: #fff; }
+  .prayer-edit-area { margin-top: 10px; min-height: 90px; }
+  .empty { background: var(--r-card); border-radius: 18px; padding: 22px 16px; color: var(--r-muted); font-size: 14px; text-align: center; line-height: 1.6; }
+  .student-grid .empty { background: var(--r-sunken); }
+
+  /* 알림 — 모바일 하단 탭바 위로 */
+  .toast { position: fixed; left: 50%; bottom: calc(var(--r-tabs-h) + 22px + env(safe-area-inset-bottom)); transform: translate(-50%, 8px); z-index: 70;
+    max-width: calc(100vw - 32px); background: var(--r-ink); color: #fff; padding: 11px 18px; border-radius: 14px; font-size: 14px; font-weight: 700;
+    box-shadow: 0 10px 30px -10px rgba(24, 32, 27, .4); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s var(--r-ease); text-align: center; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.pink { background: var(--r-warn); }
+  .toast.orange { background: var(--r-note); }
+
+  @media (min-width: 880px) {
+    .p-head h1 { font-size: 34px; }
+    .tab-bar { display: inline-flex; margin-bottom: 16px; }
+    .tab-btn { flex: 0 0 auto; padding: 9px 16px; }
+    .p-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+    .p-grid:has(> #new-prayer[style*="none"]) { grid-template-columns: minmax(0, 1fr); }
+    .toast { bottom: 28px; }
+  }
 </style>
 </head>
-<body>
+<body class="r-body">
 
-<!-- Gate -->
+<!-- 로그인 화면 -->
 <div id="gate-root">
-  <div class="gate">
-    <div class="gate-card">
-      <div class="lock"><img src="logo-runner.svg" alt="Runners" style="width:62px;height:62px;border-radius:16px;box-shadow:0 8px 24px rgba(124,58,237,.4)"></div>
-      <div style="text-align:center;font-weight:800;letter-spacing:1px;color:#c4b5fd;font-size:13px;margin-bottom:10px">RUNNERS 2026</div>
-      <h1>학생상황+기도제목</h1>
-      <p class="gate-sub">학생 상황 · 기도제목 · 대가족 공유</p>
-      <input id="pin-input" type="password" placeholder="🔑 접근 코드" autocomplete="off" style="letter-spacing: 2px;">
-      <select id="teacher-select"></select>
-      <button onclick="login()">접속</button>
-      <div class="gate-err" id="gate-err"></div>
+  <div class="r-gate">
+    <div class="r-gate-card">
+      <span class="r-lane" aria-hidden="true"></span>
+      <h1>학생상황·기도</h1>
+      <p class="r-gate-sub">학생 상황과 기도제목을 적고 대가족과 함께 봐요.</p>
+      <div class="r-field">
+        <label for="pin-input">접근 코드</label>
+        <input id="pin-input" class="r-input" type="password" autocomplete="off" placeholder="관리자가 카톡으로 안내한 코드">
+      </div>
+      <div class="r-field">
+        <label for="teacher-select">이름</label>
+        <select id="teacher-select" class="r-select"></select>
+      </div>
+      <button class="r-btn r-btn-accent r-btn-block" onclick="login()">들어가기</button>
+      <div id="gate-err" class="r-err gate-err" style="margin-top:10px;text-align:center"></div>
     </div>
   </div>
 </div>
 
-<!-- App -->
+<!-- 메인 -->
 <div id="app-root" style="display:none">
-  <header>
-    <div class="container" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <h1>
+  <div data-r-nav></div>
+  <main class="r-wrap">
+    <div class="p-head">
+      <h1>학생상황·기도</h1>
+      <div class="p-sub">
         <span id="my-name">…</span>
-        <span id="my-cell-badge" class="my-cell"></span>
-        <span id="my-fam-badge" class="my-fam"></span>
-      </h1>
-      <a class="back-link" href="dashboard.html">🏠 Home</a>
-    </div>
-  </header>
-
-  <div class="container">
-    <div class="tab-bar">
-      <button class="tab-btn active" data-tab="mine" onclick="switchTab('mine')">📝 우리 셀</button>
-      <button class="tab-btn" data-tab="family" onclick="switchTab('family')">👨‍👩‍👧 우리 대가족</button>
-      <button class="tab-btn" data-tab="byStudent" onclick="switchTab('byStudent')">🔍 학생별 모아보기</button>
-    </div>
-
-    <!-- 새 학생상황+기도제목 폼 (mine 탭에서만) -->
-    <div class="new-prayer" id="new-prayer">
-      <h2>+ 새 학생상황 · 기도제목 추가</h2>
-      <div class="form-row">
-        <label class="form-label">📋 종류</label>
-        <div class="type-row">
-          <button type="button" class="type-btn active" id="type-student" onclick="setType('student')">👤 학생 상황·기도</button>
-          <button type="button" class="type-btn" id="type-teacher" onclick="setType('teacher')">🧑 내 개인 기도</button>
-        </div>
+        <span id="my-cell-badge" class="r-tag my-cell"></span>
+        <span id="my-fam-badge" class="r-tag r-tag-ok my-fam"></span>
       </div>
+    </div>
 
-      <!-- 학생 상황·기도: 이번 주 체크리스트 (한 명씩 돌아가며 입력) -->
-      <div id="student-row">
-        <div class="week-checklist" id="week-checklist">
-          <div class="wc-header">
-            <span class="wc-title">📋 이번 주(<span id="wc-week-label"></span>) 체크리스트</span>
-            <span class="wc-progress" id="wc-progress"></span>
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="mine" onclick="switchTab('mine')">우리 셀</button>
+      <button class="tab-btn" data-tab="family" onclick="switchTab('family')">우리 대가족</button>
+      <button class="tab-btn" data-tab="byStudent" onclick="switchTab('byStudent')">학생별 모아보기</button>
+    </div>
+
+    <div class="p-grid">
+      <!-- 새 기록 입력 (우리 셀 탭에서만) -->
+      <section class="r-tile new-prayer" id="new-prayer">
+        <h2 class="r-tile-h">새 기록 추가</h2>
+        <div class="r-field">
+          <label>종류</label>
+          <div class="type-row">
+            <button type="button" class="type-btn active" id="type-student" onclick="setType('student')">학생 상황·기도</button>
+            <button type="button" class="type-btn" id="type-teacher" onclick="setType('teacher')">내 개인 기도</button>
           </div>
-          <div class="wc-hint">한 명씩 눌러서 입력 → 저장하면 ✅ 체크됩니다. 이미 입력된 학생을 다시 누르면 수정할 수 있어요.</div>
-          <div class="wc-grid" id="wc-grid"></div>
         </div>
+
+        <!-- 학생 상황·기도: 이번 주 체크리스트 (한 명씩 돌아가며 입력) -->
+        <div id="student-row">
+          <div class="week-checklist" id="week-checklist">
+            <div class="wc-header">
+              <span class="wc-title">이번 주(<span id="wc-week-label"></span>) 체크리스트</span>
+              <span class="wc-progress" id="wc-progress"></span>
+            </div>
+            <div class="wc-hint">한 명씩 눌러서 적고 저장하면 체크돼요. 이미 적은 학생을 다시 누르면 고칠 수 있어요.</div>
+            <div class="wc-grid" id="wc-grid"></div>
+          </div>
+        </div>
+
+        <!-- 내 개인 기도 -->
+        <div id="teacher-only-fields" style="display:none">
+          <div class="r-field">
+            <label for="form-content">상황·기도 내용</label>
+            <textarea id="form-content" class="r-textarea" placeholder="예: 신앙 고민, 가정 상황, 사역 부담 등"></textarea>
+          </div>
+          <div class="r-field share-row">
+            <label class="toggle-row" id="form-share-row">
+              <input type="checkbox" id="form-share" onchange="toggleShareUi()">
+              <span class="toggle-text">
+                전체 공유
+                <span class="toggle-hint">체크하면 모든 선생님 대시보드에도 보여요. 대가족 공유는 기본이에요.</span>
+              </span>
+            </label>
+          </div>
+          <div class="r-field urgent-row">
+            <label class="toggle-row" id="form-urgent-row">
+              <input type="checkbox" id="form-urgent" onchange="toggleUrgentUi()">
+              <span class="toggle-text">
+                긴급
+                <span class="toggle-hint">대시보드에 빨간 박스로 강조돼요.</span>
+              </span>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="r-btn r-btn-soft clear" onclick="clearForm()">취소</button>
+            <button class="r-btn r-btn-accent add" onclick="addPrayer()">추가</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="p-main">
+        <div id="family-filter-bar" style="display:none"></div>
+
+        <div class="filter-bar" id="view-toggle-row" style="display:none">
+          <button class="filter-btn active" id="vt-week" onclick="setItemView('week')">주차별</button>
+          <button class="filter-btn" id="vt-student" onclick="setItemView('byStudentGroup')">학생별</button>
+        </div>
+
+        <!-- 학생별 모아보기 - 학생 선택기 -->
+        <div class="student-picker" id="student-picker" style="display:none">
+          <input type="search" id="student-search" placeholder="학생 이름으로 검색" oninput="renderStudentPicker()">
+          <div class="student-grid" id="student-grid"></div>
+        </div>
+
+        <!-- 학생별 모아보기 - 선택된 학생 헤더 -->
+        <div class="picked-student" id="picked-student" style="display:none"></div>
+
+        <div class="prayer-list" id="prayer-list"></div>
       </div>
-
-      <!-- 내 개인 기도 -->
-      <div id="teacher-only-fields" style="display:none">
-        <div class="form-row">
-          <label class="form-label">📝 상황 · 기도 내용</label>
-          <textarea id="form-content" placeholder="예: 본인 신앙 갈등, 가정 상황, 사역 부담 등"></textarea>
-        </div>
-        <div class="form-row share-row">
-          <label class="toggle-row" id="form-share-row">
-            <input type="checkbox" id="form-share" onchange="toggleShareUi()">
-            <span class="toggle-text">
-              🌸 전체 공유 (선택)
-              <span class="toggle-hint">체크하면 전체 선생님 대시보드에도 노출 (대가족 공유는 기본)</span>
-            </span>
-          </label>
-        </div>
-        <div class="form-row urgent-row">
-          <label class="toggle-row" id="form-urgent-row">
-            <input type="checkbox" id="form-urgent" onchange="toggleUrgentUi()">
-            <span class="toggle-text">
-              🚨 긴급
-              <span class="toggle-hint">대시보드에 빨강 박스로 강조</span>
-            </span>
-          </label>
-        </div>
-        <div class="form-actions">
-          <button class="clear" onclick="clearForm()">취소</button>
-          <button class="add" onclick="addPrayer()">+ 추가</button>
-        </div>
-      </div>
     </div>
 
-    <div id="family-filter-bar" style="display:none"></div>
-
-    <div class="filter-bar" id="view-toggle-row" style="display:none">
-      <button class="filter-btn active" id="vt-week" onclick="setItemView('week')">📅 주차별</button>
-      <button class="filter-btn" id="vt-student" onclick="setItemView('byStudentGroup')">👤 학생별</button>
-    </div>
-
-    <!-- 학생별 모아보기 - 학생 선택기 -->
-    <div class="student-picker" id="student-picker" style="display:none">
-      <input type="search" id="student-search" placeholder="🔍 학생 이름으로 검색..." oninput="renderStudentPicker()">
-      <div class="student-grid" id="student-grid"></div>
-    </div>
-
-    <!-- 학생별 모아보기 - 선택된 학생 헤더 -->
-    <div class="picked-student" id="picked-student" style="display:none"></div>
-
-    <div class="prayer-list" id="prayer-list"></div>
-  </div>
+    <footer class="r-foot">내수동교회 고등부 교사용</footer>
+  </main>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="assets/runners-nav.js?v=3"></script>
 <script>
 /* ============================================================
  * 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -589,7 +296,7 @@ const Photos = (function () {
   function slug(name) { const b = new TextEncoder().encode(name); let h = ''; for (let i = 0; i < b.length; i++) h += b[i].toString(16).padStart(2, '0'); return h; }
   function publicUrl(name, ver) { let u = REST + '/object/public/' + BUCKET + '/' + slug(name) + '.jpg'; if (ver) u += '?v=' + encodeURIComponent(ver); return u; }
   function defaultAvatar(gender) {
-    const isF = gender === '여'; const bg = isF ? '#3a2435' : '#1e2a44'; const fg = isF ? '#ec8fc0' : '#6ba6e8';
+    const isF = gender === '여'; const bg = isF ? '#FBE9EE' : '#E6EEF8'; const fg = isF ? '#E79AB0' : '#8DAAD3';
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="' + bg + '"/><circle cx="32" cy="25" r="11" fill="' + fg + '"/><path d="M13 58c0-11 8.5-18 19-18s19 7 19 18z" fill="' + fg + '"/></svg>';
     return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
   }
@@ -598,7 +305,7 @@ const Photos = (function () {
     const src = ver ? publicUrl(name, ver) : def; const nm = String(name).replace(/"/g, '&quot;');
     return '<img class="stu-photo" data-name="' + nm + '" data-gender="' + (gender || '') + '" src="' + src + '" data-def="' + def + '" ' +
       'onerror="this.onerror=null;this.src=this.dataset.def;" title="클릭하면 크게 보기" ' +
-      'style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:#0f172a;vertical-align:middle;cursor:zoom-in;" alt="">';
+      'style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:#F2F4F1;vertical-align:middle;cursor:zoom-in;" alt="">';
   }
   function refresh() {
     document.querySelectorAll('img.stu-photo[data-name]').forEach(img => {
@@ -622,7 +329,7 @@ const Photos = (function () {
       lb.addEventListener('click', () => lb.classList.remove('show'));
       document.body.appendChild(lb);
       const st = document.createElement('style');
-      st.textContent = '#photo-lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:10000;padding:24px}#photo-lb.show{display:flex}#photo-lb .lb-inner{text-align:center}#photo-lb img{max-width:min(86vw,400px);max-height:74vh;border-radius:18px;border:3px solid #a78bfa;background:#0f172a;box-shadow:0 20px 60px rgba(0,0,0,.6);object-fit:contain}#photo-lb #photo-lb-cap{margin-top:14px;color:#fff;font-size:19px;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.6)}#photo-lb .lb-hint{margin-top:6px;color:#cbd5e1;font-size:12px}';
+      st.textContent = '#photo-lb{position:fixed;inset:0;background:rgba(24,32,27,.82);display:none;align-items:center;justify-content:center;z-index:10000;padding:24px}#photo-lb.show{display:flex}#photo-lb .lb-inner{text-align:center}#photo-lb img{max-width:min(86vw,400px);max-height:74vh;border-radius:18px;border:3px solid #fff;background:#F2F4F1;box-shadow:0 20px 60px rgba(0,0,0,.6);object-fit:contain}#photo-lb #photo-lb-cap{margin-top:14px;color:#fff;font-size:19px;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.6)}#photo-lb .lb-hint{margin-top:6px;color:#cbd5e1;font-size:12px}';
       document.head.appendChild(st);
     }
     document.getElementById('photo-lb-img').src = src;
@@ -734,7 +441,7 @@ function familyCells(famNum) {
 const JANGGYEOL = new Set(['김강희','김나현','김도헌','김민채','김유진','김은','김재원','박동하','박민주','박시우','박진서','배유나','백결','오희수','이서현','이소현','이준호','이하준','임소명','임태민','장세민','전지훈','정원영','조혁준','최서윤','최승아','최지윤']);
 function specialTag(name) {
   if (!JANGGYEOL.has(name)) return '';
-  return '<span title="장기결석(장결) 케어 대상" style="display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:#fce7f3;color:#9d174d;margin-left:5px;white-space:nowrap;vertical-align:middle">🤍 장결</span>';
+  return '<span class="r-tag r-tag-note" title="장기결석(장결) 케어 대상" style="margin-left:5px">장결</span>';
 }
 
 /* ===== 상태 ===== */
@@ -770,10 +477,10 @@ function login() {
   const pin = (document.getElementById('pin-input').value || '').trim();
   const name = document.getElementById('teacher-select').value;
   const errEl = document.getElementById('gate-err');
-  if (pin !== PRIVATE_KEY) { errEl.textContent = '❌ 접근 코드 불일치'; return; }
-  if (!name) { errEl.textContent = '❌ 본인을 선택해 주세요'; return; }
+  if (pin !== PRIVATE_KEY) { errEl.textContent = '접근 코드가 맞지 않아요'; return; }
+  if (!name) { errEl.textContent = '이름을 선택해 주세요'; return; }
   const me = TEACHERS.find(t => t.name === name);
-  if (!me) { errEl.textContent = '❌ 알 수 없는 선생님'; return; }
+  if (!me) { errEl.textContent = '목록에 없는 이름이에요'; return; }
   errEl.textContent = '';
   localStorage.setItem('mock_teacher', name);
   localStorage.setItem('access_pin', pin);
@@ -841,7 +548,7 @@ function addPrayer() {
   const urgent = document.getElementById('form-urgent').checked;
   const cell = MY.cell;
   const student = MY.name + ' 선생님';
-  if (!content) { showToast('❌ 내용을 입력해 주세요', 'pink'); return; }
+  if (!content) { showToast('내용을 입력해 주세요', 'pink'); return; }
   const prayers = loadPrayers();
   const newP = {
     id: 'P' + Date.now(),
@@ -860,7 +567,7 @@ function addPrayer() {
   PrayerDB.upsert(newP, true);  // 항상 Supabase 동기화 (share는 전체 공개 여부만 별도 통제)
   clearForm();
   renderPrayers();
-  showToast('✓ 추가됨');
+  showToast('추가했어요');
 }
 
 function clearForm() {
@@ -885,7 +592,7 @@ async function deletePrayer(id) {
   if (EDITING_ID === id) EDITING_ID = null;
   SHARED_PRAYERS = await fetchSharedPrayers();
   renderPrayers();
-  showToast('🗑 삭제됨');
+  showToast('삭제했어요');
 }
 
 function toggleShare(id) {
@@ -896,7 +603,7 @@ function toggleShare(id) {
   savePrayers(prayers);
   PrayerDB.upsert(p, true);  // share 값 반영 — OFF면 대시보드 등 전체공개 목록에서만 제외 (같은 반/대가족 안에서는 계속 보임)
   renderPrayers();
-  showToast(p.share ? '🌸 전체 공유 ON (모든 선생님에게 보임)' : '전체 공유 OFF', p.share ? 'pink' : '');
+  showToast(p.share ? '전체 공유 켬 (모든 선생님에게 보임)' : '전체 공유 끔');
 }
 
 /* ===== 이번 주 체크리스트 (한 명씩 돌아가며 입력/수정) ===== */
@@ -939,19 +646,19 @@ function renderWeekChecklist() {
         <div class="wc-tile-head" onclick="toggleWcTile('${name}')">
           ${Photos.avatarImg(name, STUDENT_GENDER[name], 30)}
           <span class="wc-name">${escapeHtml(name)}${specialTag(name)}</span>
-          <span class="wc-check">${entry ? '✅' : '⭕'}</span>
+          <span class="wc-check" aria-label="${entry ? '입력함' : '아직'}"></span>
         </div>
         ${entry && !isOpen ? `<div class="wc-preview">${snippet}</div>` : ''}
         ${isOpen ? `
           <div class="wc-form">
-            <textarea id="wc-text-${name}" placeholder="예: 학업 회복, 가정 평안 등">${entry ? escapeHtml(entry.content) : ''}</textarea>
+            <textarea id="wc-text-${name}" class="r-textarea" placeholder="예: 학업 회복, 가정 평안 등">${entry ? escapeHtml(entry.content) : ''}</textarea>
             <div class="wc-toggles">
-              <label class="wc-chip ${entry && entry.share ? 'on' : ''}" onclick="event.stopPropagation()"><input type="checkbox" id="wc-share-${name}" ${entry && entry.share ? 'checked' : ''}> 🌸 전체공유</label>
-              <label class="wc-chip urgent ${entry && entry.urgent ? 'on' : ''}" onclick="event.stopPropagation()"><input type="checkbox" id="wc-urgent-${name}" ${entry && entry.urgent ? 'checked' : ''}> 🚨 긴급</label>
+              <label class="wc-chip ${entry && entry.share ? 'on' : ''}" onclick="event.stopPropagation()"><input type="checkbox" id="wc-share-${name}" ${entry && entry.share ? 'checked' : ''}> 전체 공유</label>
+              <label class="wc-chip urgent ${entry && entry.urgent ? 'on' : ''}" onclick="event.stopPropagation()"><input type="checkbox" id="wc-urgent-${name}" ${entry && entry.urgent ? 'checked' : ''}> 긴급</label>
             </div>
             <div class="wc-actions">
-              <button class="wc-save" onclick="saveWcEntry('${name}','${entry ? entry.id : ''}')">💾 저장</button>
-              ${entry ? `<button class="wc-del" onclick="deleteWcEntry('${entry.id}')">🗑 삭제</button>` : ''}
+              <button class="wc-save" onclick="saveWcEntry('${name}','${entry ? entry.id : ''}')">저장</button>
+              ${entry ? `<button class="wc-del" onclick="deleteWcEntry('${entry.id}')">삭제</button>` : ''}
               <button class="wc-cancel" onclick="toggleWcTile('${name}')">닫기</button>
             </div>
           </div>` : ''}
@@ -962,7 +669,7 @@ function renderWeekChecklist() {
 async function saveWcEntry(name, existingId) {
   const week = currentSunday();
   const content = (document.getElementById('wc-text-' + name).value || '').trim();
-  if (!content) { showToast('❌ 내용을 입력해 주세요', 'pink'); return; }
+  if (!content) { showToast('내용을 입력해 주세요', 'pink'); return; }
   const share = document.getElementById('wc-share-' + name).checked;
   const urgent = document.getElementById('wc-urgent-' + name).checked;
   const cell = MY.cell;
@@ -982,7 +689,7 @@ async function saveWcEntry(name, existingId) {
   WC_OPEN = null;
   SHARED_PRAYERS = await fetchSharedPrayers();
   renderPrayers();
-  showToast('✓ 저장됨' + (share ? ' (전체 공유)' : ''));
+  showToast('저장했어요' + (share ? ' (전체 공유)' : ''));
 }
 async function deleteWcEntry(id) {
   if (!confirm('이 기록을 삭제하시겠습니까?')) return;
@@ -991,7 +698,7 @@ async function deleteWcEntry(id) {
   WC_OPEN = null;
   SHARED_PRAYERS = await fetchSharedPrayers();
   renderPrayers();
-  showToast('🗑 삭제됨');
+  showToast('삭제했어요');
 }
 
 /* ===== 카드 인라인 수정 ===== */
@@ -1001,7 +708,7 @@ function cancelEditCard() { EDITING_ID = null; renderPrayers(); }
 async function saveEditCard(id) {
   const el = document.getElementById('edit-text-' + id);
   const content = (el.value || '').trim();
-  if (!content) { showToast('❌ 내용을 입력해 주세요', 'pink'); return; }
+  if (!content) { showToast('내용을 입력해 주세요', 'pink'); return; }
   const prayers = loadPrayers();
   const idx = prayers.findIndex(x => x.id === id);
   if (idx >= 0) { prayers[idx].content = content; savePrayers(prayers); }
@@ -1009,7 +716,7 @@ async function saveEditCard(id) {
   EDITING_ID = null;
   SHARED_PRAYERS = await fetchSharedPrayers();
   renderPrayers();
-  showToast('✓ 수정됨');
+  showToast('고쳤어요');
 }
 
 /* ===== 학생별 모아보기 ===== */
@@ -1024,7 +731,7 @@ function canViewStudent(name) {
 
 function pickStudent(name) {
   if (!canViewStudent(name)) {
-    showToast('❌ 본인 대가족 학생만 조회 가능합니다', 'pink');
+    showToast('우리 대가족 학생만 볼 수 있어요', 'pink');
     return;
   }
   PICKED_STUDENT = name;
@@ -1060,13 +767,13 @@ function renderStudentPicker() {
   const grid = document.getElementById('student-grid');
   // 권한 안내 배너
   const scopeBanner = isAdmin
-    ? `<div style="font-size:11.5px;color:#fcd34d;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);padding:8px 12px;border-radius:8px;margin-bottom:10px">👑 관리자 권한 — 전체 학생 (${ALL_STUDENTS_FLAT.length}명) 조회 가능</div>`
+    ? `<div class="p-scope admin">관리자 권한: 전체 학생 ${ALL_STUDENTS_FLAT.length}명을 볼 수 있어요.</div>`
     : myFam
-      ? `<div style="font-size:11.5px;color:#c4b5fd;background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.3);padding:8px 12px;border-radius:8px;margin-bottom:10px">👨‍👩 대가족 ${myFam} 학생 (${scoped.length}명) 만 조회 가능. 전체 조회는 관리자에게 문의.</div>`
-      : `<div style="font-size:11.5px;color:#fca5a5;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);padding:8px 12px;border-radius:8px;margin-bottom:10px">담당 셀이 없어 학생을 조회할 수 없습니다.</div>`;
+      ? `<div class="p-scope fam">대가족 ${myFam} 학생 ${scoped.length}명만 볼 수 있어요. 전체 조회는 관리자에게 문의하세요.</div>`
+      : `<div class="p-scope none">담당 셀이 없어 학생을 볼 수 없어요.</div>`;
 
   if (filtered.length === 0) {
-    grid.innerHTML = scopeBanner + '<div class="empty">검색 결과 없음</div>';
+    grid.innerHTML = scopeBanner + '<div class="empty">찾는 학생이 없어요</div>';
     return;
   }
   grid.innerHTML = scopeBanner + filtered.map(s => {
@@ -1115,13 +822,13 @@ function prayerCardHtml(p, opts={}) {
     return `
     <div class="prayer-card ${cardCls} editing">
       <div class="prayer-head">
-        <span class="prayer-student">${p.urgent ? '🚨 ' : ''}${isTeacherPrayer ? '🧑 ' : ''}${escapeHtml(p.student)}</span>
+        <span class="prayer-student">${p.urgent ? '<span class="r-tag r-tag-warn">긴급</span>' : ''}${escapeHtml(p.student)}</span>
         <span class="prayer-source">${escapeHtml(p.cell || '')}${p.author ? ` · ${escapeHtml(p.author)}T` : ''}</span>
         <span class="prayer-date">${escapeHtml((p.date||'').substring(5))}</span>
       </div>
-      <textarea class="prayer-edit-area" id="edit-text-${p.id}">${escapeHtml(p.content)}</textarea>
+      <textarea class="r-textarea prayer-edit-area" id="edit-text-${p.id}">${escapeHtml(p.content)}</textarea>
       <div class="prayer-actions">
-        <button class="save" onclick="saveEditCard('${p.id}')">💾 저장</button>
+        <button class="save" onclick="saveEditCard('${p.id}')">저장</button>
         <button onclick="cancelEditCard()">취소</button>
       </div>
     </div>
@@ -1130,23 +837,19 @@ function prayerCardHtml(p, opts={}) {
   return `
     <div class="prayer-card ${cardCls}">
       <div class="prayer-head">
-        <span class="prayer-student">${p.urgent ? '🚨 ' : ''}${isTeacherPrayer ? '🧑 ' : ''}${escapeHtml(p.student)}</span>
+        <span class="prayer-student">${p.urgent ? '<span class="r-tag r-tag-warn">긴급</span>' : ''}${escapeHtml(p.student)}</span>
         <span class="prayer-source">${escapeHtml(p.cell || '')}${p.author ? ` · ${escapeHtml(p.author)}T` : ''}</span>
         <span class="prayer-date">${escapeHtml((p.date||'').substring(5))}</span>
       </div>
       <div class="prayer-text">${escapeHtml(p.content)}</div>
       <div class="prayer-tags">
-        ${isTeacherPrayer ? '<span class="tag teacher">🧑 선생님 본인</span>' : ''}
-        ${p.share ? '<span class="tag share">🌸 전체 공유</span>' : ''}
-        ${p.urgent ? '<span class="tag urgent">🚨 긴급</span>' : ''}
-        ${p.family ? `<span class="tag family">👨‍👩 대가족 ${p.family}</span>` : ''}
-        ${isMine ? '<span class="tag mine">내가 등록</span>' : ''}
+${isTeacherPrayer ? '<span class="r-tag r-tag-note">선생님 본인</span>' : ''}${p.share ? '<span class="r-tag r-tag-ok">전체 공유</span>' : ''}${p.family ? `<span class="r-tag">대가족 ${p.family}</span>` : ''}${isMine ? '<span class="r-tag">내가 등록</span>' : ''}
       </div>
       ${isMine ? `
         <div class="prayer-actions">
-          <button class="edit" onclick="startEditCard('${p.id}')">✏️ 수정</button>
-          <button class="toggle-share ${p.share ? 'on' : ''}" onclick="toggleShare('${p.id}')">${p.share ? '🌸 전체 공유 ON' : '🌸 전체 공유'}</button>
-          <button class="delete" onclick="deletePrayer('${p.id}')">🗑 삭제</button>
+          <button class="edit" onclick="startEditCard('${p.id}')">수정</button>
+          <button class="toggle-share ${p.share ? 'on' : ''}" onclick="toggleShare('${p.id}')">${p.share ? '전체 공유 중' : '전체 공유하기'}</button>
+          <button class="delete" onclick="deletePrayer('${p.id}')">삭제</button>
         </div>
       ` : ''}
     </div>
@@ -1168,7 +871,7 @@ function renderByStudentGroup(items, listEl) {
   let html = '<div class="timeline">';
   names.forEach(name => {
     const g = groups[name].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    html += `<div class="timeline-group">👤 ${escapeHtml(name)} <span style="opacity:.7">(${g.length}건)</span></div>`;
+    html += `<div class="timeline-group">${escapeHtml(name)} <span class="cnt">${g.length}건</span></div>`;
     g.forEach(p => { html += `<div class="timeline-item">${prayerCardHtml(p)}</div>`; });
   });
   html += '</div>';
@@ -1216,7 +919,7 @@ function renderPrayers() {
       pickerEl.style.display = '';
       pickedEl.style.display = 'none';
       renderStudentPicker();
-      list.innerHTML = '<div class="empty">위에서 학생을 선택하면 시계열로 모아 보입니다.</div>';
+      list.innerHTML = '<div class="empty">학생을 고르면 그 학생의 기록을 날짜순으로 모아 보여줘요.</div>';
       return;
     }
     pickerEl.style.display = 'none';
@@ -1230,8 +933,8 @@ function renderPrayers() {
     pickedEl.innerHTML = `
       <div class="ps-name">
         ${Photos.avatarImg(PICKED_STUDENT, STUDENT_GENDER[PICKED_STUDENT], 40)} ${escapeHtml(PICKED_STUDENT)}
-        ${stInfo ? `<span style="font-size:12px;color:#c4b5fd;background:rgba(167,139,250,.18);padding:3px 10px;border-radius:999px;border:1px solid rgba(167,139,250,.35)">${escapeHtml(stInfo.cell)} · 대가족 ${famNum}</span>` : ''}${specialTag(PICKED_STUDENT, stInfo && stInfo.cell)}
-        <button class="ps-back" onclick="unpickStudent()">← 학생 선택으로</button>
+        ${stInfo ? `<span class="r-tag r-tag-ok">${escapeHtml(stInfo.cell)} · 대가족 ${famNum}</span>` : ''}${specialTag(PICKED_STUDENT, stInfo && stInfo.cell)}
+        <button class="ps-back" onclick="unpickStudent()">다른 학생 고르기</button>
       </div>
       <div class="ps-att">
         <span class="ps-stat">총 기록 <span class="stat-num">${items.length}</span>건</span>
@@ -1247,11 +950,11 @@ function renderPrayers() {
 
   if (!items || items.length === 0) {
     if (CURRENT_TAB === 'byStudent') {
-      list.innerHTML = '<div class="empty">이 학생의 기록이 아직 없습니다.<br>우리 셀 탭에서 추가해 주세요.</div>';
+      list.innerHTML = '<div class="empty">이 학생의 기록이 아직 없어요.<br>우리 셀 탭에서 추가해 주세요.</div>';
     } else {
       const emptyMsg = CURRENT_TAB === 'mine'
-        ? '아직 등록된 학생상황·기도제목이 없습니다. 위에서 추가해 주세요.'
-        : '우리 대가족 기록이 없습니다.';
+        ? '아직 기록이 없어요. 새 기록 추가에서 적어 주세요.'
+        : '우리 대가족 기록이 아직 없어요.';
       list.innerHTML = `<div class="empty">${emptyMsg}</div>`;
     }
     return;
@@ -1268,7 +971,7 @@ function renderPrayers() {
   let lastDate = '';
   items.forEach(p => {
     if (p.date !== lastDate) {
-      html += `<div class="timeline-group">📅 ${escapeHtml(p.date || '날짜 없음')}</div>`;
+      html += `<div class="timeline-group">${escapeHtml(p.date || '날짜 없음')}</div>`;
       lastDate = p.date;
     }
     html += `<div class="timeline-item">${prayerCardHtml(p)}</div>`;
@@ -1327,9 +1030,21 @@ function logAccess(teacher, page) {
   fetch('https://hycwzggbgnimuuhporwf.supabase.co/rest/v1/access_log', { method: 'POST', headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ teacher: teacher, page: page }) }).catch(function () {});
 }
 
+function logout() {
+  localStorage.removeItem('mock_teacher');
+  // PIN은 유지 (한 번 입력하면 학기 동안 유효)
+  MY = null;
+  document.getElementById('app-root').style.display = 'none';
+  document.getElementById('gate-root').style.display = '';
+  fillSelect();
+}
+
 async function showApp() {
+  if (!MY) { const n = localStorage.getItem('mock_teacher'); MY = TEACHERS.find(t => t.name === n) || null; }
+  if (!MY) { logout(); return; }
   document.getElementById('gate-root').style.display = 'none';
   document.getElementById('app-root').style.display = '';
+  if (window.RunnersNav) { RunnersNav.setUser({ name: MY.name, admin: !!MY.admin }); RunnersNav.onLogout = logout; }
   document.getElementById('my-name').textContent = MY.name + ' 선생님';
   logAccess(MY.name, 'prayer');
   if (MY.cell) {
@@ -1337,7 +1052,7 @@ async function showApp() {
   }
   const fam = myFamily(MY);
   if (fam) {
-    document.getElementById('my-fam-badge').textContent = '👨‍👩 대가족 ' + fam;
+    document.getElementById('my-fam-badge').textContent = '대가족 ' + fam;
   }
   if (!MY.cell || !CELL_STUDENTS[MY.cell]) {
     // 헬퍼/관리자: 셀 없음
@@ -1364,75 +1079,6 @@ function checkAutoLogin() {
 
 fillSelect();
 checkAutoLogin();
-</script>
-
-<script>
-/* 공통 페이지 네비게이션 — 모든 교사 페이지 연결 + 사진 등록 링크 (assignments 공개 페이지 제외) */
-(function () {
-  const KEY = 'runners2026@jesus';
-  const PRIMARY = [
-    ['dashboard.html', '🏠 Home', ''],
-    ['attendance.html', '📝 출석 입력', ''],
-    ['prayer.html', '🙏 학생상황·기도', ''],
-    ['students.html', '👤 학생 정보', ''],
-  ];
-  const GROUPS = [
-    { label: '운영', items: [
-      ['council.html', '🏛 국장단 포털', ''],
-      ['meeting-2027.html', '🗓 2027 교사총회', ''],
-      ['menu.html', '🍱 메뉴신청', ''],
-      ['2027-1/lineup-studio.html', '🧩 2027 1학기 라인업', ''],
-      ['lineup-studio.html', '🧩 2026 라인업 (기록)', ''],
-      ['term3.html', '🗳 새학기 편성', ''],
-    ] },
-    { label: '자료', items: [
-      ['lessons.html', '📖 공과공부', ''],
-      ['worship-duty.html', '⛪ 예배위원', ''],
-      ['teachers.html', '🗂 셀편성', '?key=' + KEY],
-      ['relations.html', '🕸 관계도', '?key=' + KEY],
-      ['attendance-overview.html', '📊 전체 출석현황', ''],
-      ['photos.html', '📸 사진 등록', ''],
-      ['outings.html', '🎒 아웃팅', ''],
-    ] },
-  ];
-  const ALL_ITEMS = PRIMARY.concat(GROUPS.flatMap(function (g) { return g.items; }));
-  const cur = location.pathname.split('/').pop() || 'dashboard.html';
-  const curItem = ALL_ITEMS.find(function (it) { return it[0] === cur; });
-  const curInGroup = GROUPS.some(function (g) { return g.items.some(function (it) { return it[0] === cur; }); });
-
-  function link(it, disabled) {
-    if (disabled && disabled.has(it[0])) return '';
-    return '<a class="site-nav-link' + (it[0] === cur ? ' active' : '') + '" href="' + it[0] + it[2] + '">' + it[1] + '</a>';
-  }
-  const nav = document.createElement('nav');
-  nav.className = 'site-nav';
-  function renderNav(disabled) {
-    const primaryHtml = PRIMARY.map(function (it) { return link(it, disabled); }).join('');
-    const moreLabel = curInGroup && curItem ? '📍 ' + curItem[1] : '더보기';
-    const groupsHtml = GROUPS.map(function (g) {
-      const itemsHtml = g.items.map(function (it) { return link(it, disabled); }).join('');
-      return itemsHtml ? '<div class="site-nav-group"><span class="site-nav-group-label">' + g.label + '</span>' + itemsHtml + '</div>' : '';
-    }).join('');
-    nav.innerHTML =
-      '<div class="site-nav-row">' + primaryHtml +
-        '<button type="button" class="site-nav-more' + (curInGroup ? ' active' : '') + '" id="site-nav-more-btn">' + moreLabel + ' <span class="site-nav-caret">▾</span></button>' +
-      '</div>' +
-      '<div class="site-nav-panel" id="site-nav-panel">' + groupsHtml + '</div>';
-    const btn = nav.querySelector('#site-nav-more-btn');
-    if (btn) btn.addEventListener('click', function () { nav.querySelector('#site-nav-panel').classList.toggle('show'); });
-  }
-  renderNav(null);
-  fetch('https://hycwzggbgnimuuhporwf.supabase.co/rest/v1/nav_settings?select=key&enabled=eq.false', { headers: { apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg' } })
-    .then(function (r) { return r.ok ? r.json() : []; })
-    .then(function (rows) { const d = new Set((rows || []).map(function (r) { return r.key; })); if (d.size) renderNav(d); })
-    .catch(function () {});
-  const style = document.createElement('style');
-  style.textContent = '.site-nav{background:rgba(12,16,24,.96);border-bottom:1px solid rgba(167,139,250,.22)}.site-nav-row{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:9px 14px;scrollbar-width:thin}.site-nav-row::-webkit-scrollbar{height:4px}.site-nav-link{flex-shrink:0;white-space:nowrap;text-decoration:none;font-size:12.5px;font-weight:700;color:#cbd5e1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;font-family:inherit}.site-nav-link:hover{background:rgba(167,139,250,.15);border-color:#a78bfa;color:#fff}.site-nav-link.active{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border-color:#a78bfa}.site-nav-more{flex-shrink:0;white-space:nowrap;margin-left:auto;cursor:pointer;font-size:12.5px;font-weight:700;color:#fcd34d;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);border-radius:999px;padding:6px 12px;font-family:inherit}.site-nav-more:hover{background:rgba(245,158,11,.22)}.site-nav-more.active{background:rgba(167,139,250,.18);color:#c4b5fd;border-color:#a78bfa}.site-nav-caret{font-size:10px}.site-nav-panel{display:none;flex-wrap:wrap;gap:14px;padding:10px 14px;border-top:1px solid rgba(255,255,255,.08)}.site-nav-panel.show{display:flex}.site-nav-group{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.site-nav-group-label{font-size:11px;color:#64748b;margin-right:2px;white-space:nowrap}';
-  document.head.appendChild(style);
-  const header = document.querySelector('header');
-  if (header) header.insertAdjacentElement('afterend', nav);
-  else document.body.insertBefore(nav, document.body.firstChild);
-})();
 </script>
 </body>
 </html>

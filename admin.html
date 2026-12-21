@@ -4,126 +4,184 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
-<link rel="icon" type="image/svg+xml" href="logo-runner.svg">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="내수동 경주자 2026">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · 관리자</title>
+<link rel="stylesheet" href="assets/runners.css?v=3">
 <style>
-  :root {
-    --bg:#0b0f17; --bg2:#111827; --card:#1e293b; --border:#334155;
-    --text:#e5e7eb; --muted:#94a3b8; --accent:#a78bfa; --accent2:#7c3aed;
-    --ok:#10b981; --warn:#f59e0b; --danger:#ef4444; --info:#38bdf8;
-  }
-  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body { margin:0; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    background:linear-gradient(180deg,#0b0f17,#0a0d14); color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","맑은 고딕","Malgun Gothic",sans-serif; line-height:1.55; font-size:15px; min-height:100vh; }
-  .container { max-width:1100px; margin:0 auto; padding:16px; }
+  /* 관리자 전용 */
+  .a-hello { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+  .a-hello-main { flex: 1; min-width: 0; }
+  .a-hello .r-hello-sub { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .a-hello .r-hello-sub .r-tag { background: var(--r-card); }
+  .a-desc { margin: 6px 0 0; font-size: 14px; color: var(--r-muted); line-height: 1.55; }
+  .a-hello { position: relative; }
+  .a-refresh { background: var(--r-card); flex: none; position: absolute; top: 4px; right: 0; padding: 8px 13px; font-size: 13px; border-radius: 12px; }
 
-  /* Gate */
-  .gate { min-height:100vh; display:flex; align-items:center; justify-content:center; flex-direction:column; padding:20px; background:linear-gradient(135deg,#0b0f17,#1e1b3a); }
-  .gate-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:32px 28px; max-width:460px; width:100%; box-shadow:0 20px 50px rgba(0,0,0,.5); }
-  .gate-card .lock { font-size:48px; text-align:center; margin-bottom:16px; }
-  .gate-card h1 { margin:0 0 6px; font-size:20px; color:#f1f5f9; text-align:center; }
-  .gate-card .gate-sub { margin:0 0 24px; font-size:13px; color:var(--muted); text-align:center; }
-  .gate-card input, .gate-card select { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:12px; font-size:15px; font-family:inherit; margin-bottom:12px; }
-  .gate-card input { text-align:center; letter-spacing:2px; }
-  .gate-card button { width:100%; background:linear-gradient(135deg,var(--accent2),var(--accent)); color:#fff; border:none; border-radius:8px; padding:13px; font-size:14px; font-weight:800; cursor:pointer; font-family:inherit; }
-  #gate-err { color:#fca5a5; font-size:12px; margin-top:10px; min-height:16px; text-align:center; }
+  #admin-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
 
-  /* Header */
-  header { background:linear-gradient(135deg,#3a1d1d,#7c2d12); padding:18px 0; border-bottom:2px solid var(--warn); position:sticky; top:0; z-index:100; }
-  header .container { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-  header h1 { margin:0; font-size:18px; color:#fff; display:flex; align-items:center; gap:8px; flex:1; }
-  header .pill { background:rgba(245,158,11,.25); color:#fcd34d; font-size:11px; padding:3px 10px; border-radius:999px; border:1px solid rgba(245,158,11,.5); font-weight:700; }
-  header button, header a.btn { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18); color:#fff; padding:8px 12px; border-radius:999px; font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; text-decoration:none; }
+  /* 카드 */
+  .card { background: var(--r-card); border-radius: var(--r-radius); padding: 20px; min-width: 0; animation: r-up .45s var(--r-ease) both; }
+  .a-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .a-col .card:nth-child(2) { animation-delay: .05s; }
+  .a-col .card:nth-child(3) { animation-delay: .1s; }
+  #manage-card { animation-delay: .12s; }
+  .card h2 { margin: 0 0 4px; font-size: 17px; font-weight: 800; letter-spacing: -.03em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card h2 .h-ic { width: 32px; height: 32px; border-radius: 10px; background: var(--r-accent-soft); color: var(--r-accent-ink); display: grid; place-items: center; flex: none; }
+  .card .sub { font-size: 13px; color: var(--r-muted); margin-bottom: 14px; line-height: 1.55; }
+  .card .sub b { color: var(--r-ink2); }
 
-  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; margin-top:18px; }
-  .card h2 { margin:0 0 4px; font-size:16px; color:#f1f5f9; display:flex; align-items:center; gap:8px; }
-  .card .sub { font-size:12px; color:var(--muted); margin-bottom:14px; }
-  .kpis { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
-  .kpi { flex:1; min-width:120px; background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:10px; padding:12px 14px; text-align:center; }
-  .kpi .n { font-size:26px; font-weight:800; }
-  .kpi .l { font-size:11.5px; color:var(--muted); margin-top:2px; }
-  .kpi.ok .n { color:var(--ok); } .kpi.warn .n { color:var(--warn); } .kpi.danger .n { color:var(--danger); } .kpi.info .n { color:var(--info); }
+  /* 숫자 요약 */
+  .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .kpi { background: var(--r-sunken); border-radius: var(--r-radius-sm); padding: 12px 10px; text-align: center; min-width: 0; }
+  .kpi .n { font-size: 24px; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .kpi .l { font-size: 12px; color: var(--r-muted); font-weight: 600; margin-top: 2px; }
+  .kpi.ok .n { color: var(--r-accent-ink); }
+  .kpi.warn .n { color: var(--r-note); }
+  .kpi.danger .n { color: var(--r-warn-ink); }
+  .kpi.info .n { color: var(--r-ink); }
 
-  table { width:100%; border-collapse:collapse; font-size:13.5px; }
-  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid rgba(255,255,255,.06); }
-  th { color:var(--muted); font-size:11.5px; font-weight:700; }
-  td.r, th.r { text-align:right; } td.c, th.c { text-align:center; }
-  .tag { display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px; }
-  .tag.ok { background:rgba(16,185,129,.15); color:#6ee7b7; border:1px solid rgba(16,185,129,.35); }
-  .tag.warn { background:rgba(245,158,11,.15); color:#fcd34d; border:1px solid rgba(245,158,11,.35); }
-  .tag.danger { background:rgba(239,68,68,.15); color:#fca5a5; border:1px solid rgba(239,68,68,.4); }
-  .tag.muted { background:rgba(148,163,184,.12); color:#cbd5e1; border:1px solid rgba(148,163,184,.3); }
-  .chips { display:flex; flex-wrap:wrap; gap:6px; }
-  .chip { font-size:12px; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.05); border:1px solid var(--border); }
-  .chip.danger { background:rgba(239,68,68,.12); border-color:rgba(239,68,68,.4); color:#fca5a5; }
-  .stu-photo-sm { width:24px; height:24px; border-radius:50%; object-fit:cover; vertical-align:middle; margin-right:5px; background:#0f172a; }
-  .gh-links a { display:inline-block; margin:4px 8px 4px 0; font-size:12.5px; font-weight:700; color:#c4b5fd; background:rgba(167,139,250,.1); border:1px solid rgba(167,139,250,.3); border-radius:8px; padding:7px 12px; text-decoration:none; }
-  .gh-links a:hover { background:rgba(167,139,250,.2); }
+  /* 표 */
+  .tbl { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 0 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 6px; border-bottom: 1px solid var(--r-line); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  th { color: var(--r-muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+  td { font-variant-numeric: tabular-nums; }
+  td.r, th.r { text-align: right; } td.c, th.c { text-align: center; }
+  td .tag { margin-left: 2px; }
+
+  /* 태그·칩 */
+  .tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 7px; background: var(--r-sunken); color: var(--r-ink2); white-space: nowrap; vertical-align: middle; }
+  .tag.ok { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .tag.warn { background: var(--r-note-soft); color: var(--r-note); }
+  .tag.danger { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .tag.muted { background: var(--r-sunken); color: var(--r-muted); }
+  div.tag.ok { display: block; font-size: 13.5px; padding: 12px 14px; border-radius: var(--r-radius-sm); text-align: center; white-space: normal; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; padding: 5px 11px; border-radius: 99px; background: var(--r-sunken); color: var(--r-ink2); }
+  .chip.danger { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .stu-photo-sm { width: 22px; height: 22px; border-radius: 8px; object-fit: cover; margin: 0 6px 0 -5px; background: var(--r-card); flex: none; }
+  .warn-t { color: var(--r-warn-ink); font-size: 13.5px; }
+  .grp { margin-top: 12px; }
+  .grp:first-of-type { margin-top: 10px; }
+  .grp-h { display: flex; align-items: center; gap: 6px; font-size: 14px; margin-bottom: 6px; }
+
+  /* 주차 선택 */
+  .week-pick { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-size: 13px; font-weight: 700; color: var(--r-ink2); }
+  .week-pick select { flex: 1; max-width: 280px; background: var(--r-sunken); color: var(--r-ink); border: 1.5px solid transparent; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; font-family: inherit; }
+  .week-pick select:focus { outline: none; border-color: var(--r-accent); background: #fff; }
+
   /* 등록 폼 */
-  .card h3.mh { font-size:14px; color:#f1f5f9; margin:18px 0 8px; padding-top:14px; border-top:1px solid rgba(255,255,255,.07); }
-  .mform { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-start; margin-bottom:10px; }
+  .card h3.mh { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 800; margin: 22px 0 10px; padding-top: 18px; border-top: 1px solid var(--r-line); }
+  .card h3.mh .r-ic { color: var(--r-accent-ink); }
+  .mform { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
   .mform input[type=text], .mform input:not([type]), .mform input[type=date], .mform textarea {
-    background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:9px 11px; font-size:13.5px; font-family:inherit; flex:1; min-width:140px; }
-  .mform textarea { min-height:42px; resize:vertical; flex-basis:100%; }
-  .mform .mck { display:flex; align-items:center; gap:5px; font-size:12.5px; color:var(--muted); white-space:nowrap; }
-  .mform .mpost { background:linear-gradient(135deg,var(--accent2),var(--accent)); color:#fff; border:none; border-radius:8px; padding:9px 16px; font-size:13px; font-weight:800; cursor:pointer; font-family:inherit; white-space:nowrap; }
-  .mform .mpost:hover { filter:brightness(1.1); }
-  .mlist { margin-bottom:4px; }
-  .mlist td { vertical-align:top; }
-  button.mini-del { background:rgba(239,68,68,.14); border:1px solid rgba(239,68,68,.35); color:#fca5a5; border-radius:7px; padding:4px 10px; font-size:11.5px; font-weight:700; cursor:pointer; font-family:inherit; }
-  button.mini-del:hover { background:rgba(239,68,68,.25); }
-  button.mini-edit { background:rgba(167,139,250,.14); border:1px solid rgba(167,139,250,.35); color:#c4b5fd; border-radius:7px; padding:4px 10px; font-size:11.5px; font-weight:700; cursor:pointer; font-family:inherit; }
-  button.mini-edit:hover { background:rgba(167,139,250,.25); }
-  .mcards { display:flex; flex-direction:column; gap:8px; margin-bottom:4px; }
-  .mcard { background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
-  .mcard-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .mcard-date { font-size:11.5px; color:var(--muted); white-space:nowrap; }
-  .mcard-actions { margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-  .mcard-vis { display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--muted); white-space:nowrap; cursor:pointer; }
-  .mcard-body { font-size:12.5px; color:#d8dee9; margin-top:6px; white-space:pre-wrap; word-break:break-word; }
-  .muted-note { font-size:11.5px; color:var(--muted); margin-top:10px; }
-  .week-pick { display:flex; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
-  .week-pick select { background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:6px 10px; font-family:inherit; font-size:13px; }
-  .loading { color:var(--muted); font-size:13px; }
-  .spin { display:inline-block; width:14px; height:14px; border:2px solid rgba(196,181,253,.3); border-top-color:#c4b5fd; border-radius:50%; animation:sp .7s linear infinite; vertical-align:-2px; margin-right:6px; }
-  @keyframes sp { to { transform:rotate(360deg); } }
+    flex: 1 1 100%; min-width: 0; width: 100%; background: var(--r-sunken); color: var(--r-ink); border: 1.5px solid transparent; border-radius: 12px; padding: 11px 13px; font-size: 15px; font-family: inherit; transition: border-color .2s, background .2s; }
+  .mform input:focus, .mform textarea:focus { outline: none; border-color: var(--r-accent); background: #fff; }
+  .mform input[type=date] { min-height: 46px; -webkit-appearance: none; appearance: none; }
+  .mform textarea { min-height: 76px; resize: vertical; line-height: 1.55; }
+  .mform .mck { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--r-ink2); white-space: nowrap; cursor: pointer; }
+  .mform .mck input { width: 18px; height: 18px; margin: 0; accent-color: var(--r-warn); }
+  .mform .mpost { margin-left: auto; background: var(--r-accent); color: #fff; border: 0; border-radius: 12px; padding: 11px 18px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .mform .mpost:hover { filter: brightness(1.05); }
+  .mform .mpost + .mini-edit { padding: 11px 16px; font-size: 14px; border-radius: 12px; }
+  .mlist { margin-bottom: 4px; }
+  .mlist td { vertical-align: top; padding: 11px 4px; }
+  .mlist td.c { color: var(--r-muted); font-size: 13px; }
+  button.mini-del, button.mini-edit { border: 0; border-radius: 10px; padding: 6px 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  button.mini-del { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  button.mini-edit { background: var(--r-sunken); color: var(--r-ink2); }
+  @media (hover: hover) {
+    button.mini-del:hover { background: #FADADB; }
+    button.mini-edit:hover { background: var(--r-line); }
+  }
+  .mcards { display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px; }
+  .mcard { background: var(--r-sunken); border-radius: var(--r-radius-sm); padding: 12px 14px; min-width: 0; }
+  .mcard .mform input, .mcard .mform textarea { background: var(--r-card); }
+  .mcard-head { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+  .mcard-head b { font-size: 15px; word-break: break-word; }
+  .mcard-date { font-size: 12.5px; color: var(--r-muted); white-space: nowrap; }
+  .mcard-actions { margin-left: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .mcard-actions button.mini-edit { background: var(--r-card); }
+  .mcard-body { font-size: 14px; color: var(--r-ink2); margin-top: 8px; white-space: pre-wrap; word-break: break-word; line-height: 1.6; }
+  .muted-note { font-size: 12.5px; color: var(--r-muted); margin-top: 14px; line-height: 1.6; }
+  .muted-note a { color: var(--r-accent-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+
+  /* 켜고 끄는 스위치 (메인노출·메뉴) */
+  .mcard-vis { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--r-ink2); white-space: nowrap; cursor: pointer; margin-right: 2px; }
+  .mcard-vis input[type=checkbox] { -webkit-appearance: none; appearance: none; position: relative; width: 36px; height: 22px; margin: 0; border-radius: 99px; background: var(--r-line); cursor: pointer; flex: none; transition: background .2s; }
+  .mcard-vis input[type=checkbox]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(24,32,27,.25); transition: transform .25s var(--r-ease); }
+  .mcard-vis input[type=checkbox]:checked { background: var(--r-accent); }
+  .mcard-vis input[type=checkbox]:checked::after { transform: translateX(14px); }
+  .mcard-vis input[type=checkbox]:active::after { width: 19px; }
+  .mcard-vis input[type=checkbox]:checked:active::after { transform: translateX(11px); }
+  .nav-list { display: flex; flex-direction: column; }
+  .nav-list .mcard-vis { justify-content: space-between; flex-direction: row-reverse; font-size: 14px; padding: 11px 2px; white-space: normal; }
+  .nav-list .mcard-vis + .mcard-vis { border-top: 1px solid var(--r-line); }
+
+  .loading { color: var(--r-muted); font-size: 14px; }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--r-line); border-top-color: var(--r-accent); border-radius: 50%; animation: sp .7s linear infinite; vertical-align: -2px; margin-right: 8px; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+
+  @media (min-width: 880px) {
+    #admin-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+    #admin-body > .card:only-child { grid-column: 1 / -1; }
+    .card { padding: 24px; }
+    .a-col { gap: 16px; }
+    .a-refresh { position: static; padding: 11px 16px; font-size: 14px; border-radius: 14px; }
+    #manage-card { grid-column: 1 / -1; }
+    .mform input[type=text], .mform input:not([type]), .mform input[type=date] { flex: 1 1 180px; }
+    .mform input[type=date] { flex: 0 0 180px; }
+    .mform textarea { flex-basis: 100%; }
+    .mcards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  }
 </style>
 </head>
-<body>
+<body class="r-body">
 
 <div id="gate-root">
-  <div class="gate">
-    <div class="gate-card">
-      <div class="lock"><img src="logo-runner.svg" alt="Runners" style="width:62px;height:62px;border-radius:16px;box-shadow:0 8px 24px rgba(245,158,11,.35)"></div>
-      <div style="text-align:center;font-weight:800;letter-spacing:1px;color:#fcd34d;font-size:13px;margin-bottom:10px">RUNNERS 2026 · 관리자</div>
-      <h1>관리자 페이지</h1>
-      <p class="gate-sub">국장단·목사·총무 전용 · 접속/출석/사진/기도 현황</p>
-      <input id="pin-input" type="password" placeholder="🔑 접근 코드" autocomplete="off">
-      <select id="teacher-select"></select>
-      <button onclick="adminLogin()">접속</button>
-      <div id="gate-err"></div>
+  <div class="r-gate">
+    <div class="r-gate-card">
+      <span class="r-lane" aria-hidden="true"></span>
+      <h1>관리자</h1>
+      <p class="r-gate-sub">접속, 출석, 사진 현황을 보고 공지·일정·기도와 메뉴를 관리합니다.</p>
+      <div class="r-field">
+        <label for="pin-input">접근 코드</label>
+        <input id="pin-input" class="r-input" type="password" autocomplete="off" placeholder="관리자가 안내한 코드">
+      </div>
+      <div class="r-field">
+        <label for="teacher-select">이름</label>
+        <select id="teacher-select" class="r-select"></select>
+      </div>
+      <button class="r-btn r-btn-accent r-btn-block" onclick="adminLogin()">들어가기</button>
+      <div id="gate-err" class="r-err" style="margin-top:10px;text-align:center"></div>
+      <div class="r-gate-note">국장단·목사·총무만 들어올 수 있어요.</div>
     </div>
   </div>
 </div>
 
 <div id="app-root" style="display:none">
-  <header>
-    <div class="container">
-      <h1>👑 관리자 페이지 <span class="pill" id="admin-name"></span></h1>
-      <button onclick="renderAll()">🔄 새로고침</button>
-      <a class="btn" href="dashboard.html">🏠 Home</a>
-      <button onclick="logout()">🚪 로그아웃</button>
+  <div data-r-nav></div>
+  <main class="r-wrap">
+    <div class="r-hello a-hello">
+      <div class="a-hello-main">
+        <div class="r-hello-sub"><span class="r-tag" id="admin-name"></span> 관리자</div>
+        <h1>관리자 페이지</h1>
+        <p class="a-desc">접속·출석·사진 현황을 보고, 공지·일정·기도와 메뉴를 관리합니다.</p>
+      </div>
+      <button class="r-btn r-btn-soft a-refresh" onclick="renderAll()">새로고침</button>
     </div>
-  </header>
-  <div class="container" id="admin-body"></div>
+    <div id="admin-body"></div>
+    <footer class="r-foot">내수동교회 고등부 교사용</footer>
+  </main>
 </div>
 
+<script src="assets/runners-nav.js?v=3"></script>
 <script>
 /* ============ Supabase Hub (접속 로그 + 출석 + 일반 조회) ============ */
 const Hub = (function () {
@@ -167,7 +225,7 @@ const Photos = (function () {
   const H = { 'apikey': ANON, 'Authorization': 'Bearer ' + ANON };
   function slug(name) { const b = new TextEncoder().encode(name); let h = ''; for (let i = 0; i < b.length; i++) h += b[i].toString(16).padStart(2, '0'); return h; }
   function publicUrl(name, ver) { let u = REST + '/object/public/' + BUCKET + '/' + slug(name) + '.jpg'; if (ver) u += '?v=' + encodeURIComponent(ver); return u; }
-  function defaultAvatar(g) { const f = g === '여'; const bg = f ? '#3a2435' : '#1e2a44', fg = f ? '#ec8fc0' : '#6ba6e8'; const s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="' + bg + '"/><circle cx="32" cy="25" r="11" fill="' + fg + '"/><path d="M13 58c0-11 8.5-18 19-18s19 7 19 18z" fill="' + fg + '"/></svg>'; return 'data:image/svg+xml;utf8,' + encodeURIComponent(s); }
+  function defaultAvatar(g) { const f = g === '여'; const bg = f ? '#FBE9EE' : '#E6EEF8', fg = f ? '#E79AB0' : '#8DAAD3'; const s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="' + bg + '"/><circle cx="32" cy="25" r="11" fill="' + fg + '"/><path d="M13 58c0-11 8.5-18 19-18s19 7 19 18z" fill="' + fg + '"/></svg>'; return 'data:image/svg+xml;utf8,' + encodeURIComponent(s); }
   async function load() {
     const set = new Set();
     try {
@@ -242,6 +300,7 @@ const CELL_ORDER = ['1반','2반','3반','4반','5반','6반','고3-1','고3-2',
 const ALL_CELLS = CELL_ORDER;
 
 /* ============ 유틸 ============ */
+function ic(name, size){ return window.RunnersNav ? RunnersNav.icon(name, size) : ''; }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 const ROLE_TAGS = { '조세경':' (안식)', '이수지':' (안식)', '이승헌':' (안식)', '정명경':' (안식)', '박진호':' (27년 섬김)', '송가원':' (27년 섬김)' };
 function roleTag(name){ return ROLE_TAGS[name] || ''; }
@@ -257,7 +316,7 @@ let MY = null;
 function fillSelect(){
   const sel=document.getElementById('teacher-select');
   sel.innerHTML='<option value="">— 본인 선택 —</option>';
-  const og=document.createElement('optgroup'); og.label='👑 관리자';
+  const og=document.createElement('optgroup'); og.label='관리자';
   TEACHERS.filter(t=>t.admin).forEach(t=>{ const o=document.createElement('option'); o.value=t.name; o.textContent=t.name+' · '+t.role; og.appendChild(o); });
   sel.appendChild(og);
   const other=document.createElement('optgroup'); other.label='그 외 (관리자 아님)';
@@ -269,10 +328,10 @@ function adminLogin(){
   const pin=(document.getElementById('pin-input').value||'').trim();
   const name=document.getElementById('teacher-select').value;
   const err=document.getElementById('gate-err');
-  if(pin!==PRIVATE_KEY){ err.textContent='❌ 접근 코드가 일치하지 않습니다'; return; }
+  if(pin!==PRIVATE_KEY){ err.textContent='접근 코드가 맞지 않습니다.'; return; }
   const me=TEACHERS.find(t=>t.name===name);
-  if(!me){ err.textContent='❌ 본인 이름을 선택해 주세요'; return; }
-  if(!me.admin){ err.textContent='⛔ 관리자 전용 페이지입니다. (국장단·목사·총무만 접근)'; return; }
+  if(!me){ err.textContent='이름을 선택해 주세요.'; return; }
+  if(!me.admin){ err.textContent='관리자 전용 페이지입니다. 국장단·목사·총무만 들어올 수 있어요.'; return; }
   err.textContent='';
   localStorage.setItem('mock_teacher', name);
   localStorage.setItem('access_pin', pin);
@@ -283,6 +342,7 @@ function enterApp(){
   document.getElementById('gate-root').style.display='none';
   document.getElementById('app-root').style.display='';
   document.getElementById('admin-name').textContent=MY.name;
+  if (window.RunnersNav) { RunnersNav.setUser({ name: MY.name, admin: !!MY.admin }); RunnersNav.onLogout = logout; }
   Hub.logAccess(MY.name, 'admin');
   renderAll();
 }
@@ -305,11 +365,9 @@ async function renderAll(){
   ]);
   LAST_NOTICES = sbNotices || []; LAST_SCHEDULE = sbSchedule || []; LAST_PRAYERS = sbPrayers || []; LAST_NAV = sbNav || [];
   body.innerHTML =
-    sectionAccess(logs) +
-    sectionAttendance(att) +
-    sectionPhotos(photoSet) +
-    sectionManage(LAST_NOTICES, LAST_SCHEDULE, LAST_PRAYERS) +
-    sectionNav(LAST_NAV);
+    '<div class="a-col">' + sectionAccess(logs) + sectionNav(LAST_NAV) + '</div>' +
+    '<div class="a-col">' + sectionAttendance(att) + sectionPhotos(photoSet) + '</div>' +
+    sectionManage(LAST_NOTICES, LAST_SCHEDULE, LAST_PRAYERS);
   // 출석 주차 선택 이벤트
   const wk=document.getElementById('wk-sel');
   if(wk) wk.addEventListener('change', e=>{ SEL_WEEK=e.target.value; document.getElementById('att-body').innerHTML=attTable(window.__ATT||{}); });
@@ -333,16 +391,16 @@ function sectionAccess(logs){
   const notWeek = TEACHERS.filter(t=>!by[t.name]||by[t.name].weekCount===0);
   const rows = inWeek.map(t=>`<tr><td>${esc(t.name)} ${t.admin?'<span class="tag warn">관리자</span>':''}</td><td>${esc(t.cell||t.role)}</td><td>${relTime(by[t.name].weekLast)}</td><td class="r">${by[t.name].weekCount}회</td></tr>`).join('');
   return `
-  <div class="card">
-    <h2>📊 접속 현황 <span class="tag muted" style="vertical-align:middle">지난 7일</span></h2>
-    <div class="sub">최근 7일 동안의 선생님 접속 통계 (접속 시 30분 단위로 기록)</div>
+  <div class="card a-access">
+    <h2><span class="h-ic">${ic('chart',18)}</span>접속 현황 <span class="tag muted">지난 7일</span></h2>
+    <div class="sub">최근 7일 동안 선생님 접속 기록입니다. 30분 단위로 한 번씩 남습니다.</div>
     <div class="kpis">
       <div class="kpi ok"><div class="n">${inWeek.length}</div><div class="l">이번 주 접속</div></div>
       <div class="kpi ${notWeek.length?'danger':'ok'}"><div class="n">${notWeek.length}</div><div class="l">이번 주 미접속</div></div>
       <div class="kpi info"><div class="n">${TEACHERS.length}</div><div class="l">전체 선생님</div></div>
     </div>
-    ${notWeek.length?`<div style="margin-bottom:12px"><b style="color:#fca5a5">지난 7일 미접속:</b><div class="chips" style="margin-top:6px">${notWeek.map(t=>{const seen=by[t.name]?` · 마지막 ${relTime(by[t.name].lastAll)}`:' · 기록 없음';return `<span class="chip danger" title="${t.admin?'관리자':esc(t.cell||t.role)}${seen}">${esc(t.name)}${t.cell?' ('+esc(t.cell)+')':''}${esc(roleTag(t.name))}</span>`;}).join('')}</div></div>`:'<div class="tag ok" style="margin-bottom:12px">🎉 지난 7일간 전원 접속!</div>'}
-    <table><thead><tr><th>선생님</th><th>소속</th><th>최근 접속</th><th class="r">7일 횟수</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="loading">지난 7일간 접속 기록이 없습니다.</td></tr>'}</tbody></table>
+    ${notWeek.length?`<div style="margin-bottom:14px"><b class="warn-t">지난 7일 미접속</b><div class="chips" style="margin-top:8px">${notWeek.map(t=>{const seen=by[t.name]?` · 마지막 ${relTime(by[t.name].lastAll)}`:' · 기록 없음';return `<span class="chip danger" title="${t.admin?'관리자':esc(t.cell||t.role)}${seen}">${esc(t.name)}${t.cell?' ('+esc(t.cell)+')':''}${esc(roleTag(t.name))}</span>`;}).join('')}</div></div>`:'<div class="tag ok" style="margin-bottom:14px">지난 7일 동안 모두 접속했어요.</div>'}
+    <div class="tbl"><table><thead><tr><th>선생님</th><th>소속</th><th>최근 접속</th><th class="r">7일 횟수</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="loading">지난 7일 동안 접속 기록이 없습니다.</td></tr>'}</tbody></table></div>
   </div>`;
 }
 
@@ -354,9 +412,9 @@ function sectionAttendance(att){
   const opts=weeks.map(w=>`<option value="${w}" ${w===SEL_WEEK?'selected':''}>${w} (${fmtWk(w)})${w===weeks[0]?' · 이번 주':''}</option>`).join('');
   return `
   <div class="card">
-    <h2>✅ 출석 입력 / 누락</h2>
-    <div class="sub">셀별 출석 입력 현황 (Supabase 공유 데이터 기준)</div>
-    <div class="week-pick">📅 주차: <select id="wk-sel">${opts}</select></div>
+    <h2><span class="h-ic">${ic('check',18)}</span>출석 입력 / 누락</h2>
+    <div class="sub">셀별 출석 입력 현황입니다. 공유 저장소 기준입니다.</div>
+    <div class="week-pick"><label for="wk-sel">주차</label><select id="wk-sel">${opts}</select></div>
     <div id="att-body">${attTable(att)}</div>
   </div>`;
 }
@@ -379,8 +437,8 @@ function attTable(att){
       <div class="kpi warn"><div class="n">${partial}</div><div class="l">일부 입력</div></div>
       <div class="kpi danger"><div class="n">${missing}</div><div class="l">미입력 셀</div></div>
     </div>
-    <table><thead><tr><th>셀</th><th>교사1·교사2</th><th class="c">입력</th><th class="c">상태</th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="muted-note">※ '더 자주 보고 싶은 친구들'은 출석 입력 대상이 아니라 제외했습니다. 미입력 셀 담당 선생님께 안내해 주세요.</div>`;
+    <div class="tbl"><table><thead><tr><th>셀</th><th>교사1·교사2</th><th class="c">입력</th><th class="c">상태</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="muted-note">'더 자주 보고 싶은 친구들'은 출석 입력 대상이 아니라 뺐습니다. 미입력 셀 담당 선생님께 안내해 주세요.</div>`;
 }
 
 /* 3) 사진 등록 현황 */
@@ -394,17 +452,17 @@ function sectionPhotos(photoSet){
   });
   const total=ALL_CELLS.reduce((a,c)=>a+(CELL_STUDENTS[c]||[]).length,0);
   const missTotal=total-have;
-  const missHtml=missingByCell.map(g=>`<div style="margin-top:8px"><b>${g.cell}</b> <span class="tag muted">${g.miss.length}명</span><div class="chips" style="margin-top:5px">${g.miss.map(s=>`<span class="chip"><img class="stu-photo-sm" src="${Photos.defaultAvatar(s.gender)}" alt="">${esc(s.name)}</span>`).join('')}</div></div>`).join('');
+  const missHtml=missingByCell.map(g=>`<div class="grp"><div class="grp-h"><b>${g.cell}</b> <span class="tag muted">${g.miss.length}명</span></div><div class="chips">${g.miss.map(s=>`<span class="chip"><img class="stu-photo-sm" src="${Photos.defaultAvatar(s.gender)}" alt="">${esc(s.name)}</span>`).join('')}</div></div>`).join('');
   return `
   <div class="card">
-    <h2>📸 사진 등록 현황</h2>
+    <h2><span class="h-ic">${ic('camera',18)}</span>사진 등록 현황</h2>
     <div class="sub">전체 ${total}명 중 사진 등록 상태</div>
     <div class="kpis">
       <div class="kpi ok"><div class="n">${have}</div><div class="l">등록 완료</div></div>
       <div class="kpi ${missTotal?'danger':'ok'}"><div class="n">${missTotal}</div><div class="l">미등록</div></div>
       <div class="kpi info"><div class="n">${Math.round(have/total*100)}%</div><div class="l">등록률</div></div>
     </div>
-    ${missTotal?`<div><b style="color:#fca5a5">미등록 학생 (셀별):</b>${missHtml}</div>`:'<div class="tag ok">🎉 전원 사진 등록 완료!</div>'}
+    ${missTotal?`<div><b class="warn-t">미등록 학생 (셀별)</b>${missHtml}</div>`:'<div class="tag ok">모든 학생 사진이 등록됐어요.</div>'}
   </div>`;
 }
 
@@ -412,8 +470,8 @@ function sectionPhotos(photoSet){
 function sectionManage(notices, schedule, prayers){
   const studentOpts = ALL_CELLS.flatMap(c=>(CELL_STUDENTS[c]||[]).map(s=>s.name)).map(n=>`<option>${esc(n)}</option>`).join('');
   const row = (mainHtml, date, table, id) =>
-    `<tr><td>${mainHtml}</td><td class="c" style="white-space:nowrap;color:var(--muted)">${esc(date||'')}</td><td class="r"><button class="mini-del" onclick="removeItem('${table}','${esc(id)}')">삭제</button></td></tr>`;
-  const schedList = (schedule||[]).map(s=>row(`<b>${esc(s.title||'')}</b>${s.note?` <span style="color:var(--muted);font-size:12px">· ${esc(s.note)}</span>`:''}`, s.date, 'schedule', s.id)).join('') || '<tr><td colspan="3" class="loading">등록된 일정이 없습니다.</td></tr>';
+    `<tr><td>${mainHtml}</td><td class="c" style="white-space:nowrap">${esc(date||'')}</td><td class="r"><button class="mini-del" onclick="removeItem('${table}','${esc(id)}')">삭제</button></td></tr>`;
+  const schedList = (schedule||[]).map(s=>row(`<b>${esc(s.title||'')}</b>${s.note?` <span style="color:var(--r-muted);font-size:13px">· ${esc(s.note)}</span>`:''}`, s.date, 'schedule', s.id)).join('') || '<tr><td colspan="3" class="loading">등록된 일정이 없습니다.</td></tr>';
 
   const noticeCards = (notices||[]).map(n => n.id === EDIT_NOTICE ? noticeEditCard(n) : noticeViewCard(n)).join('')
     || '<div class="loading" style="padding:10px 0">등록된 공지가 없습니다.</div>';
@@ -422,45 +480,45 @@ function sectionManage(notices, schedule, prayers){
 
   return `
   <div class="card" id="manage-card">
-    <h2>📢 공지 · 📅 일정 · 🙏 전체 공유 기도 — 직접 등록</h2>
-    <div class="sub">여기서 등록하면 <b>즉시 모든 선생님 Home 화면</b>에 반영됩니다 (GitHub 편집 불필요). "메인노출"을 끄면 삭제하지 않고 Home 화면에서만 숨길 수 있습니다.</div>
+    <h2><span class="h-ic">${ic('flag',18)}</span>공지 · 일정 · 공유 기도 등록</h2>
+    <div class="sub">여기서 등록하면 <b>모든 선생님 Home 화면</b>에 바로 반영됩니다. GitHub에서 고칠 필요가 없습니다. "메인노출"을 끄면 지우지 않고 Home에서만 숨깁니다.</div>
 
-    <h3 class="mh">📢 공지사항</h3>
+    <h3 class="mh">${ic('flag',18)}공지사항</h3>
     <div class="mform">
       <input id="nc-title" placeholder="공지 제목">
       <textarea id="nc-body" placeholder="공지 내용"></textarea>
-      <label class="mck"><input type="checkbox" id="nc-urgent"> 🚨 긴급(강조)</label>
-      <button class="mpost" onclick="postNotice()">＋ 공지 등록</button>
+      <label class="mck"><input type="checkbox" id="nc-urgent"> 긴급(강조)</label>
+      <button class="mpost" onclick="postNotice()">공지 등록</button>
     </div>
     <div class="mcards">${noticeCards}</div>
 
-    <h3 class="mh">📅 고등부 일정</h3>
+    <h3 class="mh">${ic('cal',18)}고등부 일정</h3>
     <div class="mform">
       <input id="sc-date" type="date">
       <input id="sc-title" placeholder="일정 제목 (예: 여름 수련회)">
       <input id="sc-note" placeholder="메모 (예: 11시 / 본당)">
-      <button class="mpost" onclick="postSchedule()">＋ 일정 등록</button>
+      <button class="mpost" onclick="postSchedule()">일정 등록</button>
     </div>
-    <table class="mlist"><tbody>${schedList}</tbody></table>
+    <div class="tbl"><table class="mlist"><tbody>${schedList}</tbody></table></div>
 
-    <h3 class="mh">🙏 전체 공유 학생상황·기도</h3>
+    <h3 class="mh">${ic('pray',18)}전체 공유 학생상황·기도</h3>
     <div class="mform">
       <input id="pr-student" list="pr-students" placeholder="학생 이름 또는 제목">
       <datalist id="pr-students">${studentOpts}</datalist>
       <textarea id="pr-text" placeholder="상황·기도 내용"></textarea>
-      <label class="mck"><input type="checkbox" id="pr-urgent"> 🚨 긴급</label>
-      <button class="mpost" onclick="postPrayer()">＋ 기도 등록</button>
+      <label class="mck"><input type="checkbox" id="pr-urgent"> 긴급</label>
+      <button class="mpost" onclick="postPrayer()">기도 등록</button>
     </div>
     <div class="mcards">${prayerCards}</div>
 
-    <div class="muted-note">고급: GitHub에서 직접 편집도 가능 — <a href="${GH}/notices.json" target="_blank" style="color:#c4b5fd">공지</a> · <a href="${GH}/schedule.json" target="_blank" style="color:#c4b5fd">일정</a> · <a href="ADMIN_GUIDE.md" target="_blank" style="color:#c4b5fd">가이드</a></div>
+    <div class="muted-note">GitHub에서 직접 고칠 수도 있습니다: <a href="${GH}/notices.json" target="_blank">공지</a> · <a href="${GH}/schedule.json" target="_blank">일정</a> · <a href="ADMIN_GUIDE.md" target="_blank">가이드</a></div>
   </div>`;
 }
 
 function noticeViewCard(n){
   return `<div class="mcard">
     <div class="mcard-head">
-      ${n.urgent?'<span class="tag danger">🚨 긴급</span>':''}
+      ${n.urgent?'<span class="tag danger">긴급</span>':''}
       <b>${esc(n.title||'')}</b>
       <span class="mcard-date">${esc(n.date||'')} · ${esc(n.author||'')}</span>
       <div class="mcard-actions">
@@ -477,7 +535,7 @@ function noticeEditCard(n){
     <div class="mform" style="margin-bottom:0">
       <input id="en-title" value="${esc(n.title||'')}" placeholder="공지 제목">
       <textarea id="en-body" placeholder="공지 내용">${esc(n.body||'')}</textarea>
-      <label class="mck"><input type="checkbox" id="en-urgent" ${n.urgent?'checked':''}> 🚨 긴급(강조)</label>
+      <label class="mck"><input type="checkbox" id="en-urgent" ${n.urgent?'checked':''}> 긴급(강조)</label>
       <button class="mpost" onclick="saveNoticeEdit('${esc(n.id)}')">저장</button>
       <button class="mini-edit" onclick="cancelEditNotice()">취소</button>
     </div>
@@ -486,7 +544,7 @@ function noticeEditCard(n){
 function prayerViewCard(p){
   return `<div class="mcard">
     <div class="mcard-head">
-      ${p.urgent?'<span class="tag danger">🚨 긴급</span>':''}
+      ${p.urgent?'<span class="tag danger">긴급</span>':''}
       <b>${esc(p.student||'')}</b>
       <span class="mcard-date">${esc(p.date||'')}${p.teacher?` · ${esc(p.teacher)}`:''}</span>
       <div class="mcard-actions">
@@ -502,7 +560,7 @@ function prayerEditCard(p){
   return `<div class="mcard">
     <div class="mform" style="margin-bottom:0">
       <textarea id="ep-text" placeholder="상황·기도 내용">${esc(p.text||'')}</textarea>
-      <label class="mck"><input type="checkbox" id="ep-urgent" ${p.urgent?'checked':''}> 🚨 긴급</label>
+      <label class="mck"><input type="checkbox" id="ep-urgent" ${p.urgent?'checked':''}> 긴급</label>
       <button class="mpost" onclick="savePrayerEdit('${esc(p.id)}')">저장</button>
       <button class="mini-edit" onclick="cancelEditPrayer()">취소</button>
     </div>
@@ -559,14 +617,14 @@ async function togglePrayerShare(id, checked){
 /* 5) 상단 메뉴(nav) on/off 관리 */
 function sectionNav(navRows){
   const rows = navRows||[];
-  const items = rows.map(r => `<label class="mcard-vis" style="font-size:13px;padding:6px 0">
-      <input type="checkbox" ${r.enabled!==false?'checked':''} onchange="toggleNav('${esc(r.key)}',this.checked)"> ${esc(r.label||r.key)}
+  const items = rows.map(r => `<label class="mcard-vis">
+      <input type="checkbox" ${r.enabled!==false?'checked':''} onchange="toggleNav('${esc(r.key)}',this.checked)"> ${esc(String(r.label||r.key).replace(/^[^\p{L}\p{N}]+/u,'').trim()||r.key)}
     </label>`).join('');
   return `
-  <div class="card">
-    <h2>🧭 상단 메뉴 관리</h2>
-    <div class="sub">체크를 끄면 <b>모든 선생님</b> 화면의 상단 메뉴에서 해당 항목이 즉시 사라집니다 (Home은 항상 노출).</div>
-    <div style="display:flex;flex-direction:column">${items || '<div class="loading">메뉴 설정을 불러오는 중…</div>'}</div>
+  <div class="card a-nav">
+    <h2><span class="h-ic">${ic('grid',18)}</span>메뉴 관리</h2>
+    <div class="sub">끄면 <b>모든 선생님</b> 화면의 메뉴에서 바로 사라집니다. Home은 항상 보입니다.</div>
+    <div class="nav-list">${items || '<div class="loading">메뉴 설정을 불러오는 중…</div>'}</div>
   </div>`;
 }
 async function toggleNav(key, checked){
@@ -587,75 +645,6 @@ fillSelect();
   const pin=localStorage.getItem('access_pin'), name=localStorage.getItem('mock_teacher');
   if(pin===PRIVATE_KEY && name){ const me=TEACHERS.find(t=>t.name===name); if(me && me.admin){ MY=me; enterApp(); return; } }
   document.getElementById('pin-input').addEventListener('keydown', e=>{ if(e.key==='Enter') adminLogin(); });
-})();
-</script>
-
-<script>
-/* 공통 페이지 네비게이션 */
-(function () {
-  const KEY = 'runners2026@jesus';
-  const PRIMARY = [
-    ['dashboard.html', '🏠 Home', ''],
-    ['attendance.html', '📝 출석 입력', ''],
-    ['prayer.html', '🙏 학생상황·기도', ''],
-    ['students.html', '👤 학생 정보', ''],
-  ];
-  const GROUPS = [
-    { label: '운영', items: [
-      ['council.html', '🏛 국장단 포털', ''],
-      ['meeting-2027.html', '🗓 2027 교사총회', ''],
-      ['menu.html', '🍱 메뉴신청', ''],
-      ['2027-1/lineup-studio.html', '🧩 2027 1학기 라인업', ''],
-      ['lineup-studio.html', '🧩 2026 라인업 (기록)', ''],
-      ['term3.html', '🗳 새학기 편성', ''],
-    ] },
-    { label: '자료', items: [
-      ['lessons.html', '📖 공과공부', ''],
-      ['worship-duty.html', '⛪ 예배위원', ''],
-      ['teachers.html', '🗂 셀편성', '?key=' + KEY],
-      ['relations.html', '🕸 관계도', '?key=' + KEY],
-      ['attendance-overview.html', '📊 전체 출석현황', ''],
-      ['photos.html', '📸 사진 등록', ''],
-      ['outings.html', '🎒 아웃팅', ''],
-    ] },
-  ];
-  const ALL_ITEMS = PRIMARY.concat(GROUPS.flatMap(function (g) { return g.items; }));
-  const cur = location.pathname.split('/').pop() || 'dashboard.html';
-  const curItem = ALL_ITEMS.find(function (it) { return it[0] === cur; });
-  const curInGroup = GROUPS.some(function (g) { return g.items.some(function (it) { return it[0] === cur; }); });
-
-  function link(it, disabled) {
-    if (disabled && disabled.has(it[0])) return '';
-    return '<a class="site-nav-link' + (it[0] === cur ? ' active' : '') + '" href="' + it[0] + it[2] + '">' + it[1] + '</a>';
-  }
-  const nav = document.createElement('nav');
-  nav.className = 'site-nav';
-  function renderNav(disabled) {
-    const primaryHtml = PRIMARY.map(function (it) { return link(it, disabled); }).join('');
-    const moreLabel = curInGroup && curItem ? '📍 ' + curItem[1] : '더보기';
-    const groupsHtml = GROUPS.map(function (g) {
-      const itemsHtml = g.items.map(function (it) { return link(it, disabled); }).join('');
-      return itemsHtml ? '<div class="site-nav-group"><span class="site-nav-group-label">' + g.label + '</span>' + itemsHtml + '</div>' : '';
-    }).join('');
-    nav.innerHTML =
-      '<div class="site-nav-row">' + primaryHtml +
-        '<button type="button" class="site-nav-more' + (curInGroup ? ' active' : '') + '" id="site-nav-more-btn">' + moreLabel + ' <span class="site-nav-caret">▾</span></button>' +
-      '</div>' +
-      '<div class="site-nav-panel" id="site-nav-panel">' + groupsHtml + '</div>';
-    const btn = nav.querySelector('#site-nav-more-btn');
-    if (btn) btn.addEventListener('click', function () { nav.querySelector('#site-nav-panel').classList.toggle('show'); });
-  }
-  renderNav(null);
-  fetch('https://hycwzggbgnimuuhporwf.supabase.co/rest/v1/nav_settings?select=key&enabled=eq.false', { headers: { apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg' } })
-    .then(function (r) { return r.ok ? r.json() : []; })
-    .then(function (rows) { const d = new Set((rows || []).map(function (r) { return r.key; })); if (d.size) renderNav(d); })
-    .catch(function () {});
-  const style = document.createElement('style');
-  style.textContent = '.site-nav{background:rgba(12,16,24,.96);border-bottom:1px solid rgba(167,139,250,.22)}.site-nav-row{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:9px 14px;scrollbar-width:thin}.site-nav-row::-webkit-scrollbar{height:4px}.site-nav-link{flex-shrink:0;white-space:nowrap;text-decoration:none;font-size:12.5px;font-weight:700;color:#cbd5e1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;font-family:inherit}.site-nav-link:hover{background:rgba(167,139,250,.15);border-color:#a78bfa;color:#fff}.site-nav-link.active{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border-color:#a78bfa}.site-nav-more{flex-shrink:0;white-space:nowrap;margin-left:auto;cursor:pointer;font-size:12.5px;font-weight:700;color:#fcd34d;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);border-radius:999px;padding:6px 12px;font-family:inherit}.site-nav-more:hover{background:rgba(245,158,11,.22)}.site-nav-more.active{background:rgba(167,139,250,.18);color:#c4b5fd;border-color:#a78bfa}.site-nav-caret{font-size:10px}.site-nav-panel{display:none;flex-wrap:wrap;gap:14px;padding:10px 14px;border-top:1px solid rgba(255,255,255,.08)}.site-nav-panel.show{display:flex}.site-nav-group{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.site-nav-group-label{font-size:11px;color:#64748b;margin-right:2px;white-space:nowrap}';
-  document.head.appendChild(style);
-  const header = document.querySelector('header');
-  if (header) header.insertAdjacentElement('afterend', nav);
-  else document.body.insertBefore(nav, document.body.firstChild);
 })();
 </script>
 </body>
