@@ -96,6 +96,9 @@ body.r-body.r-has-tabs { padding-bottom: calc(var(--r-tabs-h) + 14px + env(safe-
 .r-sheet-grid a .r-sq { width: 46px; height: 46px; border-radius: 15px; background: var(--r-sunken); display: grid; place-items: center; }
 .r-sheet-grid a.on .r-sq { background: var(--r-accent-soft); }
 .r-sheet-foot { display: flex; gap: 8px; margin-top: 18px; }
+.r-sheet-foot-wrap { flex-direction: column; }
+.r-sheet-foot .r-btn[disabled] { opacity: .6; }
+.r-push-msg { margin: 0; font-size: 13px; color: var(--r-muted); text-align: center; }
 
 /* ---------- 인사 ---------- */
 .r-hello { padding: 8px 0 16px; }

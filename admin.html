@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · 관리자</title>
-<link rel="stylesheet" href="assets/runners.css?v=3">
+<link rel="stylesheet" href="assets/runners.css?v=4">
 <style>
   /* 관리자 전용 */
   .a-hello { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
@@ -181,7 +181,7 @@
   </main>
 </div>
 
-<script src="assets/runners-nav.js?v=4"></script>
+<script src="assets/runners-nav.js?v=5"></script>
 <script>
 /* ============ Supabase Hub (접속 로그 + 출석 + 일반 조회) ============ */
 const Hub = (function () {
@@ -488,9 +488,19 @@ function sectionManage(notices, schedule, prayers){
       <input id="nc-title" placeholder="공지 제목">
       <textarea id="nc-body" placeholder="공지 내용"></textarea>
       <label class="mck"><input type="checkbox" id="nc-urgent"> 긴급(강조)</label>
+      <label class="mck"><input type="checkbox" id="nc-push" checked> 알림 켠 선생님들 휴대폰에도 알림 보내기</label>
       <button class="mpost" onclick="postNotice()">공지 등록</button>
     </div>
     <div class="mcards">${noticeCards}</div>
+
+    <h3 class="mh">${ic('phone',18)}휴대폰 알림 보내기</h3>
+    <div class="sub" style="margin-top:-4px">알림을 켠 선생님 휴대폰으로 바로 보내요. 하루 5번까지 보낼 수 있어요.</div>
+    <div class="mform">
+      <input id="pu-title" maxlength="60" placeholder="알림 제목 (예: 오늘 교사 모임 7시)">
+      <textarea id="pu-body" maxlength="200" placeholder="내용 (선택)"></textarea>
+      <button class="mpost" onclick="sendPush()">알림 보내기</button>
+      <div id="pu-msg" class="sub" style="margin:0"></div>
+    </div>
 
     <h3 class="mh">${ic('cal',18)}고등부 일정</h3>
     <div class="mform">
@@ -572,8 +582,20 @@ function _v(id){ const el=document.getElementById(id); return el?(el.value||'').
 function _ck(id){ const el=document.getElementById(id); return !!(el&&el.checked); }
 async function postNotice(){
   const title=_v('nc-title'); if(!title){ alert('공지 제목을 입력해 주세요'); return; }
-  try{ await Hub.upsert('notices', {id:'N'+Date.now(), date:ymd(new Date()), author:MY.name, title, body:_v('nc-body'), urgent:_ck('nc-urgent'), active:true, show_home:true}); renderAll(); }
+  const id='N'+Date.now(), push=_ck('nc-push');
+  try{ await Hub.upsert('notices', {id, date:ymd(new Date()), author:MY.name, title, body:_v('nc-body'), urgent:_ck('nc-urgent'), active:true, show_home:true}); if(push) Push.call({action:'notice', id}).catch(function(){}); renderAll(); }
   catch(e){ alert('등록 실패: '+(e.message||e)); }
+}
+/* 휴대폰 알림 (Supabase 함수 push) */
+const Push = { url: 'https://hycwzggbgnimuuhporwf.supabase.co/functions/v1/push',
+  async call(body){ const r = await fetch(this.url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) }); const d = await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error||('오류 '+r.status)); return d; } };
+async function sendPush(){
+  const title=_v('pu-title'), body=_v('pu-body'), msg=document.getElementById('pu-msg');
+  if(!title){ alert('알림 제목을 입력해 주세요'); return; }
+  if(!confirm('알림을 켠 모든 선생님에게 보낼까요?\n\n'+title+(body?'\n'+body:''))) return;
+  msg.textContent='보내는 중…';
+  try{ const r=await Push.call({action:'manual', title, body, sender:MY.name}); msg.textContent=r.sent+'명에게 보냈어요'+(r.failed?' · '+r.failed+'건 실패':'')+'.'; document.getElementById('pu-title').value=''; document.getElementById('pu-body').value=''; }
+  catch(e){ msg.textContent='보내지 못했어요: '+(e.message||e); }
 }
 async function postSchedule(){
   const date=_v('sc-date'), title=_v('sc-title'); if(!date||!title){ alert('날짜와 제목을 입력해 주세요'); return; }

@@ -21,6 +21,7 @@
   var STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 
   var P = {
+    bell: '<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
     phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M10.5 18.5h3"/>',
     home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/>',
     check: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
@@ -141,8 +142,11 @@
         '<div class="r-sheet-head"><b>전체 메뉴</b>' + (u ? '<span class="r-sheet-who">' + esc(u.name) + ' 선생님</span>' : '') +
           '<button type="button" class="r-sheet-close" data-r-close aria-label="닫기">' + ic('close', 18) + '</button></div>' +
         groups +
-        ((u || !STANDALONE) ? '<div class="r-sheet-foot">' +
+        ((u || !STANDALONE) ? '<div class="r-sheet-foot r-sheet-foot-wrap">' +
           (STANDALONE ? '' : '<a class="r-btn r-btn-soft r-btn-block" href="' + BASE + 'install.html">' + ic('phone', 18) + '홈 화면에 앱 추가</a>') +
+          (u && state.push === 'ios' ? '<a class="r-btn r-btn-soft r-btn-block" href="' + BASE + 'install.html">' + ic('bell', 18) + PUSH_LABEL.ios + '</a>' : '') +
+          (u && state.push && state.push !== 'na' && state.push !== 'ios' ? '<button type="button" class="r-btn r-btn-soft r-btn-block" data-r-push' + (state.push === 'busy' || state.push === 'denied' ? ' disabled' : '') + '>' + ic('bell', 18) + PUSH_LABEL[state.push] + '</button>' : '') +
+          (u && state.pushMsg ? '<p class="r-push-msg">' + state.pushMsg + '</p>' : '') +
           (u ? '<button type="button" class="r-btn r-btn-ghost r-btn-block" data-r-logout>' + ic('logout', 18) + '로그아웃</button>' : '') +
           '</div>' : '') +
       '</div>';
@@ -162,6 +166,7 @@
     var t = e.target.closest ? e.target : null; if (!t) return;
     if (t.closest('[data-r-open]')) { e.preventDefault(); open(); }
     else if (t.closest('[data-r-close]')) { e.preventDefault(); close(); }
+    else if (t.closest('[data-r-push]')) { e.preventDefault(); togglePush(); }
     else if (t.closest('[data-r-logout]')) { e.preventDefault(); if (window.RunnersNav.onLogout) window.RunnersNav.onLogout(); else logout(); close(); }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
@@ -205,8 +210,68 @@
       .catch(function () {});
   }
 
+  /* ---------- 휴대폰 알림 (Supabase 함수 push) ---------- */
+  var PUSH_FN = 'https://hycwzggbgnimuuhporwf.supabase.co/functions/v1/push';
+  var PUSH_LABEL = { off: '휴대폰 알림 받기', on: '휴대폰 알림 끄기', busy: '설정하는 중…', denied: '알림이 차단됨 (휴대폰 설정에서 허용)', na: '', ios: '휴대폰 알림은 홈 화면 앱에서 켤 수 있어요' };
+  var PUSH_OK = ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window) && !!BASE;
+  var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  state.push = PUSH_OK ? 'off' : (IOS && !STANDALONE ? 'ios' : 'na');
+  state.pushMsg = '';
+  function pushCall(body) {
+    return fetch(PUSH_FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || r.status); return d; }); });
+  }
+  function b64key(s) {
+    var p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    return a;
+  }
+  function myCell() {
+    var n = state.user && state.user.name;
+    try { if (n && typeof TEACHERS !== 'undefined' && TEACHERS.find) { var t = TEACHERS.find(function (x) { return x.name === n; }); return (t && t.cell) || null; } } catch (e) {}
+    try { return localStorage.getItem('push_cell') || null; } catch (e) { return null; }
+  }
+  function saveSub(sub) {
+    var cell = myCell();
+    try { if (cell) localStorage.setItem('push_cell', cell); localStorage.setItem('push_sync', new Date().toDateString()); } catch (e) {}
+    return pushCall({ action: 'subscribe', subscription: sub.toJSON(), teacher: state.user ? state.user.name : null, cell: cell });
+  }
+  function pushState() {
+    if (!PUSH_OK) return;
+    if (Notification.permission === 'denied') { state.push = 'denied'; render(); return; }
+    navigator.serviceWorker.getRegistration(BASE).then(function (reg) { return reg && reg.pushManager.getSubscription(); }).then(function (sub) {
+      state.push = sub ? 'on' : 'off'; render();
+      // 하루 한 번 이름·반 정보를 최신으로 맞춘다 (반 정보가 있는 Home에서 주로)
+      var synced = ''; try { synced = localStorage.getItem('push_sync') || ''; } catch (e) {}
+      if (sub && state.user && synced !== new Date().toDateString()) saveSub(sub).catch(function () {});
+    }).catch(function () {});
+  }
+  function togglePush() {
+    if (!PUSH_OK || state.push === 'busy') return;
+    var was = state.push; state.push = 'busy'; state.pushMsg = ''; render();
+    navigator.serviceWorker.register(BASE + 'sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (sub) {
+        if (was === 'on' && sub) {
+          var ep = sub.endpoint;
+          return sub.unsubscribe().then(function () { return pushCall({ action: 'unsubscribe', endpoint: ep }); }).then(function () { state.push = 'off'; });
+        }
+        return Notification.requestPermission().then(function (perm) {
+          if (perm !== 'granted') { state.push = perm === 'denied' ? 'denied' : 'off'; return; }
+          return pushCall({ action: 'key' }).then(function (d) {
+            return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64key(d.key) });
+          }).then(function (s) {
+            return saveSub(s).then(function () { state.push = 'on'; state.pushMsg = '알림을 켰어요. 시험 알림이 곧 와요.'; return pushCall({ action: 'test', endpoint: s.endpoint }).catch(function () {}); });
+          });
+        });
+      });
+    }).catch(function () {
+      state.push = was === 'busy' ? 'off' : was;
+      state.pushMsg = '알림을 켜지 못했어요. 홈 화면에 추가한 앱에서 다시 눌러 주세요.';
+    }).then(render);
+  }
+
   window.RunnersNav = {
-    setUser: function (u) { state.user = u ? { name: u.name || '', admin: !!u.admin } : null; render(); },
+    setUser: function (u) { state.user = u ? { name: u.name || '', admin: !!u.admin } : null; render(); if (state.user) pushState(); },
     open: open, close: close, icon: ic, base: BASE, onLogout: null
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);

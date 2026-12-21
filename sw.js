@@ -2,11 +2,11 @@
    - 페이지(HTML): 인터넷 먼저 → 안 되면 저장해 둔 화면 → 그것도 없으면 offline.html
    - 디자인 파일·아이콘·글꼴: 저장본을 바로 쓰고 뒤에서 새로 받아 둔다
    - 데이터 요청(Supabase·Apps Script 등 다른 주소, GET 아닌 요청)은 건드리지 않는다 */
-var VERSION = 'runners-v1';
+var VERSION = 'runners-v2';
 var SHELL = [
   'offline.html',
-  'assets/runners.css?v=3',
-  'assets/runners-nav.js?v=4',
+  'assets/runners.css?v=4',
+  'assets/runners-nav.js?v=5',
   'assets/runners-logo.svg',
   'manifest.webmanifest',
   'icon-192.png',
@@ -57,5 +57,32 @@ self.addEventListener('fetch', function (e) {
       }).catch(function () { return hit; });
       return hit || net;
     });
+  }));
+});
+
+// 휴대폰 알림 표시 — 서버 함수 push가 {title, body, url, tag}를 보낸다
+self.addEventListener('push', function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: 'Runners', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Runners', {
+    body: d.body || '',
+    icon: 'icon-192.png',
+    badge: 'icon-192.png',
+    tag: d.tag || undefined,
+    data: { url: d.url || 'dashboard.html' }
+  }));
+});
+
+// 알림을 누르면 해당 페이지를 연다 (이미 열린 창이 있으면 그 창으로)
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var target = new URL((e.notification.data && e.notification.data.url) || 'dashboard.html', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].url.indexOf(self.registration.scope) === 0 && 'focus' in list[i]) {
+        return list[i].navigate(target).then(function (c) { return (c || list[i]).focus(); }).catch(function () { return list[i].focus(); });
+      }
+    }
+    return self.clients.openWindow(target);
   }));
 });
