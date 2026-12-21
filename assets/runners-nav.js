@@ -61,6 +61,7 @@
   ];
   var GROUPS = [
     { label: '매주', items: [
+      ['pastor.html', '목회자 화면', 'users', null, 'pastor'],
       ['attendance.html', '출석 입력', 'check'],
       ['prayer.html', '학생상황·기도', 'pray'],
       ['students.html', '학생 정보', 'users'],
@@ -94,6 +95,20 @@
     try { n = localStorage.getItem('mock_teacher') || ''; } catch (e) {}
     return n ? { name: n, admin: false } : null;
   }
+  /* 목사님 판별: 페이지 전역 TEACHERS가 있으면 position으로, 없으면 저장값(이름|1)으로 */
+  function isPastor() {
+    var u = readUser(); if (!u || !u.name) return false;
+    try {
+      if (typeof TEACHERS !== 'undefined' && TEACHERS.find) {
+        var t = TEACHERS.find(function (x) { return x.name === u.name; });
+        var yes = !!(t && t.position === '목사');
+        try { localStorage.setItem('nav_pastor', u.name + '|' + (yes ? 1 : 0)); } catch (e) {}
+        return yes;
+      }
+    } catch (e) {}
+    var v = ''; try { v = localStorage.getItem('nav_pastor') || ''; } catch (e) {}
+    return v === u.name + '|1';
+  }
   function href(it) { return BASE + it[0] + (it[3] ? it[3]() : ''); }
   function on(file) { return CUR === file; }
   function inGroups(file) { return GROUPS.some(function (g) { return g.items.some(function (it) { return it[0] === file; }); }) || file === ADMIN[0]; }
@@ -126,7 +141,7 @@
     '</nav>';
 
     var groups = GROUPS.map(function (g) {
-      var items = g.items.filter(function (it) { return !off(it); });
+      var items = g.items.filter(function (it) { return !off(it) && (it[4] !== 'pastor' || isPastor()); });
       if (!items.length) return '';
       return '<div class="r-sheet-g">' + g.label + '</div><div class="r-sheet-grid">' +
         items.map(function (it) {
@@ -271,6 +286,7 @@
   }
 
   window.RunnersNav = {
+    isPastor: isPastor,
     setUser: function (u) { state.user = u ? { name: u.name || '', admin: !!u.admin } : null; render(); if (state.user) pushState(); },
     open: open, close: close, icon: ic, base: BASE, onLogout: null
   };

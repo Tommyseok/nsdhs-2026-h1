@@ -2,11 +2,11 @@
    - 페이지(HTML): 인터넷 먼저 → 안 되면 저장해 둔 화면 → 그것도 없으면 offline.html
    - 디자인 파일·아이콘·글꼴: 저장본을 바로 쓰고 뒤에서 새로 받아 둔다
    - 데이터 요청(Supabase·Apps Script 등 다른 주소, GET 아닌 요청)은 건드리지 않는다 */
-var VERSION = 'runners-v2';
+var VERSION = 'runners-v3';
 var SHELL = [
   'offline.html',
   'assets/runners.css?v=4',
-  'assets/runners-nav.js?v=5',
+  'assets/runners-nav.js?v=6',
   'assets/runners-logo.svg',
   'manifest.webmanifest',
   'icon-192.png',
