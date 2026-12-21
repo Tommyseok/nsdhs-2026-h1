@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="내수동 경주자 2026">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Runners 2026 · 목회자 화면</title>
+<link rel="stylesheet" href="assets/runners.css?v=4">
+<style>
+  .p-wrap { max-width: 640px; }
+  .p-mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 14px; }
+  .p-mini div { background: var(--r-card); border-radius: 16px; padding: 12px 10px; }
+  .p-mini b { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+  .p-mini b small { font-size: 13px; color: var(--r-muted); font-weight: 600; }
+  .p-mini span { display: block; font-size: 12px; color: var(--r-muted); margin-top: 2px; }
+  .p-card { margin-bottom: 14px; }
+  .p-kid { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--r-line); width: 100%; background: none; border-left: 0; border-right: 0; border-bottom: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+  .p-kid:first-child { border-top: 0; }
+  .p-av { width: 38px; height: 38px; border-radius: 13px; background: var(--r-sunken); display: grid; place-items: center; font-weight: 800; color: var(--r-ink2); flex: none; }
+  .p-kid .t { flex: 1; min-width: 0; }
+  .p-kid .t b { font-size: 15px; }
+  .p-kid .t span { display: block; color: var(--r-muted); font-size: 13px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-why { font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 8px; flex: none; }
+  .w-absent { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .w-urgent { background: var(--r-note-soft); color: var(--r-note); }
+  .w-new { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .p-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--r-line); font-size: 14px; width: 100%; background: none; border-left: 0; border-right: 0; border-bottom: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+  .p-cell:first-child .p-row { border-top: 0; }
+  .p-row .c { width: 50px; font-weight: 800; flex: none; }
+  .p-row .n { width: 44px; font-variant-numeric: tabular-nums; font-weight: 700; flex: none; }
+  .p-row .ab { flex: 1; color: var(--r-muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .p-bar { height: 6px; border-radius: 4px; background: var(--r-sunken); overflow: hidden; width: 48px; flex: none; }
+  .p-bar i { display: block; height: 100%; background: var(--r-accent); }
+  .p-dot { min-width: 20px; height: 20px; border-radius: 10px; background: var(--r-warn); color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; padding: 0 6px; flex: none; }
+  .p-open { display: none; padding: 0 0 8px 12px; }
+  .p-cell.on .p-open { display: block; }
+  .p-open .p-kid { padding: 8px 0; }
+  .p-open .p-av { width: 32px; height: 32px; border-radius: 11px; font-size: 13px; }
+  /* 상세 시트 */
+  .p-sheet-bg { position: fixed; inset: 0; background: rgba(24, 32, 27, .35); opacity: 0; pointer-events: none; transition: opacity .25s var(--r-ease); z-index: 60; }
+  .p-sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: 640px; margin: 0 auto; max-height: 88dvh; overflow-y: auto; background: var(--r-card); border-radius: 24px 24px 0 0; padding: 14px 20px calc(24px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .35s var(--r-ease); z-index: 61; box-shadow: 0 -12px 30px -12px rgba(24, 32, 27, .25); }
+  .p-sheet-open .p-sheet-bg { opacity: 1; pointer-events: auto; }
+  .p-sheet-open .p-sheet { transform: none; }
+  .p-grip { width: 40px; height: 5px; border-radius: 3px; background: var(--r-line); margin: 0 auto 14px; }
+  .p-sh { display: flex; align-items: baseline; gap: 8px; }
+  .p-sh h2 { font-size: 21px; margin: 0; letter-spacing: -.03em; }
+  .p-sh .m { color: var(--r-muted); font-size: 14px; font-weight: 600; }
+  .p-sh button { margin-left: auto; }
+  .p-sub { color: var(--r-muted); font-size: 13px; margin: 4px 0 14px; }
+  .p-h3 { font-size: 15px; font-weight: 800; margin: 18px 0 8px; }
+  .p-wk { display: flex; gap: 6px; }
+  .p-wk i { flex: 1; max-width: 30px; height: 26px; border-radius: 8px; background: var(--r-sunken); display: grid; place-items: center; font-style: normal; font-size: 10px; color: var(--r-faint); }
+  .p-wk i.f { background: var(--r-accent-soft); }
+  .p-wk i.p { background: var(--r-accent-soft); box-shadow: inset 0 0 0 1.5px var(--r-accent); }
+  .p-wk i.a { background: var(--r-warn-soft); box-shadow: inset 0 0 0 1.5px var(--r-warn); }
+  .p-legend { font-size: 12px; color: var(--r-muted); margin-top: 6px; }
+  .p-note { background: var(--r-sunken); border-radius: 14px; padding: 12px 14px; margin-top: 8px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+  .p-note small { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--r-muted); font-size: 12px; margin-bottom: 4px; white-space: normal; }
+  .p-vault-row { display: flex; gap: 8px; }
+  .p-vault-row .r-input { flex: 1; }
+  .p-err { color: var(--r-warn-ink); font-size: 13px; margin-top: 6px; min-height: 18px; }
+  .ct-grid { display: grid; grid-template-columns: 96px 1fr; gap: 6px 10px; font-size: 14px; }
+  .ct-grid .k { color: var(--r-muted); }
+  @media (min-width: 720px) { .p-mini b { font-size: 24px; } }
+</style>
+</head>
+<body class="r-body">
+
+<div id="deny-root" style="display:none">
+  <div class="r-gate">
+    <div class="r-gate-card">
+      <span class="r-lane" aria-hidden="true"></span>
+      <h1>목사님 전용 화면이에요</h1>
+      <p class="r-gate-sub">고등부 전체 상황과 아이들의 자세한 기록은 목사님 계정에서만 볼 수 있어요.</p>
+      <a class="r-btn r-btn-accent r-btn-block" href="dashboard.html">Home으로</a>
+    </div>
+  </div>
+</div>
+
+<div id="app-root" style="display:none">
+  <div data-r-nav></div>
+  <main class="r-wrap p-wrap">
+    <div class="r-hello">
+      <div class="r-hello-sub" id="hello-sub"></div>
+      <h1>목회자 화면</h1>
+    </div>
+    <div id="p-body"><div class="r-empty">불러오는 중이에요</div></div>
+  </main>
+</div>
+
+<div class="p-sheet-bg" data-p-close></div>
+<div class="p-sheet" role="dialog" aria-modal="true" aria-label="아이 상세" id="p-sheet"></div>
+
+<script src="assets/pastor-calc.js?v=1"></script>
+<script src="assets/runners-nav.js?v=6"></script>
+<script>
+const PRIVATE_KEY = 'runners2026@jesus';
+
+const TEACHERS = [
+  // 관리자 (국장단 + 부장 + 목사 + 총무)
+  {name:'안종범', cell:null,    role:'부장집사',   position:'부장집사',   admin:true},
+  {name:'조계웅', cell:null,    role:'목사',   position:'목사',   admin:true},
+  {name:'석준원', cell:'6반',   role:'교사·총무',  position:'총무',       admin:true},
+  {name:'김광현', cell:'5반',   role:'교사·교육국장', position:'교육국장', admin:true},
+  {name:'송진우', cell:'3반',   role:'교사·예배국장', position:'예배국장', admin:true},
+  {name:'오덕현', cell:null,    role:'찬양팀 지도·미디어국장', position:'미디어국장', admin:true},
+  {name:'이유성', cell:'1반',   role:'교사·홍보국장',   position:'홍보국장',   admin:true},
+  // 담임(고3) / 교사(1~6반)
+  {name:'이윤정', cell:'2반'},
+  {name:'정명경', cell:null,    role:'교사 (안식)'},
+  {name:'전성희', cell:'고3-2'},
+  {name:'박대철', cell:'4반'},
+  {name:'이수지', cell:null,    role:'교사 (안식)'},
+  {name:'정유빈', cell:'3반'},
+  {name:'양지현', cell:'고3-4'},
+  {name:'최희승', cell:'고3-3'},
+  {name:'고은솔', cell:'1반',   role:'교사'},
+  // 교사
+  {name:'이승헌', cell:null,    role:'교사 (안식)'},
+  {name:'조세경', cell:null,    role:'교사 (안식)'},
+  {name:'김희원', cell:'4반',   role:'교사'},
+  {name:'박해니', cell:'2반',   role:'교사'},
+  {name:'이규리', cell:'고3-1'},
+  {name:'김주영', cell:'5반',   role:'교사'},
+  {name:'오은규', cell:'6반',   role:'교사'},
+  {name:'박진호', cell:null, role:'(27년 섬김)'},
+  {name:'송가원', cell:null, role:'(27년 섬김)'},
+  {name:'박승복', cell:null, role:'교사 (새로 오심)'},
+  {name:'김성혁', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'김세혁', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'두나래', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'이화영', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'김다은', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'김현진', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'유은희', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'변희원', cell:null, role:'교사 (새로 오심)'},
+];
+
+/* 학생 명단 — students.html STUDENTS와 같은 값 (c: 반, la: 장결, g: 학년) */
+const STUDENTS = {
+  '강은교':{g:2,s:'여',rt:100,c:'5반'},
+  '고예나':{g:1,s:'여',rt:58,c:'4반'},
+  '곽지원':{g:3,s:'남',rt:60,c:'고3-3'},
+  '권하율':{g:1,s:'남',rt:88,c:'5반'},
+  '김강은':{g:1,s:'여',rt:100,c:'2반'},
+  '김강희':{g:1,s:'여',rt:0,la:1,c:'3반'},
+  '김나현':{g:2,s:'여',rt:0,la:1,c:'1반'},
+  '김다은':{g:3,s:'여',rt:80,c:'고3-3'},
+  '김도연':{g:2,s:'여',rt:100,c:'6반'},
+  '김도헌':{g:3,s:'남',rt:0,la:1,c:'고3-1'},
+  '김라일':{g:2,s:'남',rt:100,c:'1반'},
+  '김민채':{g:3,s:'여',rt:0,la:1,c:'고3-2'},
+  '김유진':{g:2,s:'여',rt:0,la:1,c:'5반'},
+  '김은':{g:1,s:'여',rt:0,la:1,c:'5반'},
+  '김은우':{g:3,s:'여',rt:38,c:'고3-4'},
+  '김재원':{g:1,s:'남',la:1,c:'4반'},
+  '김정록':{g:1,s:'남',rt:100,c:'2반'},
+  '김주하':{g:2,s:'여',rt:36,c:'5반'},
+  '김준수':{g:3,s:'남',rt:60,c:'고3-1'},
+  '김채은':{g:2,s:'여',rt:36,c:'1반'},
+  '김한결':{g:1,s:'남',rt:100,c:'3반'},
+  '나정인':{g:3,s:'여',rt:80,c:'고3-3'},
+  '나호윤':{g:1,s:'남',rt:83,c:'6반'},
+  '명주원':{g:3,s:'남',rt:100,c:'고3-3'},
+  '민예원':{g:2,s:'여',rt:50,c:'1반'},
+  '박동하':{g:1,s:'남',rt:18,la:1,c:'2반'},
+  '박민주':{g:1,s:'여',rt:0,la:1,c:'2반'},
+  '박서연':{g:1,s:'여',c:null,ov:1},
+  '박시우':{g:1,s:'남',rt:0,la:1,c:'6반'},
+  '박재영':{g:1,s:'남',rt:83,c:'3반'},
+  '박지웅':{g:1,s:'남',rt:100,c:'1반'},
+  '박지호':{g:3,s:'여',rt:95,c:'고3-1'},
+  '박진서':{g:3,s:'여',rt:12,la:1,c:'고3-1'},
+  '배유나':{g:2,s:'여',rt:0,la:1,c:'3반'},
+  '백결':{g:3,s:'남',rt:0,la:1,c:'고3-2'},
+  '서이수':{g:3,s:'여',rt:100,c:'고3-2'},
+  '송성모':{g:3,s:'남',rt:0,la:1,c:'고3-1'},
+  '송준원':{g:1,s:'남',rt:55,c:'4반'},
+  '심희은':{g:3,s:'여',rt:88,c:'고3-4'},
+  '안민혁':{g:1,s:'남',rt:80,c:'2반'},
+  '양소희':{g:2,s:'여',rt:100,c:'6반'},
+  '양인혁':{g:3,s:'남',rt:100,c:'고3-4'},
+  '연해준':{g:2,s:'남',rt:100,c:'4반'},
+  '오은수':{g:1,s:'여',rt:100,c:'1반'},
+  '오현우':{g:1,s:'남',rt:100,c:'4반'},
+  '오희수':{g:3,s:'여',rt:0,la:1,c:'고3-4'},
+  '원대연':{g:2,s:'남',rt:73,c:'2반'},
+  '유나린':{g:2,s:'여',rt:36,c:'5반'},
+  '유재희':{g:2,s:'여',rt:91,c:'2반'},
+  '윤서희':{g:2,s:'여',rt:33,c:'4반'},
+  '윤성하':{g:1,s:'남',rt:100,c:'5반'},
+  '이가영':{g:2,s:'여',rt:91,c:'1반'},
+  '이빛가온':{g:1,s:'남',rt:91,c:'4반'},
+  '이서현':{g:1,s:'여',rt:9,la:1,c:'1반'},
+  '이서후':{g:1,s:'여',rt:100,c:'6반'},
+  '이소민':{g:3,s:'여',rt:27,c:'고3-1'},
+  '이소현':{g:1,s:'여',rt:0,la:1,c:'1반'},
+  '이에녹':{g:3,s:'남',rt:100,c:'고3-2'},
+  '이주형':{g:1,s:'여',rt:100,c:'2반'},
+  '이준호':{g:2,s:'남',rt:18,la:1,c:'6반'},
+  '이하준':{g:1,s:'남',rt:0,la:1,c:'6반'},
+  '임소명':{g:3,s:'여',rt:25,c:'고3-1'},
+  '임태민':{g:2,s:'남',rt:0,la:1,c:'5반'},
+  '장세민':{g:3,s:'남',rt:0,la:1,c:'고3-3'},
+  '장지현':{g:2,s:'여',rt:88,c:'3반'},
+  '전지훈':{g:2,s:'남',rt:0,la:1,c:'2반'},
+  '정승빈':{g:3,s:'여',rt:100,c:'고3-2'},
+  '정원영':{g:3,s:'남',rt:0,la:1,c:'고3-3'},
+  '정태율':{g:1,s:'남',rt:100,c:'5반'},
+  '조강인':{g:3,s:'남',rt:33,c:'고3-2'},
+  '조인상':{g:3,s:'여',rt:100,c:'고3-4'},
+  '조한나':{g:1,s:'여',rt:67,c:'3반'},
+  '조혁준':{g:3,s:'남',rt:0,la:1,c:'고3-2'},
+  '주성':{g:3,s:'남',rt:0,la:1,c:'고3-3'},
+  '최가은':{g:3,s:'여',rt:62,c:'고3-4'},
+  '최민호':{g:2,s:'남',rt:67,c:'3반'},
+  '최서윤':{g:3,s:'여',rt:10,la:1,c:'고3-4'},
+  '최수지':{g:1,s:'여',rt:95,c:'4반'},
+  '최승아':{g:3,s:'여',rt:0,la:1,c:'고3-2'},
+  '최유현':{g:1,s:'여',rt:50,c:'6반'},
+  '최지윤':{g:3,s:'여',rt:10,la:1,c:'고3-4'},
+  '최지은':{g:1,s:'여',rt:50,c:'3반'},
+  '하어림':{g:1,s:'남',rt:0,la:1,c:'4반'},
+  '하은유':{g:1,s:'여',rt:100,c:'3반'},
+  '한채은':{g:3,s:'여',rt:100,c:'고3-1'},
+  '홍기진':{g:2,s:'남',rt:100,c:'6반'}
+};
+
+const NOTE_TYPES = { placement: '반배정 참고', relation: '관계', spirit: '신앙', family: '가정', school: '학교', attend: '출석', career: '진로', alert: '주의', health: '건강', etc: '기타' };
+const CT_FIELDS = [['school','학교'],['birthday','생일'],['phone','학생 연락처'],['parent','보호자'],['parentPhone','보호자 연락처'],['address','주소'],['family','가족'],['note','비고']];
+
+const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
+const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg';
+const REST = URL_BASE + '/rest/v1';
+const H = { 'apikey': ANON, 'Authorization': 'Bearer ' + ANON };
+
+/* ===== Vault (AES-GCM · 교적부 코드) — students.html과 같음 ===== */
+const Vault = (() => {
+  const SALT = 'nsdhs-vault-2026', ITER = 150000;
+  let key = null;
+  const enc8 = s => new TextEncoder().encode(s);
+  const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  async function derive(code) {
+    const base = await crypto.subtle.importKey('raw', enc8(code), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: enc8(SALT), iterations: ITER, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function unlock(code) {
+    const k = await derive(code);
+    const r = await fetch(REST + '/student_vault?name=eq.__check__&select=cipher,iv', { headers: H });
+    const rows = r.ok ? await r.json() : [];
+    if (!rows.length) throw new Error('vault 미설정');
+    await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(rows[0].iv) }, k, unb64(rows[0].cipher)); // 오답 시 throw
+    key = k;
+    try { sessionStorage.setItem('vault_code', code); } catch (e) {}
+    return true;
+  }
+  async function tryRestore() {
+    const code = sessionStorage.getItem('vault_code');
+    if (!code) return false;
+    try { await unlock(code); return true; } catch (e) { sessionStorage.removeItem('vault_code'); return false; }
+  }
+  async function dec(cipher, iv) {
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, key, unb64(cipher));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  async function encObj(obj) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc8(JSON.stringify(obj)));
+    return { cipher: b64(ct), iv: b64(iv) };
+  }
+  return { unlock, tryRestore, dec, encObj, unlocked: () => !!key, lock: () => { key = null; sessionStorage.removeItem('vault_code'); } };
+})();
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function md(s) { const p = s.split('-'); return (+p[1]) + '월 ' + (+p[2]) + '일'; }
+async function get(path) { const r = await fetch(REST + '/' + path, { headers: H }); if (!r.ok) throw new Error(path.split('?')[0] + ' ' + r.status); return r.json(); }
+
+let ME = null, BASE = '', ATT = {}, PRAYERS = [], NOTES = [], CARE = [], ROWS = [];
+
+function boot() {
+  const pin = localStorage.getItem('access_pin');
+  const name = localStorage.getItem('mock_teacher');
+  if (pin !== PRIVATE_KEY || !name) { location.replace('dashboard.html?next=pastor.html'); return; }
+  const me = TEACHERS.find(t => t.name === name);
+  if (!me) { location.replace('dashboard.html?next=pastor.html'); return; }
+  if (me.position !== '목사') { document.getElementById('deny-root').style.display = ''; return; }
+  ME = me;
+  document.getElementById('app-root').style.display = '';
+  if (window.RunnersNav) { RunnersNav.setUser({ name: me.name, admin: !!me.admin }); RunnersNav.onLogout = () => { localStorage.removeItem('mock_teacher'); location.replace('dashboard.html'); }; }
+  BASE = PastorCalc.baseSunday(new Date());
+  const today = PastorCalc.ymd(new Date());
+  document.getElementById('hello-sub').textContent = today === BASE ? md(BASE) + ' 주일' : '기준 ' + md(BASE) + ' 주일';
+  load();
+}
+
+async function load() {
+  const from = PastorCalc.addDays(BASE, -56);
+  try {
+    const [att, prayers, notes] = await Promise.all([
+      get(`attendance?select=cell,week,student,status&week=gte.${from}`),
+      get('prayers?select=id,date,type,student,cell,teacher,text,share,urgent,active&active=eq.true&or=(type.is.null,type.neq.teacher)&order=date.desc'),
+      get('student_notes?select=id,name,author,created_at,cipher,iv,active&active=eq.true&order=created_at.desc')
+    ]);
+    ATT = {};
+    att.forEach(r => { (ATT[r.week] = ATT[r.week] || {})[r.student] = { status: r.status, cell: r.cell }; });
+    PRAYERS = prayers; NOTES = notes;
+    CARE = PastorCalc.careList({ roster: STUDENTS, att: ATT, prayers: PRAYERS, notes: NOTES, base: BASE });
+    ROWS = PastorCalc.cellRows({ roster: STUDENTS, att: ATT, base: BASE, care: CARE });
+    render();
+  } catch (e) {
+    console.warn(e);
+    document.getElementById('p-body').innerHTML = '<div class="r-empty">불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.</div>';
+  }
+}
+
+function careSub(c) {
+  if (c.reason === 'absent') return c.cell + ' · ' + c.weeks + '주째 결석';
+  if (c.reason === 'urgent') return c.cell + ' · ' + (c.text || '긴급 기도');
+  return c.cell + ' · 최근 2주 새 메모';
+}
+const WHY = { urgent: ['w-urgent', '긴급'], absent: ['w-absent', '결석'], new: ['w-new', '새 소식'] };
+function kidBtn(name, sub, tag) {
+  return `<button type="button" class="p-kid" data-kid="${esc(name)}"><span class="p-av">${esc(name.slice(0, 1))}</span><span class="t"><b>${esc(name)}</b><span>${esc(sub)}</span></span>${tag || ''}</button>`;
+}
+
+function render() {
+  const entered = ROWS.filter(r => r.entered);
+  const present = entered.reduce((a, r) => a + r.present, 0);
+  const totalE = entered.reduce((a, r) => a + r.total, 0);
+  const notEntered = ROWS.length - entered.length;
+  const la = PastorCalc.longAbsentCount(STUDENTS);
+  const careHtml = CARE.length
+    ? CARE.map(c => kidBtn(c.name, careSub(c), `<span class="p-why ${WHY[c.reason][0]}">${WHY[c.reason][1]}</span>`)).join('')
+    : '<div class="r-empty">오늘 따로 챙길 아이가 없어요</div>';
+  const careByName = {}; CARE.forEach(c => { careByName[c.name] = c; });
+  const rowsHtml = ROWS.map(r => {
+    const names = Object.keys(STUDENTS).filter(n => STUDENTS[n].c === r.cell);
+    const ab = !r.entered ? '아직 입력 전' : (r.absent.length ? '결석 ' + r.absent.join(', ') : '모두 출석');
+    const kids = names.map(n => {
+      const c = careByName[n];
+      const tags = (STUDENTS[n].la ? '<span class="r-tag r-tag-note">장결</span>' : '') + (c ? ` <span class="p-why ${WHY[c.reason][0]}">${WHY[c.reason][1]}</span>` : '');
+      const rec = (ATT[BASE] || {})[n];
+      const st = !r.entered ? '' : rec ? ({ full: '오늘 출석', partial: '오늘 부분 출석', absent: '오늘 결석' }[rec.status] || '') : '오늘 기록 없음';
+      return kidBtn(n, st, tags ? `<span>${tags}</span>` : '');
+    }).join('');
+    return `<div class="p-cell" data-cell="${esc(r.cell)}">
+      <button type="button" class="p-row" data-row="${esc(r.cell)}" aria-expanded="false">
+        <span class="c">${esc(r.cell)}</span>
+        <span class="n">${r.entered ? r.present + '/' + r.total : '–'}</span>
+        <span class="p-bar" title="최근 4주 출석률"><i style="width:${r.rate4 == null ? 0 : r.rate4}%"></i></span>
+        <span class="ab">${esc(ab)}</span>
+        ${r.careN ? `<span class="p-dot" title="챙길 아이">${r.careN}</span>` : ''}
+      </button>
+      <div class="p-open">${kids}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('p-body').innerHTML = `
+    <div class="p-mini">
+      <div><b>${entered.length ? present + '<small>/' + totalE + '</small>' : '–'}</b><span>오늘 출석</span></div>
+      <div><b>${CARE.length}</b><span>챙길 아이</span></div>
+      <div><b>${notEntered}</b><span>미입력 반</span></div>
+      <div><b>${la}</b><span>장결</span></div>
+    </div>
+    <section class="r-tile p-card">
+      <h2 class="r-tile-h">오늘 챙길 아이<small>긴급 · 결석 · 새 소식</small></h2>
+      <div>${careHtml}</div>
+    </section>
+    <section class="r-tile p-card">
+      <h2 class="r-tile-h">반별 상황<small>막대는 최근 4주 출석률</small></h2>
+      <div>${rowsHtml}</div>
+    </section>`;
+}
+
+/* ===== 아이 상세 ===== */
+let CUR = null;
+function openKid(name) {
+  CUR = name;
+  const s = STUDENTS[name] || {};
+  const cell = s.c || '';
+  const homeroom = TEACHERS.filter(t => t.cell === cell).map(t => t.name).join(', ');
+  const weeks = PastorCalc.recentWeeks(BASE, 8);
+  const boxes = weeks.map(w => {
+    const rec = (ATT[w] || {})[name];
+    const k = rec && rec.status === 'full' ? 'f' : rec && rec.status === 'partial' ? 'p' : rec && rec.status === 'absent' ? 'a' : '';
+    return `<i class="${k}" title="${esc(md(w))}"></i>`;
+  }).join('');
+  const ps = PRAYERS.filter(p => p.student === name);
+  const psHtml = ps.length ? ps.map(p => `<div class="p-note"><small>${esc(p.date || '')} · ${esc(p.teacher || '')}${p.urgent ? ' <span class="r-tag r-tag-note">긴급</span>' : ''}${p.share ? '' : ' <span class="r-tag">전체 공유 안 함</span>'}</small>${esc(p.text || '')}</div>`).join('')
+    : '<div class="r-empty" style="text-align:left;padding:4px 0">기록이 없어요.</div>';
+  const sheet = document.getElementById('p-sheet');
+  sheet.innerHTML = `
+    <div class="p-grip"></div>
+    <div class="p-sh"><h2>${esc(name)}</h2><span class="m">${esc(cell)}${s.g ? ' · 고' + esc(s.g) : ''}${s.la ? ' · 장결' : ''}</span>
+      <button type="button" class="r-btn r-btn-ghost" data-p-close aria-label="닫기">닫기</button></div>
+    <div class="p-sub">담임 ${esc(homeroom || '-')}</div>
+    <div class="p-h3">최근 8주 출석</div>
+    <div class="p-wk">${boxes}</div>
+    <div class="p-legend">초록 출석 · 테두리 초록 부분 · 빨강 결석 · 회색 기록 없음</div>
+    <div class="p-h3">학생상황·기도</div>${psHtml}
+    <div class="p-h3">상세 메모 · 연락처</div><div id="p-vault"></div>`;
+  document.body.classList.add('p-sheet-open');
+  sheet.scrollTop = 0;
+  renderVault();
+}
+function closeKid() { document.body.classList.remove('p-sheet-open'); CUR = null; }
+
+async function renderVault() {
+  const box = document.getElementById('p-vault');
+  if (!box) return;
+  if (!Vault.unlocked()) {
+    box.innerHTML = `<div class="p-vault-row"><input type="password" id="p-code" class="r-input" placeholder="교적부 코드" autocomplete="off"><button type="button" class="r-btn r-btn-accent" id="p-unlock">열기</button></div>
+      <div class="p-err" id="p-err"></div><div class="p-legend">교적부 코드를 넣으면 열려요.</div>`;
+    const go = async () => {
+      const v = (document.getElementById('p-code').value || '').trim();
+      if (!v) return;
+      try { await Vault.unlock(v); renderVault(); } catch (e) { document.getElementById('p-err').textContent = '코드가 맞지 않아요'; }
+    };
+    document.getElementById('p-unlock').onclick = go;
+    document.getElementById('p-code').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    return;
+  }
+  const name = CUR;
+  box.innerHTML = '<div class="p-legend">불러오는 중이에요</div>';
+  let html = '';
+  try {
+    const rows = await get(`student_vault?name=eq.${encodeURIComponent(name)}&select=cipher,iv`);
+    if (rows.length) {
+      const o = await Vault.dec(rows[0].cipher, rows[0].iv);
+      html += '<div class="ct-grid">' + CT_FIELDS.map(([k, label]) => {
+        let v = o[k]; if (!v) return '';
+        v = (k === 'phone' || k === 'parentPhone') ? `<a href="tel:${esc(v)}">${esc(v)}</a>` : esc(v);
+        return `<div class="k">${label}</div><div class="v">${v}</div>`;
+      }).join('') + '</div>';
+    } else html += '<div class="p-legend">교적부 정보가 없어요.</div>';
+  } catch (e) { html += '<div class="p-legend">교적부 정보를 열지 못했어요.</div>'; }
+  const mine = NOTES.filter(n => n.name === name);
+  for (const n of mine) {
+    try { const o = await Vault.dec(n.cipher, n.iv); html += `<div class="p-note"><small>${esc((n.created_at || '').slice(0, 10))} · ${esc(n.author === 'migration' ? '기존 교적부' : n.author || '')} · ${esc(NOTE_TYPES[o.t] || o.t || '')}</small>${esc(o.m || '')}</div>`; } catch (e) {}
+  }
+  if (!mine.length) html += '<div class="p-legend" style="margin-top:8px">상황 메모가 없어요.</div>';
+  if (CUR === name) box.innerHTML = html;
+}
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('[data-p-close]')) { closeKid(); return; }
+  const kid = t.closest('[data-kid]'); if (kid) { openKid(kid.getAttribute('data-kid')); return; }
+  const row = t.closest('[data-row]');
+  if (row) { const c = row.closest('.p-cell'); const on = c.classList.toggle('on'); row.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeKid(); });
+
+(async () => { try { await Vault.tryRestore(); } catch (e) {} boot(); })();
+</script>
+</body>
+</html>

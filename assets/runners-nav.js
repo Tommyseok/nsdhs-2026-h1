@@ -129,7 +129,7 @@
           }).join('') +
           '<button type="button" data-r-open' + (tabOnMore ? ' class="on"' : '') + '>전체 메뉴</button>' +
         '</nav>' +
-        '<div class="r-me">' + (u ? '<span class="r-me-name">' + esc(u.name) + ' 선생님</span>' : '') +
+        '<div class="r-me">' + (u ? '<span class="r-me-name">' + esc(u.name) + (isPastor() ? ' 목사님' : ' 선생님') + '</span>' : '') +
           '<button type="button" class="r-avatar" data-r-open aria-label="전체 메뉴">' + (u ? esc(u.name.charAt(0)) : ic('grid', 18)) + '</button></div>' +
       '</div></header>';
 
@@ -154,7 +154,7 @@
     var sheet = '<div class="r-sheet-bg" data-r-close></div>' +
       '<div class="r-sheet" role="dialog" aria-modal="true" aria-label="전체 메뉴">' +
         '<div class="r-sheet-grip"></div>' +
-        '<div class="r-sheet-head"><b>전체 메뉴</b>' + (u ? '<span class="r-sheet-who">' + esc(u.name) + ' 선생님</span>' : '') +
+        '<div class="r-sheet-head"><b>전체 메뉴</b>' + (u ? '<span class="r-sheet-who">' + esc(u.name) + (isPastor() ? ' 목사님' : ' 선생님') + '</span>' : '') +
           '<button type="button" class="r-sheet-close" data-r-close aria-label="닫기">' + ic('close', 18) + '</button></div>' +
         groups +
         ((u || !STANDALONE) ? '<div class="r-sheet-foot r-sheet-foot-wrap">' +
