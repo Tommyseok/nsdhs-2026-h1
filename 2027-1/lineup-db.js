@@ -3,11 +3,11 @@
  * lineup-studio / lineup-apply / lineup-board 가 같이 쓴다.
  *
  * LINEUP_BACKEND
- *   'gas'      : 개인 Gmail Apps Script(lineup_backend.gs) + 구글 시트 (Supabase 정지 중 임시)
- *   'supabase' : 기존 Supabase 테이블 (lineup_drafts / lineup_stages / lineup_applications)
- * 'gas' 는 요청마다 사이트 접근 코드와 로그인한 선생님 이름을 보내고, 서버가 확인한다.
+ *   'supabase' : Supabase 2027 전용 테이블 (lineup27_drafts / lineup27_stages / lineup27_applications / lineup27_teachers)
+ *                2026 기록(lineup_*)과 섞이지 않게 따로 둔다. 권한은 DB 트리거가 이름으로 확인 (국장단 · 1단계는 석준원)
+ *   'gas'      : 개인 Gmail Apps Script(lineup_backend.gs) + 구글 시트 (2026-12 Supabase 정지 때 임시로 쓴 것)
  * ============================================================ */
-const LINEUP_BACKEND = 'gas';
+const LINEUP_BACKEND = 'supabase';
 const LINEUP_GAS_URL = 'https://script.google.com/macros/s/AKfycbwt3TS_R7X1FRP1xScPfXzRbC8tiDaOnlme3n6Wmoq0wWxkShmHn2vN_rirNiETm1tudA/exec';   // Apps Script 웹 앱 배포 URL (…/exec). 비어 있으면 저장소 연결 전 상태
 const LINEUP_TERM = '2027-1';
 
@@ -30,8 +30,12 @@ const LDB = (function () {
   }
   async function sb(path, opt) {
     const r = await fetch(SB + path, Object.assign({ headers: SBH() }, opt || {}));
-    if (!r.ok) throw new Error('supabase ' + r.status);
     const t = await r.text();
+    if (!r.ok) {
+      let m = '';
+      try { m = JSON.parse(t).message || ''; } catch (_) {}
+      throw new Error(/^(owner_only|admin_only)$/.test(m) ? m : 'supabase ' + r.status);
+    }
     return t ? JSON.parse(t) : null;
   }
   const minimal = extra => Object.assign({ 'Prefer': 'return=minimal' + (extra ? ',' + extra : '') }, SBH());
@@ -51,28 +55,54 @@ const LDB = (function () {
     listTeachers: () => gas('list_teachers'),
     addTeacher: (name, role) => gas('add_teacher', { name, role }),
   };
+  const me = () => localStorage.getItem('mock_teacher') || '';
+  const T = { d: '/lineup27_drafts', s: '/lineup27_stages', a: '/lineup27_applications', t: '/lineup27_teachers' };
+  const appOut = r => Object.assign({}, r.data || {}, { teacher: r.teacher, updated_at: r.updated_at });
   const S = {
-    listDrafts: () => sb('/lineup_drafts?active=eq.true&select=id,name,status,updated_at,updated_by&order=updated_at.desc'),
-    listDraftsFull: () => sb('/lineup_drafts?active=eq.true&select=id,name,status,data,updated_at&order=updated_at.desc'),
-    getDraft: async id => ((await sb('/lineup_drafts?id=eq.' + encodeURIComponent(id) + '&select=*')) || [])[0] || null,
+    listDrafts: () => sb(T.d + '?active=eq.true&select=id,name,status,updated_at,updated_by&order=updated_at.desc'),
+    listDraftsFull: () => sb(T.d + '?active=eq.true&select=id,name,status,data,updated_at&order=updated_at.desc'),
+    getDraft: async id => ((await sb(T.d + '?id=eq.' + encodeURIComponent(id) + '&active=eq.true&select=*')) || [])[0] || null,
     getFinal: async id => ((await sb(id
-      ? '/lineup_drafts?id=eq.' + encodeURIComponent(id) + '&select=name,data'
-      : '/lineup_drafts?active=eq.true&status=eq.final&select=name,data&order=updated_at.desc&limit=1')) || [])[0] || null,
-    saveDraft: row => sb('/lineup_drafts?on_conflict=id', { method: 'POST', headers: minimal('resolution=merge-duplicates'), body: JSON.stringify(row) }),
-    setFinal: async id => {
-      const by = localStorage.getItem('mock_teacher') || '';
-      await sb('/lineup_drafts?status=eq.final', { method: 'PATCH', headers: minimal(), body: JSON.stringify({ status: 'draft' }) });
-      await sb('/lineup_drafts?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: minimal(), body: JSON.stringify({ status: 'final', updated_by: by, updated_at: now() }) });
+      ? T.d + '?id=eq.' + encodeURIComponent(id) + '&select=id,name,status,data,updated_at'
+      : T.d + '?active=eq.true&status=eq.final&select=id,name,status,data,updated_at&order=updated_at.desc&limit=1')) || [])[0] || null,
+    saveDraft: async row => {
+      const id = String(row.id || '');
+      const old = ((await sb(T.d + '?id=eq.' + encodeURIComponent(id) + '&select=status')) || [])[0];
+      const t = now();
+      await sb(T.d + '?on_conflict=id', { method: 'POST', headers: minimal('resolution=merge-duplicates'), body: JSON.stringify({
+        id, name: String(row.name || '').slice(0, 60), data: row.data || {}, status: old ? old.status : 'draft', active: true, updated_by: me(), updated_at: t }) });
+      return { id, updated_at: t };
     },
-    getStages: () => sb('/lineup_stages?select=key,status'),
-    setStage: (key, status) => sb('/lineup_stages?key=eq.' + encodeURIComponent(key), { method: 'PATCH', headers: minimal(),
-      body: JSON.stringify({ status, updated_by: localStorage.getItem('mock_teacher') || '', updated_at: now() }) }),
-    getApps: () => sb('/lineup_applications?active=eq.true&select=*'),
-    getMyApp: async () => ((await sb('/lineup_applications?teacher=eq.' + encodeURIComponent(localStorage.getItem('mock_teacher') || '') + '&active=eq.true&select=*')) || [])[0] || null,
-    saveApp: row => sb('/lineup_applications?on_conflict=teacher', { method: 'POST', headers: minimal('resolution=merge-duplicates'), body: JSON.stringify(row) }),
+    setFinal: async id => {
+      const by = me(), t = now();
+      await sb(T.d + '?status=eq.final&id=neq.' + encodeURIComponent(id), { method: 'PATCH', headers: minimal(), body: JSON.stringify({ status: 'draft', updated_by: by }) });
+      await sb(T.d + '?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: minimal(), body: JSON.stringify({ status: 'final', updated_by: by, updated_at: t }) });
+      return true;
+    },
+    getStages: () => sb(T.s + '?select=key,status'),
+    setStage: async (key, status) => {
+      await sb(T.s + '?on_conflict=key', { method: 'POST', headers: minimal('resolution=merge-duplicates'),
+        body: JSON.stringify({ key: String(key), status, updated_by: me(), updated_at: now() }) });
+      return true;
+    },
+    getApps: async () => ((await sb(T.a + '?active=eq.true&select=*')) || []).map(appOut),
+    getMyApp: async () => { const r = ((await sb(T.a + '?teacher=eq.' + encodeURIComponent(me()) + '&active=eq.true&select=*')) || [])[0]; return r ? appOut(r) : null; },
+    saveApp: async row => {
+      const t = now(), by = me();
+      const data = Object.assign({}, row || {}, { teacher: by, updated_at: t });
+      await sb(T.a + '?on_conflict=teacher', { method: 'POST', headers: minimal('resolution=merge-duplicates'),
+        body: JSON.stringify({ teacher: by, data, active: true, updated_at: t }) });
+      return true;
+    },
+    listTeachers: async () => ((await sb(T.t + '?select=name&order=added_at.asc')) || []).map(r => r.name),
+    addTeacher: async (name, role) => {
+      const n = String(name || '').trim();
+      if (!/^[가-힣]{2,4}$/.test(n)) throw new Error('bad_name');
+      await sb(T.t + '?on_conflict=name', { method: 'POST', headers: minimal('resolution=ignore-duplicates'),
+        body: JSON.stringify({ name: n, role: String(role || '2027 교사').slice(0, 30), added_by: me(), added_at: now() }) });
+      return true;
+    },
   };
-  S.listTeachers = async () => [];
-  S.addTeacher = async () => { throw new Error('admin_only'); };
   const api = LINEUP_BACKEND === 'supabase' ? S : G;
   api.ready = () => LINEUP_BACKEND === 'supabase' || !!LINEUP_GAS_URL;
   api.backend = LINEUP_BACKEND;
