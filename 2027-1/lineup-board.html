@@ -262,7 +262,7 @@ function renderBoard(data) {
   const ungrouped = [];
   for (const c of data.classes) { const fam = FAMILIES[c.nm]; if (fam) grouped[fam].push(c); else ungrouped.push(c); }
   let html = `<div class="famgroup-banner">
-    <div class="main">2027년 1학기 · 학년 혼합 <b>16개 반</b> + <b>특별반</b></div>
+    <div class="main">2027년 1학기 · 학년 혼합 <b>16개 반</b> + <b>특별반</b> + <b>장결반</b></div>
     <div class="sub">대가족 묶음은 아직 정하지 않았습니다</div>
   </div>`;
   for (const id of FAMILY_ORDER) {

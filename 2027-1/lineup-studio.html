@@ -320,7 +320,7 @@
     <div class="info-banner" id="info-banner"></div>
 
     <div class="famgroup-banner">
-      <div class="main">2027년 1학기 · 학년 혼합 <b>16개 반</b> + <b>특별반</b></div>
+      <div class="main">2027년 1학기 · 학년 혼합 <b>16개 반</b> + <b>특별반</b> + <b>장결반</b></div>
       <div class="sub">대가족 묶음은 아직 정하지 않았습니다</div>
     </div>
     <div class="board" id="board"></div>
@@ -1192,7 +1192,7 @@ function removeFrom(name) {
 function moveStudent(name, target, silent) {
   if (!STUDENTS[name]) { showToast('❓ 학생을 찾을 수 없습니다: ' + name); return false; }
   const from = findHome(name);
-  const targetLabel = target === POOL ? '장결' : target;
+  const targetLabel = target === POOL ? '미배정' : target;
   if (from === target) { if (!silent) showToast(name + ' — 이미 ' + targetLabel + '에 있습니다'); return false; }
   snapshot();
   removeFrom(name);
@@ -1298,7 +1298,7 @@ function freshmenCheckHtml() {
   const placed = rows.filter(r => r.home && r.home !== POOL).length;
   const body = rows.map((r, i) => {
     const miss = !r.home || r.home === POOL;
-    const where = !r.home ? '누락' : r.home === POOL ? '장결' : r.home;
+    const where = !r.home ? '누락' : r.home === POOL ? '미배정' : r.home;
     return `<tr class="${miss ? 'miss' : ''}"><td class="no">${i + 1}</td><td>${esc(r.n)}</td><td class="sx ${r.sx === '남' ? 'm' : r.sx === '여' ? 'f' : ''}">${esc(r.sx)}</td><td>${esc(r.from.replace(/^중3\s*/, ''))}</td><td><b>${esc(where)}</b></td></tr>`;
   }).join('');
   return `<div class="fresh-check">
@@ -1371,7 +1371,7 @@ function render() {
   boardHtml += `<div class="pool-section"><div class="col pool-col" data-target="${POOL}"
     ondragover="event.preventDefault();this.classList.add('droptarget')" ondragleave="this.classList.remove('droptarget')" ondrop="dropOn(event,'${POOL}')">
     <div class="col-head" onclick="tapCol('${POOL}')">
-      <div class="nm">🤍 장결 <span style="font-size:11px;color:var(--muted);font-weight:600">${poolSt.total}명</span><span class="move-here">여기로</span></div>
+      <div class="nm">📥 미배정 <span style="font-size:11px;color:var(--muted);font-weight:600">${poolSt.total}명</span><span class="move-here">여기로</span></div>
     </div>
     <div class="col-body">${sortStudents(data().pool).map(n => stuCard(n, violNameSet)).join('') || '<div style="font-size:11px;color:#cbd5e1;text-align:center;padding:6px">없음</div>'}</div>
   </div></div>`;
@@ -1431,7 +1431,8 @@ function extractNames(txt) {
 function matchClass(txt) {
   const cands = data().classes.map(c => c.nm).sort((a, b) => b.length - a.length);
   for (const nm of cands) if (txt.includes(nm)) return nm;
-  if (/장결|미배정|풀|보류/.test(txt)) return POOL;
+  if (/장결/.test(txt) && cands.includes('장결반')) return '장결반';
+  if (/미배정|풀|보류/.test(txt)) return POOL;
   return null;
 }
 function runCmd() {
@@ -1473,7 +1474,7 @@ function runCmd() {
   if (names.length && target) {
     let moved = 0;
     for (const n of names) if (moveStudent(n, target, names.length > 1)) moved++;
-    if (names.length > 1) showToast('➡️ ' + moved + '명 → ' + (target === POOL ? '장결' : target));
+    if (names.length > 1) showToast('➡️ ' + moved + '명 → ' + (target === POOL ? '미배정' : target));
     inp.value = ''; return;
   }
   if (names.length && !target) { showToast('❓ 옮길 반을 찾지 못했습니다 — 예: "' + names[0] + ' 3반으로"'); return; }
