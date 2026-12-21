@@ -106,3 +106,12 @@ html[data-theme="run"] {
 }
 @media (prefers-reduced-motion: reduce) { .press, .press > *, .press svg { transform: none !important; } }
 [data-theme="run"] .r-seg { padding: 8px 4px; margin: -8px -4px; }
+
+/* ---------- 안쪽 페이지 윗부분: 제목 + 그림 ---------- */
+.run-hero { position: relative; background: var(--run-sky); overflow: hidden; }
+.run-hero-in { position: relative; height: 172px; max-width: 1120px; margin: 0 auto; padding: 20px 20px 0; }
+.run-hero h1 { font-size: 25px; font-weight: 700; line-height: 1.3; letter-spacing: -.035em; margin: 0; }
+.run-hero p { margin: 4px 0 0; font-size: 13px; color: var(--r-muted); }
+.run-hero picture { position: absolute; right: 20px; bottom: 0; }
+.run-hero picture img { display: block; height: 164px; width: auto; }
+@media (min-width: 880px) { .run-hero h1 { font-size: 32px; } .run-hero-in { height: 190px; padding-top: 34px; } .run-hero picture { right: 90px; } .run-hero picture img { height: 182px; } }

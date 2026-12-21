@@ -229,7 +229,7 @@
 
   /* ---- 새 테마의 누르는 반응: 누르는 동안 .press, 떼면 .go (이동은 늦추지 않는다) ---- */
   if (RUN) (function () {
-    var TAP = '.run-it, .r-brand, .r-tabs a, .r-tabs button, .r-sheet-grid a, .r-btn, .r-chip, .r-more-btn';
+    var TAP = '.run-it, .run-tap, .sbtn, .cmd-bar button, .pick button, .r-brand, .r-tabs a, .r-tabs button, .r-sheet-grid a, .r-btn, .r-chip, .r-more-btn';
     var cur = null, t0 = 0;
     function up(ok) {
       var el = cur; cur = null; if (!el) return;

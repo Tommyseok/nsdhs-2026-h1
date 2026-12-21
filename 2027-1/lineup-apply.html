@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="run">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,7 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2027 1학기 · 반 지망 접수</title>
+<meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="../assets/runners.css?v=4">
+<link rel="stylesheet" href="../assets/runners-run.css?v=2">
 <style>
   /* 반 지망 접수 — 페이지 전용 (색은 runners.css 변수 사용) */
   .ap-main { padding-bottom: 8px; }
@@ -147,6 +149,7 @@
     .tagchip.ptype { flex: 1 1 calc(33.333% - 6px); }
   }
 </style>
+<link rel="stylesheet" href="lineup-run.css?v=1">
 </head>
 <body class="r-body">
 
@@ -154,7 +157,7 @@
 <div id="gate-root">
   <div class="r-gate">
     <div class="r-gate-card">
-      <span class="r-lane" aria-hidden="true"></span>
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
       <h1>반 지망 접수</h1>
       <p class="r-gate-sub">2027년 1학기 · 섬기고 싶은 반에 지원해 주세요</p>
       <div class="r-field">
@@ -175,11 +178,8 @@
 <!-- 메인 -->
 <div id="app-root" style="display:none">
   <div data-r-nav></div>
+  <div class="run-head"><div class="run-head-in"><h1>반 지망</h1><span>2027년 1학기</span><span id="my-badge" hidden></span></div></div>
   <main class="r-wrap ap-main">
-    <div class="r-hello">
-      <div class="r-hello-sub"><span id="my-badge"></span> · 2027년 1학기</div>
-      <h1>반 지망 접수</h1>
-    </div>
 
     <section class="r-tile sec">
       <h2>반 구성 미리보기 <small id="draft-label"></small></h2>
@@ -261,7 +261,9 @@
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="../assets/runners-nav.js?v=6"></script>
+<script src="../assets/run/icons.js?v=1"></script>
+<script src="faces.js?v=1"></script>
+<script src="../assets/runners-nav.js?v=8"></script>
 <script src="lineup-db.js"></script>
 <script>
 const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
@@ -436,11 +438,7 @@ const Photos = (() => {
   let verMap = new Map();
   function slug(name) { const b = new TextEncoder().encode(name); let h2 = ''; for (let i = 0; i < b.length; i++) h2 += b[i].toString(16).padStart(2, '0'); return h2; }
   function publicUrl(name, ver) { let u = SREST + '/object/public/' + BUCKET + '/' + slug(name) + '.jpg'; if (ver) u += '?v=' + encodeURIComponent(ver); return u; }
-  function defaultAvatar(gender) {
-    const color = gender === '남' ? '%238DAAD3' : '%23E79AB0';
-    const bg = gender === '남' ? '%23E6EEF8' : '%23FBE9EE';
-    return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='" + bg + "'/%3E%3Ccircle cx='32' cy='24' r='11' fill='" + color + "'/%3E%3Cellipse cx='32' cy='52' rx='19' ry='13' fill='" + color + "'/%3E%3C/svg%3E";
-  }
+  function defaultAvatar(name) { return face27(name); }   // 사진이 없으면 우리 그림 얼굴 (faces.js)
   async function load() {
     try {
       const r = await fetch(SREST + '/object/list/' + BUCKET, { method: 'POST', headers: H, body: JSON.stringify({ prefix: '', limit: 1000 }) });
@@ -450,7 +448,7 @@ const Photos = (() => {
   function bigSrc(name) {
     const s = STUDENTS[name] || {};
     const ver = verMap.get(slug(name));
-    return ver ? publicUrl(name, ver) : defaultAvatar(s.s);
+    return ver ? publicUrl(name, ver) : defaultAvatar(name);
   }
   return { load, bigSrc, defaultAvatar };
 })();
@@ -458,7 +456,7 @@ function openPhoto(name) {
   const s = STUDENTS[name] || {};
   const ovl = document.getElementById('photo-ovl');
   ovl.querySelector('img').src = Photos.bigSrc(name);
-  ovl.querySelector('img').onerror = function () { this.onerror = null; this.src = Photos.defaultAvatar(s.s); };
+  ovl.querySelector('img').onerror = function () { this.onerror = null; this.src = Photos.defaultAvatar(name); };
   ovl.querySelector('.cap').innerHTML = esc(name) + `<span class="sub2">고${s.g || '?'} · ${s.s || ''}${s.rt !== undefined ? ' · 출석 ' + s.rt + '%' : ''}${s.la ? ' · 장결' : ''}</span>`;
   ovl.classList.add('show');
 }
@@ -495,7 +493,7 @@ function renderClasses() {
       const rtCls = (s.rt || 0) >= 80 ? 'hi' : (s.rt || 0) >= 50 ? 'mid' : 'lo';
       return `<div class="schip ${s.la ? 'la' : ''}">
         <img src="${Photos.bigSrc(n)}" alt="" loading="lazy" onclick="openPhoto('${esc(n)}')"
-          onerror="this.onerror=null;this.src='${Photos.defaultAvatar(s.s)}'">
+          onerror="this.onerror=null;this.src='${Photos.defaultAvatar(n)}'">
         <span class="sn">${esc(n)}</span>
         <span class="sm">고${s.g || '?'} · ${s.s || ''}${s.la ? ' · 장결' : ''}</span>
         <span class="srt ${rtCls}">${s.rt === undefined ? '' : '출석 ' + s.rt + '%'}</span>

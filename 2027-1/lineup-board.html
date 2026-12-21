@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="run">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,7 +12,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#F2F4F1">
 <title>Runners 2027 1학기 · 반 편성표</title>
+<meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="../assets/runners.css?v=4">
+<link rel="stylesheet" href="../assets/runners-run.css?v=2">
 <style>
   /* 반 편성표 — 페이지 전용 (색은 runners.css 변수 사용) */
   .bd-hello h1 { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
@@ -89,13 +91,14 @@
     .stu .m, .stu .rt, .stu .la-tag { font-size: 10.5px; padding: 1px 4px; }
   }
 </style>
+<link rel="stylesheet" href="lineup-run.css?v=1">
 </head>
 <body class="r-body">
 
 <div id="gate-root">
   <div class="r-gate">
     <div class="r-gate-card">
-      <span class="r-lane" aria-hidden="true"></span>
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
       <h1>반 편성표</h1>
       <p class="r-gate-sub">2027년 1학기 확정 편성 · 읽기 전용</p>
       <div class="r-field">
@@ -115,18 +118,17 @@
 
 <div id="app-root" style="display:none">
   <div data-r-nav></div>
+  <div class="run-head"><div class="run-head-in"><h1>반 편성표</h1><span>2027년 1학기 · 읽기 전용 <span id="ver-badge" style="display:none"></span></span><span id="my-badge" hidden></span></div></div>
   <main class="r-wrap bd-main">
-    <div class="r-hello bd-hello">
-      <div class="r-hello-sub">2027년 1학기 확정 편성 <span id="my-badge"></span></div>
-      <h1>반 편성표 <span class="r-tag r-tag-note">읽기 전용</span><span class="r-tag" id="ver-badge" style="display:none"></span></h1>
-    </div>
     <div id="board-wrap"></div>
   </main>
 </div>
 
 <div id="toast"></div>
 
-<script src="../assets/runners-nav.js?v=6"></script>
+<script src="../assets/run/icons.js?v=1"></script>
+<script src="faces.js?v=1"></script>
+<script src="../assets/runners-nav.js?v=8"></script>
 <script src="lineup-db.js"></script>
 <script>
 const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
@@ -297,7 +299,7 @@ function renderBoard(data) {
     </div>`;
   }
   if (ungrouped.length) html += `<div class="fam-cards">${ungrouped.map(classCol).join('')}</div>`;
-  html += `<div class="board-legend">카드 = 이름 · 학년/성별 · 출석%(2026 9~11월, 중3 출신은 없음). 노란 카드 = 장결.</div>`;
+  html += `<div class="board-legend">카드 = 이름 · 학년/성별 · 출석%(2026 9~11월, 중3 출신은 없음). 회색 카드 = 장결.</div>`;
   html += special;
   wrap.innerHTML = html;
 }

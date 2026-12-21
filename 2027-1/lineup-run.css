@@ -1,0 +1,120 @@
+/* 2027 라인업 3개 화면(스튜디오·편성표·지망) 새 테마. runners-run.css 와 페이지 <style> 다음에 부른다 */
+html[data-theme="run"] {
+  --ls-rose: var(--r-sunken); --ls-rose-ink: var(--r-ink2); --ls-blue: var(--r-accent-soft); --ls-blue-ink: var(--r-accent-ink); --ls-note-ink: var(--r-ink2);
+  --muted: var(--r-muted); --ink: var(--r-ink); --body: var(--r-ink2); --border: var(--r-line); --accent: var(--r-accent); --accent2: var(--r-accent-ink); --danger: var(--r-warn);
+}
+[data-theme="run"] body { background: #fff; }
+/* 윗부분: 그림 없이 제목 한 줄 */
+.run-head { background: var(--run-sky); }
+.run-head-in { max-width: 1120px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: baseline; gap: 8px; }
+.run-head h1 { margin: 0; font-size: 19px; line-height: 1.3; font-weight: 700; letter-spacing: -.035em; white-space: nowrap; }
+.run-head span { font-size: 12.5px; color: var(--r-muted); }
+[data-theme="run"] main.r-wrap { padding: 16px 20px 0; }
+[data-theme="run"] :is(.nm, .n, .sn, .rt, .srt, .fam-heading, .hub-title h2, .fresh-head, .modal h3, .match-head b, .stat-heading, .stat-title, .placement-name, .q .qt, .sec h2, .step-num, .step-body .st, .famgroup-banner .main, .app-table td, .tn) { font-weight: 700 !important; }
+[data-theme="run"] :is(.sm, .m, .stats, .cnt, .hub-sub, .fam-sub, .famgroup-banner .sub, .pt-desc, .opt, small) { font-weight: 400 !important; }
+
+/* 보기 고르기: 밑줄 탭 */
+[data-theme="run"] .ls-views { display: flex; gap: 22px; margin: -16px -20px 0; padding: 0 20px; border-bottom: 1px solid var(--r-line); overflow-x: auto; scrollbar-width: none; }
+[data-theme="run"] .r-body .ls-views .r-chip { flex: none; height: 48px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--r-muted); font-size: 14.5px; font-weight: 500; }
+[data-theme="run"] .r-body .ls-views .r-chip.on { color: var(--r-accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--r-accent); }
+
+/* 버튼 */
+[data-theme="run"] .sbtn, [data-theme="run"] .cmd-bar button { min-height: 42px; border-radius: 11px; font-weight: 600; transition: transform .18s ease-out, background-color .12s; }
+[data-theme="run"] .sbtn { background: var(--r-sunken); }
+[data-theme="run"] .sbtn:hover { background: #E9EEF1; }
+[data-theme="run"] .sbtn.primary, [data-theme="run"] .sbtn.primary:hover, [data-theme="run"] .cmd-bar button { background: var(--r-accent); color: #fff; }
+[data-theme="run"] .sbtn.ok, [data-theme="run"] .sbtn.ok:hover { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+[data-theme="run"] .sbtn.press { transform: scale(.97); background: var(--run-press); }
+[data-theme="run"] .sbtn.primary.press, [data-theme="run"] .cmd-bar button.press { background: #175A80; transform: scale(.97); }
+
+/* 편성 도구 */
+[data-theme="run"] .studio-bar { padding: 0; margin-top: 16px; border-radius: 0; }
+[data-theme="run"] #studio-extra { margin-top: 8px; }
+[data-theme="run"] .studio-bar select { min-height: 42px; border-radius: 11px; }
+[data-theme="run"] .cmd-bar { border-radius: 12px; padding: 4px 4px 4px 14px; box-shadow: inset 0 0 0 1px var(--r-line); }
+[data-theme="run"] .cmd-bar:focus-within { box-shadow: inset 0 0 0 1.5px var(--r-accent); }
+[data-theme="run"] .cmd-bar .ico { font-weight: 500; }
+[data-theme="run"] .cmd-hint { margin: 8px 0 0; }
+[data-theme="run"] .cmd-hint code { background: var(--r-sunken); box-shadow: none; font-weight: 500; }
+[data-theme="run"] .famgroup-banner { background: none; border-radius: 0; margin-top: 20px; padding: 0; }
+[data-theme="run"] .famgroup-banner .main { font-size: 16px; color: var(--r-ink); }
+[data-theme="run"] .famgroup-banner .main b { color: inherit; font-weight: 700; }
+[data-theme="run"] .famgroup-banner .sub { color: var(--r-muted); }
+[data-theme="run"] :is(.warn-banner, .info-banner) { border-radius: 11px; }
+
+/* 반 카드 · 학생 줄 */
+[data-theme="run"] .col { background: #fff; border: 1px solid var(--r-line); border-radius: 14px; }
+[data-theme="run"] .col.viol { border-color: var(--r-warn); }
+[data-theme="run"] .col.droptarget { border-color: var(--r-accent); }
+[data-theme="run"] .col.pool-col { border: 1px dashed #C6D0D5; }
+[data-theme="run"] .col-head { border-bottom: 0; }
+[data-theme="run"] .col-head .nm { font-size: 16px; }
+[data-theme="run"] .stu { background: none; border-radius: 10px; }
+[data-theme="run"] .stu.la { background: var(--r-sunken); }
+[data-theme="run"] .stu.la .n { color: var(--r-ink); }
+[data-theme="run"] .stu .la-mk, [data-theme="run"] .stu .la-tag { background: #E3E9EC; color: var(--r-muted); font-weight: 500; }
+[data-theme="run"] .stu.sel { background: var(--r-accent-soft); outline-width: 2px; }
+[data-theme="run"] .stu .m.male, [data-theme="run"] .stu .m.female, [data-theme="run"] .stu .m { background: none; color: var(--r-muted); }
+[data-theme="run"] :is(.rt, .srt).hi { background: none !important; color: var(--r-accent) !important; }
+[data-theme="run"] :is(.rt, .srt).mid { background: none !important; color: var(--r-muted) !important; }
+[data-theme="run"] :is(.rt, .srt).lo { background: none !important; color: var(--r-warn) !important; }
+[data-theme="run"] .tch { font-weight: 600; }
+[data-theme="run"] .tch-add { font-weight: 500; border-color: #C6D0D5; position: relative; }
+[data-theme="run"] .tch-add::after { content: ""; position: absolute; inset: -9px -6px; }
+[data-theme="run"] .fam-group { background: var(--r-sunken); border-radius: 16px; }
+[data-theme="run"] .fresh-check, [data-theme="run"] .stat-wrap, [data-theme="run"] #apps-body { background: none; border-radius: 0; padding-left: 0; padding-right: 0; }
+[data-theme="run"] .match-card { border: 1px solid var(--r-line); border-radius: 14px; }
+
+/* 진행 순서 */
+[data-theme="run"] .step-card, [data-theme="run"] .step-card.future { background: none; border-radius: 0; box-shadow: none; margin: 0; padding: 18px 0; border-bottom: 1px solid var(--r-line); }
+[data-theme="run"] .step-num { border-radius: 50%; }
+[data-theme="run"] .step-badge.now { background: var(--r-accent); }
+[data-theme="run"] .step-when { background: none; padding: 0; font-weight: 500; color: var(--r-muted); }
+
+/* 창 · 사진 · 알림 */
+[data-theme="run"] .modal-ovl { background: rgba(23,23,26,.42); }
+[data-theme="run"] .modal { border-radius: 18px; }
+[data-theme="run"] .photo-ovl { background: rgba(23,23,26,.6); }
+[data-theme="run"] .photo-ovl img { border: 0; box-shadow: none; }
+
+/* 편성표 (읽기 전용) */
+[data-theme="run"] .bd-main .col-head { padding-bottom: 8px; }
+[data-theme="run"] .bd-main .col-head .nm .count { background: none; padding: 0; }
+[data-theme="run"] .bd-main .stu:not(.la) { background: none; box-shadow: inset 0 0 0 1px var(--r-line); }
+[data-theme="run"] .tch.tba { background: var(--r-sunken); }
+
+/* 지망 접수 */
+[data-theme="run"] main.ap-main { padding: 0; }
+[data-theme="run"] .ap-main > .sec + .sec { margin-top: 20px; }
+[data-theme="run"] .cls { background: #fff; border: 1px solid var(--r-line); border-radius: 14px; }
+[data-theme="run"] .schip { padding: 5px 8px 5px 4px; }
+[data-theme="run"] .schip img { border-radius: 50%; }
+[data-theme="run"] .schip.la { background: var(--r-sunken); }
+[data-theme="run"] .schip.la .sn { color: var(--r-ink); }
+[data-theme="run"] .cls .pick button { font-weight: 600; box-shadow: none; background: var(--r-sunken); transition: transform .18s ease-out, background-color .12s; }
+[data-theme="run"] .cls .pick button.press { transform: scale(.96); background: var(--run-press); }
+[data-theme="run"] .cls .pick button.on1 { background: var(--r-accent); }
+[data-theme="run"] .cls .pick button.on2 { background: #BFDBE9; color: var(--r-ink); }
+[data-theme="run"] .cls .pick button.on3 { background: var(--r-accent-soft); color: var(--r-ink); }
+[data-theme="run"] .tagchip { font-weight: 500; }
+[data-theme="run"] .tagchip.on { font-weight: 600; }
+[data-theme="run"] .tagchip.on.need { background: #175A80; }
+[data-theme="run"] .submit-row { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 14px; box-shadow: 0 0 0 1px var(--r-line); bottom: calc(var(--r-tabs-h) + 10px + env(safe-area-inset-bottom)); }
+[data-theme="run"] .submit-row button { border-radius: 12px; font-weight: 600; min-height: 46px; }
+[data-theme="run"] .ap-after { padding: 0 20px; }
+@media (min-width: 880px) { [data-theme="run"] main.r-wrap { padding-top: 20px; } [data-theme="run"] .ls-views { margin-top: -20px; } [data-theme="run"] main.ap-main { padding: 0; } [data-theme="run"] .submit-row { bottom: 18px; } }
+@media (max-width: 420px) { [data-theme="run"] #draft-sel { flex: 1 1 100%; max-width: none; } }
+[data-theme="run"] #studio-bar { margin-top: 12px; }
+[data-theme="run"] .cmd-hint { display: none; }
+[data-theme="run"] .cmd-bar:focus-within + .cmd-hint, [data-theme="run"] .cmd-hint:active { display: block; }
+[data-theme="run"] .bd-main .famgroup-banner { margin-top: 0; }
+@media (max-width: 640px) {
+  [data-theme="run"] main.r-wrap:not(.ap-main) { padding-top: 12px; }
+  [data-theme="run"] .ls-views { margin-top: -12px; }
+  [data-theme="run"] .r-body .ls-views .r-chip { height: 42px; }
+  [data-theme="run"] .studio-bar { gap: 6px; }
+  [data-theme="run"] #studio-bar #draft-sel { flex: 1 1 calc(100% - 90px); max-width: none; }
+  [data-theme="run"] .studio-bar .sbtn { padding: 8px 10px; font-size: 12.5px; letter-spacing: -.04em; }
+  [data-theme="run"] .cmd-bar { margin-top: 8px; }
+  [data-theme="run"] .cmd-bar .ico { display: none; }
+}

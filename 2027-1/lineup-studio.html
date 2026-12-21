@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="run">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,7 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2027 1학기 · 라인업 편성 스튜디오</title>
+<meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="../assets/runners.css?v=4">
+<link rel="stylesheet" href="../assets/runners-run.css?v=2">
 <style>
   /* 라인업 편성 스튜디오 전용 — 색은 runners.css 변수 사용 */
   :root {
@@ -285,13 +287,14 @@
     #toast.show { transform: translateX(-50%); }
   }
 </style>
+<link rel="stylesheet" href="lineup-run.css?v=1">
 </head>
 <body class="r-body">
 
 <div id="gate-root">
   <div class="r-gate">
     <div class="r-gate-card">
-      <span class="r-lane" aria-hidden="true"></span>
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
       <h1>라인업 편성 스튜디오</h1>
       <p class="r-gate-sub">2027년 1학기 라인업 구성 · 교육국장단 전용</p>
       <div class="r-field">
@@ -311,11 +314,8 @@
 
 <div id="app-root" style="display:none">
   <div data-r-nav></div>
+  <div class="run-head"><div class="run-head-in"><h1>라인업 편성</h1><span>2027년 1학기</span><span id="my-badge" hidden></span></div></div>
   <main class="r-wrap">
-  <div class="r-hello ls-hello">
-    <div class="r-hello-sub">2027년 1학기 · 교육국장단 전용 · <span id="my-badge"></span></div>
-    <h1>라인업 편성 스튜디오</h1>
-  </div>
   <div class="r-seg ls-views">
     <button class="r-chip" onclick="setView('hub')" id="view-hub-btn">프로세스</button>
     <button class="r-chip" onclick="setView('board')" id="view-board-btn">편성 보드</button>
@@ -365,14 +365,14 @@
     <div class="warn-banner" id="warn-banner"></div>
     <div class="info-banner" id="info-banner"></div>
 
+    <div class="board" id="board"></div>
     <div class="famgroup-banner">
       <div class="main">2027년 1학기 · 학년 혼합 <b>16개 반</b> + <b>특별반</b> + <b>새가족반</b> + <b>장결반</b></div>
       <div class="sub">대가족 묶음은 아직 정하지 않았습니다</div>
     </div>
-    <div class="board" id="board"></div>
 
     <div class="board-legend">
-      카드 = 이름 · 학년/성별 · 출석%(2026 9~11월, 중3 출신은 없음). 노란 카드 = 장결. 빨간 테두리 = 분리 제약 위반.
+      카드 = 이름 · 학년/성별 · 출석%(2026 9~11월, 중3 출신은 없음). 회색 카드 = 장결. 빨간 테두리 = 분리 제약 위반.
       학생 상세는 <a href="../students.html" target="_blank">학생 정보</a>에서.
     </div>
     <div id="special-roles-banner"></div>
@@ -481,7 +481,9 @@
 
 <div id="toast"></div>
 
-<script src="../assets/runners-nav.js?v=6"></script>
+<script src="../assets/run/icons.js?v=1"></script>
+<script src="faces.js?v=1"></script>
+<script src="../assets/runners-nav.js?v=8"></script>
 <script src="lineup-db.js"></script>
 <script>
 /* ===== 상수 ===== */
@@ -587,11 +589,7 @@ const Photos = (() => {
   let verMap = new Map();
   function slug(name) { const b = new TextEncoder().encode(name); let h2 = ''; for (let i = 0; i < b.length; i++) h2 += b[i].toString(16).padStart(2, '0'); return h2; }
   function publicUrl(name, ver) { let u = SREST + '/object/public/' + BUCKET + '/' + slug(name) + '.jpg'; if (ver) u += '?v=' + encodeURIComponent(ver); return u; }
-  function defaultAvatar(gender) {
-    const isM = gender === '남'; const bg = isM ? '#E6EEF8' : '#FBE9EE'; const fg = isM ? '#8DAAD3' : '#E79AB0';
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="' + bg + '"/><circle cx="32" cy="25" r="11" fill="' + fg + '"/><path d="M13 58c0-11 8.5-18 19-18s19 7 19 18z" fill="' + fg + '"/></svg>';
-    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-  }
+  function defaultAvatar(name) { return face27(name); }   // 사진이 없으면 우리 그림 얼굴 (faces.js)
   async function load() {
     try {
       const r = await fetch(SREST + '/object/list/' + BUCKET, { method: 'POST', headers: H, body: JSON.stringify({ prefix: '', limit: 1000 }) });
@@ -601,13 +599,13 @@ const Photos = (() => {
   function bigSrc(name) {
     const s = STUDENTS[name] || {};
     const ver = verMap.get(slug(name));
-    return ver ? publicUrl(name, ver) : defaultAvatar(s.s);
+    return ver ? publicUrl(name, ver) : defaultAvatar(name);
   }
   function img(name) {
     const s = STUDENTS[name] || {};
     return `<img class="av" src="${bigSrc(name)}" alt="" loading="lazy" title="클릭하면 크게 보기"
       onclick="event.stopPropagation();openPhoto('${name}')" ondragstart="event.preventDefault();event.stopPropagation()"
-      onerror="this.onerror=null;this.src='${defaultAvatar(s.s)}'">`;
+      onerror="this.onerror=null;this.src='${defaultAvatar(name)}'">`;
   }
   return { load, img, bigSrc, defaultAvatar };
 })();
@@ -615,7 +613,7 @@ function openPhoto(name) {
   const s = STUDENTS[name] || {};
   const ovl = document.getElementById('photo-ovl');
   ovl.querySelector('img').src = Photos.bigSrc(name);
-  ovl.querySelector('img').onerror = function () { this.onerror = null; this.src = Photos.defaultAvatar(s.s); };
+  ovl.querySelector('img').onerror = function () { this.onerror = null; this.src = Photos.defaultAvatar(name); };
   ovl.querySelector('.cap').innerHTML = esc(name) + `<span class="sub">고${s.g} · ${s.s}${s.rt !== undefined ? ' · 출석 ' + s.rt + '%' : ''}</span>`;
   ovl.classList.add('show');
 }
@@ -1202,6 +1200,7 @@ async function pickDraft(id) {
   try { row = await LDB.getDraft(id); } catch (e) { showToast(ldbErrorText(e)); return; }
   if (!row) { showToast('초안을 찾을 수 없습니다'); return; }
   DRAFT = row;
+  document.getElementById('draft-sel').value = row.id;   // 목록에 보이는 이름 = 불러온 초안
   if (!DRAFT.data.constraints) DRAFT.data.constraints = { sep: [], keep: [] };
   DRAFT.data.classes.forEach(c => { if (!Array.isArray(c.teachers)) c.teachers = []; });
   if (!Array.isArray(DRAFT.data.pool)) DRAFT.data.pool = [];

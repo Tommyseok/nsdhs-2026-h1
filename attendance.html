@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="run">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,148 +12,74 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · 출석 입력</title>
+<meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=2">
 <style>
-  /* 출석 입력 — 페이지 전용 (색은 runners.css 변수 사용) */
+  /* 출석 입력 — 페이지 전용 (색은 runners.css · runners-run.css 변수 사용) */
   html, body { overscroll-behavior-y: none; }
-  .att-main { padding-bottom: 88px; }
-  .att-hello #my-cell-badge:not(:empty)::before { content: "· "; }
+  main.r-wrap { max-width: 1120px; padding: 0 20px 96px; }
 
-  /* 반·주차·요약 패널 */
-  .att-panel { display: flex; flex-direction: column; gap: 14px; padding: 16px; }
-
-  .cell-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -2px; padding: 0 2px; }
+  .cell-tabs { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 0 20px; border-bottom: 1px solid var(--r-line); }
   .cell-tabs::-webkit-scrollbar { display: none; }
-  .cell-tab {
-    flex: none; min-height: 40px; padding: 8px 15px; border-radius: 99px; border: 0;
-    background: var(--r-sunken); color: var(--r-muted); font-size: 14px; font-weight: 700;
-    white-space: nowrap; cursor: pointer; transition: background .2s, color .2s;
-  }
-  .cell-tab:hover { color: var(--r-ink); }
-  .cell-tab.active { background: var(--r-ink); color: #fff; }
-  .cell-tab.special { background: var(--r-note-soft); color: var(--r-note); }
-  .cell-tab.special.active { background: var(--r-note); color: #fff; }
+  .cell-tab { flex: none; height: 48px; padding: 0; border: 0; background: none; color: var(--r-muted); font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; box-shadow: none; }
+  .cell-tab.active { color: var(--r-accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--r-accent); }
 
-  .week-bar { display: flex; align-items: center; gap: 8px; background: var(--r-sunken); border-radius: 18px; padding: 6px; }
-  .week-bar button {
-    flex: none; width: 46px; height: 46px; border-radius: 14px; border: 0; cursor: pointer;
-    background: var(--r-card); color: var(--r-ink); display: grid; place-items: center;
-    box-shadow: inset 0 0 0 1px var(--r-line); transition: transform .12s var(--r-ease);
-  }
-  .week-bar button:active { transform: scale(.94); }
-  .week-bar .week-info { flex: 1; min-width: 0; text-align: center; font-size: 16px; font-weight: 800; letter-spacing: -.03em; line-height: 1.35; }
-  .week-bar .week-info .week-sub { display: block; font-size: 12px; color: var(--r-muted); font-weight: 600; letter-spacing: -.01em; }
-  .week-bar .week-info .today-mark { color: var(--r-accent-ink); font-weight: 700; }
-  .week-bar .term-tag {
-    display: inline-block; vertical-align: 2px; margin-left: 4px; font-size: 11px; font-weight: 700;
-    padding: 2px 7px; border-radius: 7px; background: var(--r-card); color: var(--r-ink2); letter-spacing: 0;
-  }
-  .week-bar .term-tag.h2 { background: var(--r-accent-soft); color: var(--r-accent-ink); }
-  .week-bar.historical { background: var(--r-note-soft); }
-  .week-bar.historical .term-tag { background: var(--r-card); color: var(--r-note); }
+  .week-bar { display: flex; align-items: center; margin: 10px -12px 0; }
+  .week-bar button { position: relative; z-index: 0; flex: none; width: 46px; height: 46px; border: 0; background: none; color: var(--r-ink); display: grid; place-items: center; cursor: pointer; }
+  .week-bar button:disabled { color: #C9D0D5; cursor: default; }
+  .week-bar button::before { content: ""; position: absolute; z-index: -1; inset: 3px; border-radius: 12px; background: var(--run-press); opacity: 0; transition: opacity .2s; }
+  .week-bar button.press::before { opacity: 1; transition-duration: .04s; }
+  .week-info { flex: 1; min-width: 0; text-align: center; font-size: 16px; font-weight: 600; line-height: 1.35; }
+  .week-sub { display: block; font-size: 12.5px; font-weight: 400; color: var(--r-muted); }
 
-  .summary { display: flex; flex-wrap: wrap; gap: 5px; }
-  .summary .stat {
-    display: inline-flex; align-items: baseline; gap: 4px; padding: 6px 9px; border-radius: 99px;
-    background: var(--r-sunken); color: var(--r-muted); font-size: 12.5px; font-weight: 700; white-space: nowrap;
-  }
-  .summary .stat-num { font-size: 15px; font-weight: 800; color: var(--r-ink); font-variant-numeric: tabular-nums; }
-  .summary .stat-num.ok { color: var(--r-accent-ink); }
-  .summary .stat-num.partial { color: var(--r-note); }
-  .summary .stat-num.miss { color: var(--r-warn-ink); }
-  .summary .stat-num.pending { color: var(--r-faint); }
+  .summary { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 12px 0 10px; border-bottom: 1px solid var(--r-line); font-size: 13px; color: var(--r-muted); }
+  .summary b { font-size: 15px; font-weight: 600; color: var(--r-ink); }
 
-  /* 학생 카드 */
-  .student-list { margin-top: 12px; display: grid; gap: 10px; align-items: start; }
-  .student { background: var(--r-card); border-radius: var(--r-radius); padding: 16px; min-width: 0; }
-  .student-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; min-width: 0; }
-  .student-head img.stu-photo { width: 44px !important; height: 44px !important; }
+  /* 학생 한 줄 */
+  .student { padding: 11px 0; border-bottom: 1px solid var(--r-line); min-width: 0; }
+  .student-head { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .student-head img.stu-photo { width: 42px !important; height: 42px !important; }
+  .r-body img.stu-photo { border-radius: 50% !important; }
   .stu-id { flex: 1; min-width: 0; }
-  .stu-line1 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .student-name { font-size: 17px; font-weight: 800; letter-spacing: -.03em; }
-  .stu-line2 { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 3px; }
-  .student-meta, .gender-pill, .hist-tag {
-    font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 7px; white-space: nowrap;
-  }
-  .student-meta { background: var(--r-sunken); color: var(--r-ink2); }
-  .gender-pill.male { background: #E6EEF8; color: #3D679E; }
-  .gender-pill.female { background: #FBE9EE; color: #B0466A; }
-  .hist-tag { background: var(--r-note-soft); color: var(--r-note); }
-  .cum-rate {
-    flex: none; align-self: flex-start; margin-top: 2px; font-size: 12.5px; font-weight: 800;
-    padding: 4px 9px; border-radius: 99px; font-variant-numeric: tabular-nums; white-space: nowrap;
-  }
-  .cum-rate.cum-ok  { background: var(--r-accent-soft); color: var(--r-accent-ink); }
-  .cum-rate.cum-mid { background: var(--r-note-soft); color: var(--r-note); }
-  .cum-rate.cum-low { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .stu-line1 { display: flex; align-items: center; gap: 5px; }
+  .student-name { font-size: 15.5px; font-weight: 600; white-space: nowrap; }
+  .stu-line1 .r-tag { background: var(--r-note-soft); color: var(--r-note); font-size: 11px; padding: 1px 5px; border-radius: 6px; white-space: nowrap; }
+  .stu-line2 { font-size: 12px; line-height: 1.4; color: var(--r-muted); white-space: nowrap; }
+  .stu-line2 .low { color: var(--r-warn-ink); }
 
-  /* 출석 상태 버튼 */
-  .status-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .status-btn {
-    min-height: 54px; border: 0; border-radius: 16px; cursor: pointer;
-    background: var(--r-sunken); color: var(--r-ink2); font-size: 16px; font-weight: 800;
-    transition: background .15s, color .15s, box-shadow .15s, transform .12s var(--r-ease);
-  }
-  .status-btn:active { transform: scale(.96); }
-  .student.selected .status-btn:not(.active) { color: var(--r-faint); }
+  .status-row { flex: none; display: flex; background: var(--r-sunken); border-radius: 12px; padding: 3px; }
+  .status-btn { position: relative; width: 47px; height: 40px; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--r-muted); font-size: 13.5px; font-weight: 500; cursor: pointer; transition: background-color .15s, color .15s, transform .18s ease-out; }
+  .status-btn::after { content: ""; position: absolute; inset: -8px 0; }
+  .status-btn.press { background: var(--run-press); transform: scale(.94); }
+  .status-btn.active { font-weight: 600; }
   .status-btn.active.full { background: var(--r-accent); color: #fff; }
-  .status-btn.active.partial { background: var(--r-note-soft); color: var(--r-note); box-shadow: inset 0 0 0 2px #E9C77E; }
-  .status-btn.active.absent { background: var(--r-warn-soft); color: var(--r-warn-ink); box-shadow: inset 0 0 0 2px #F3B4B6; }
+  .status-btn.active.partial { background: #BFDBE9; color: var(--r-ink); }
+  .status-btn.active.absent { background: var(--r-warn); color: #fff; }
+  .status-btn.go { animation: run-pick .28s ease-out; }
+  @keyframes run-pick { 0% { transform: scale(.92); } 55% { transform: scale(1.06); } 100% { transform: none; } }
 
-  /* 메모 */
-  .note-input {
-    display: none; margin-top: 10px; width: 100%; min-height: 54px; resize: vertical;
-    background: var(--r-sunken); color: var(--r-ink); border: 1.5px solid transparent; border-radius: 14px;
-    padding: 11px 13px; font-size: 14px; line-height: 1.5; transition: border-color .2s, background .2s;
-  }
+  .note-input { display: none; margin-top: 9px; width: 100%; min-height: 44px; resize: none; field-sizing: content; background: var(--r-sunken); color: var(--r-ink); border: 1px solid transparent; border-radius: 10px; padding: 9px 12px; font-size: 16px; line-height: 1.5; }
+  .note-input::placeholder { color: var(--r-faint); font-size: 14px; }
   .note-input:focus { outline: none; border-color: var(--r-accent); background: #fff; }
-  .note-input::placeholder { color: var(--r-faint); }
   .student.show-note .note-input { display: block; }
 
-  /* 저장 바 — 모바일은 하단 탭바 위, PC는 화면 아래 */
-  .save-bar { position: fixed; z-index: 45; left: 12px; right: 12px; bottom: calc(var(--r-tabs-h) + 18px + env(safe-area-inset-bottom)); }
-  .save-bar .inner {
-    display: flex; gap: 6px; max-width: 560px; margin: 0 auto; padding: 6px; border-radius: 20px;
-    background: rgba(255,255,255,.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 10px 30px -10px rgba(24,32,27,.28), inset 0 0 0 1px var(--r-line);
-  }
-  .save-bar button {
-    min-height: 48px; border: 0; border-radius: 15px; font-size: 15px; font-weight: 800; cursor: pointer;
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    transition: transform .12s var(--r-ease);
-  }
-  .save-bar button:active { transform: scale(.97); }
-  .save-bar button.save { flex: 1; background: var(--r-accent); color: #fff; }
-  .save-bar button.cancel { flex: 0 0 92px; background: var(--r-sunken); color: var(--r-ink2); }
+  .save-bar { position: fixed; z-index: 35; left: 0; right: 0; bottom: calc(var(--r-tabs-h) + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--r-line); }
+  .save-bar .inner { display: flex; gap: 8px; max-width: 1120px; margin: 0 auto; padding: 9px 20px; }
+  .save-bar .save { flex: 1; } .save-bar .cancel { flex: none; padding: 0 14px; }
 
-  .toast {
-    position: fixed; z-index: 70; left: 50%; bottom: calc(var(--r-tabs-h) + 88px + env(safe-area-inset-bottom));
-    transform: translateX(-50%) translateY(8px); max-width: calc(100% - 32px); width: max-content;
-    background: var(--r-ink); color: #fff; padding: 11px 18px; border-radius: 14px;
-    font-size: 14px; font-weight: 700; text-align: center; box-shadow: var(--r-shadow);
-    opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s var(--r-ease);
-  }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast { position: fixed; z-index: 70; left: 50%; bottom: calc(var(--r-tabs-h) + 80px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(8px); max-width: calc(100% - 32px); width: max-content; background: var(--r-ink); color: #fff; padding: 11px 16px; border-radius: 12px; font-size: 14px; font-weight: 500; text-align: center; word-break: keep-all; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s var(--r-ease); }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
 
-  .no-class { grid-column: 1 / -1; text-align: center; padding: 36px 20px; color: var(--r-muted); background: var(--r-card); border-radius: var(--r-radius); line-height: 1.6; }
-  .no-class b { display: block; color: var(--r-ink); font-size: 16px; margin-bottom: 2px; }
-  .no-class .r-btn { margin-top: 16px; }
+  .no-class { padding: 28px 0; color: var(--r-muted); line-height: 1.6; } .no-class b { display: block; color: var(--r-ink); font-size: 16px; font-weight: 600; } .no-class .r-btn { margin-top: 16px; }
 
-  @media (min-width: 700px) {
-    .student-list { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
-  }
+  @media (max-width: 359px) { .student-head { gap: 9px; } .student-head img.stu-photo { width: 36px !important; height: 36px !important; } .status-btn { width: 42px; font-size: 13px; } .stu-line2 .sx { display: none; } .stu-line1 .r-tag { padding: 1px 4px; font-size: 10px; } .stu-line1 { gap: 3px; } .student-name { font-size: 15px; } }
   @media (min-width: 880px) {
-    .att-main { padding-bottom: 100px; }
-    .att-panel {
-      display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-areas: "tabs week" "sum week";
-      gap: 12px 24px; align-items: center; padding: 18px 20px;
-    }
-    .cell-tabs { grid-area: tabs; }
-    .week-bar { grid-area: week; }
-    .summary { grid-area: sum; }
-    .save-bar { bottom: calc(18px + env(safe-area-inset-bottom)); }
-    .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
+    main.r-wrap { padding-bottom: 110px; }
+    .week-bar { width: 340px; } .student-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; align-items: start; } .no-class { grid-column: 1 / -1; }
+    .save-bar { bottom: 0; } .save-bar .inner { justify-content: flex-end; padding: 12px 20px; } .save-bar .save { flex: none; width: 260px; } .toast { bottom: 92px; } .status-btn { width: 58px; }
   }
+  @media (prefers-reduced-motion: reduce) { .status-btn.go { animation: none; } }
 </style>
 </head>
 <body class="r-body">
@@ -162,7 +88,7 @@
 <div id="gate-root">
   <div class="r-gate">
     <div class="r-gate-card">
-      <span class="r-lane" aria-hidden="true"></span>
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
       <h1>출석 입력</h1>
       <p class="r-gate-sub">접근 코드와 이름을 넣으면 반 출석표가 열려요.</p>
       <div class="r-field">
@@ -182,33 +108,26 @@
 <!-- 메인 -->
 <div id="app-root" style="display:none">
   <div data-r-nav></div>
-  <main class="r-wrap att-main">
-    <div class="r-hello att-hello">
-      <div class="r-hello-sub"><span id="my-name">…</span> <span id="my-cell-badge"></span></div>
-      <h1>출석 입력</h1>
+  <div class="run-hero"><div class="run-hero-in">
+    <h1 id="att-title">출석</h1>
+    <p id="att-sub"></p>
+    <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/run/raise.png"><img src="assets/run/raise.webp" width="308" height="380" alt=""></picture>
+  </div></div>
+  <main class="r-wrap">
+    <div class="cell-tabs" id="cell-tabs"></div>
+    <div class="week-bar">
+      <button type="button" class="run-tap" onclick="prevWeek()" aria-label="이전 주"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5L8 12L15 19"/></svg></button>
+      <div class="week-info"><span id="week-label">…</span><span class="week-sub" id="week-sub"></span></div>
+      <button type="button" class="run-tap" id="week-next" onclick="nextWeek()" aria-label="다음 주"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5L16 12L9 19"/></svg></button>
     </div>
-
-    <section class="r-tile att-panel">
-      <div class="cell-tabs" id="cell-tabs"></div>
-
-      <div class="week-bar">
-        <button type="button" onclick="prevWeek()" aria-label="이전 주"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
-        <div class="week-info">
-          <span id="week-label">…</span>
-          <span class="week-sub" id="week-sub"></span>
-        </div>
-        <button type="button" onclick="nextWeek()" aria-label="다음 주"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-      </div>
-
-      <div class="summary" id="summary"></div>
-    </section>
+    <div class="summary" id="summary"></div>
 
     <div class="student-list" id="student-list"></div>
 
     <div class="save-bar">
       <div class="inner">
-        <button type="button" class="cancel" onclick="resetAll()">초기화</button>
-        <button type="button" class="save" onclick="saveAttendance()">저장</button>
+        <button type="button" class="r-btn r-btn-ghost cancel" onclick="resetAll()">초기화</button>
+        <button type="button" class="r-btn save" id="save-btn" onclick="saveAttendance()">저장</button>
       </div>
     </div>
   </main>
@@ -217,7 +136,9 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/janggyeol.js"></script>
-<script src="assets/runners-nav.js?v=6"></script>
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=1"></script>
+<script src="assets/runners-nav.js?v=8"></script>
 <script>
 /* ============================================================
  * 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -232,13 +153,10 @@ const Photos = (function () {
   let _vers = new Map();
   function slug(name) { const b = new TextEncoder().encode(name); let h = ''; for (let i = 0; i < b.length; i++) h += b[i].toString(16).padStart(2, '0'); return h; }
   function publicUrl(name, ver) { let u = REST + '/object/public/' + BUCKET + '/' + slug(name) + '.jpg'; if (ver) u += '?v=' + encodeURIComponent(ver); return u; }
-  function defaultAvatar(gender) {
-    const isF = gender === '여'; const bg = isF ? '#FBE9EE' : '#E6EEF8'; const fg = isF ? '#E79AB0' : '#8DAAD3';
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="' + bg + '"/><circle cx="32" cy="25" r="11" fill="' + fg + '"/><path d="M13 58c0-11 8.5-18 19-18s19 7 19 18z" fill="' + fg + '"/></svg>';
-    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-  }
+  // 사진이 없으면 우리 그림 얼굴 (assets/run/faces.js)
+  function defaultAvatar(name) { return RunFaces.url(name, Object.values(CELL_STUDENTS).flat().map(n => [n, (STUDENT_INFO[n] || {}).s])); }
   function avatarImg(name, gender, size) {
-    size = size || 28; const def = defaultAvatar(gender); const ver = _vers.get(slug(name));
+    size = size || 28; const def = defaultAvatar(name); const ver = _vers.get(slug(name));
     const src = ver ? publicUrl(name, ver) : def; const nm = String(name).replace(/"/g, '&quot;');
     return '<img class="stu-photo" data-name="' + nm + '" data-gender="' + (gender || '') + '" src="' + src + '" data-def="' + def + '" ' +
       'onerror="this.onerror=null;this.src=this.dataset.def;" title="클릭하면 크게 보기" ' +
@@ -458,7 +376,7 @@ function cellRoster(cell) {
 const JANGGYEOL = new Set(window.RUNNERS_JANGGYEOL || []); // assets/janggyeol.js 한 곳에서 관리
 function specialTag(name) {
   if (!JANGGYEOL.has(name)) return '';
-  return '<span class="r-tag r-tag-warn" title="장기결석(장결) 케어 대상">장결</span>';
+  return '<span class="r-tag" title="장기결석(장결) 케어 대상">장결</span>';
 }
 
 /* =========================================================
@@ -542,7 +460,7 @@ function setStatus(name, status) {
   if (!ATTENDANCE[CURRENT_WEEK][name]) ATTENDANCE[CURRENT_WEEK][name] = {status:'', note:''};
   ATTENDANCE[CURRENT_WEEK][name].status = status;
   DIRTY.add(CURRENT_WEEK + '|' + name);
-  renderStudents();
+  paintStudent(name);
 }
 function setNote(name, note) {
   if (!ATTENDANCE[CURRENT_WEEK]) ATTENDANCE[CURRENT_WEEK] = {};
@@ -561,19 +479,11 @@ function renderWeek() {
   const sub = document.getElementById('week-sub');
   const isHistorical = HISTORICAL_WEEKS.includes(CURRENT_WEEK);
   const TERM4_START = '2026-09-06'; // 4학기(새 반편성) 시작 주
-  const termTag = isHistorical
-    ? '<span class="term-tag">1학기</span>'
-    : (CURRENT_WEEK >= TERM4_START ? '<span class="term-tag h2">4학기</span>' : '<span class="term-tag h2">3학기</span>');
-  label.innerHTML = fmtKor(d) + ' ' + termTag;
-  if (ymd(d) === thisSunday()) {
-    label.innerHTML = fmtKor(d) + ' <span class="today-mark">· 이번 주</span> ' + termTag;
-  }
+  const term = isHistorical ? '1학기' : CURRENT_WEEK >= TERM4_START ? '4학기' : '3학기';
   const diff = Math.round((d - getSundayOf(new Date())) / 86400000 / 7);
-  if (diff === 0) sub.textContent = '오늘 주차';
-  else if (diff < 0) sub.textContent = `${-diff}주 전`;
-  else sub.textContent = `${diff}주 후`;
-  // 주차 박스 색상
-  document.querySelector('.week-bar').classList.toggle('historical', isHistorical);
+  label.textContent = `${d.getMonth()+1}월 ${d.getDate()}일 주일`;
+  sub.textContent = (diff === 0 ? '이번 주' : diff < 0 ? `${-diff}주 전` : `${diff}주 후`) + ' · ' + term;
+  document.getElementById('week-next').disabled = diff >= 0;
   renderStudents();
 }
 
@@ -602,6 +512,20 @@ function cumulativeRate(name) {
   return { rate: Math.round(sum / total * 100), total };
 }
 
+// 화면에 보일 기록: 입력한 것 우선, 없으면 1학기 기록
+function shownRec(name) {
+  const rec = (ATTENDANCE[CURRENT_WEEK] || {})[name];
+  if (rec && rec.status) return { status: rec.status, note: rec.note || '', old: false };
+  const h = historicalRec(name, CURRENT_WEEK);
+  if (h) return { status: h.status, note: h.note, old: true };
+  return { status: '', note: (rec && rec.note) || '', old: false };
+}
+function studentSub(name, rec) {
+  const info = STUDENT_INFO[name] || {g:'?', s:'?'}, cum = cumulativeRate(name);
+  return `${info.g}학년<span class="sx"> · ${info.s}</span>` + (cum ? ` · <span class="${cum.rate < 50 ? 'low' : ''}" title="누적 출석률 (전체 ${cum.total}주)">${cum.rate}%</span>` : '');
+}
+const showNote = rec => !!rec.note || (!rec.old && (rec.status === 'absent' || rec.status === 'partial'));
+
 function renderStudents() {
   if (!MY || !MY.cell) return;
   if (!SELECTED_CELL) SELECTED_CELL = MY.cell;
@@ -611,55 +535,34 @@ function renderStudents() {
     if (ga !== gb) return gb - ga;
     return a.localeCompare(b, 'ko');
   });
-  const week = ATTENDANCE[CURRENT_WEEK] || {};
-  const isHistorical = HISTORICAL_WEEKS.includes(CURRENT_WEEK);
-  const list = document.getElementById('student-list');
-  list.innerHTML = sorted.map(name => {
-    const info = STUDENT_INFO[name] || {g:'?', s:'?'};
-    // 사용자 입력 우선, 없으면 historical
-    let rec = week[name];
-    let fromHistorical = false;
-    if (!rec || !rec.status) {
-      const h = historicalRec(name, CURRENT_WEEK);
-      if (h) { rec = h; fromHistorical = true; }
-    }
-    rec = rec || {status:'', note:''};
-    const gCls = info.s === '남' ? 'male' : 'female';
-    const cum = cumulativeRate(name);
-    let cumBadge = '';
-    if (cum) {
-      const cls = cum.rate >= 85 ? 'cum-ok' : cum.rate >= 50 ? 'cum-mid' : 'cum-low';
-      cumBadge = `<span class="cum-rate ${cls}" title="누적 출석률 (전체 ${cum.total}주)">누적 ${cum.rate}%</span>`;
-    }
-    const histTag = fromHistorical ? '<span class="hist-tag" title="1학기 기록">1학기 기록</span>' : '';
+  document.getElementById('att-title').textContent = SELECTED_CELL + ' 출석';
+  document.getElementById('att-sub').innerHTML = `${students.length}명<br>%는 누적 출석률`;
+  document.getElementById('student-list').innerHTML = sorted.map(name => {
+    const rec = shownRec(name), info = STUDENT_INFO[name] || {g:'?', s:'?'};
+    const btn = (st, t) => `<button type="button" class="status-btn run-tap ${st}${rec.status === st ? ' active' : ''}" aria-pressed="${rec.status === st}" onclick="setStatus('${name}','${st}')">${t}</button>`;
     return `
-      <div class="student ${rec.status ? 'selected' : ''} ${rec.note ? 'show-note' : ''}" data-name="${name}">
+      <div class="student${showNote(rec) ? ' show-note' : ''}" data-name="${name}">
         <div class="student-head">
-          ${Photos.avatarImg(name, info.s, 44)}
+          ${Photos.avatarImg(name, info.s, 42)}
           <div class="stu-id">
-            <div class="stu-line1"><span class="student-name">${escapeHtml(name)}</span>${specialTag(name, SELECTED_CELL)}</div>
-            <div class="stu-line2"><span class="gender-pill ${gCls}">${info.s}</span><span class="student-meta">${info.g}학년</span>${histTag}</div>
+            <div class="stu-line1"><span class="student-name">${escapeHtml(name)}</span>${specialTag(name)}</div>
+            <div class="stu-line2">${studentSub(name, rec)}</div>
           </div>
-          ${cumBadge}
+          <div class="status-row" role="group" aria-label="${escapeHtml(name)} 출석">${btn('full', '출석')}${btn('partial', '부분')}${btn('absent', '결석')}</div>
         </div>
-        <div class="status-row">
-          <button class="status-btn full ${rec.status==='full'?'active':''}" onclick="setStatus('${name}','full')">전참</button>
-          <button class="status-btn partial ${rec.status==='partial'?'active':''}" onclick="setStatus('${name}','partial')">부분</button>
-          <button class="status-btn absent ${rec.status==='absent'?'active':''}" onclick="setStatus('${name}','absent')">불참</button>
-        </div>
-        <textarea class="note-input" placeholder="결석 사유·메모 (선택)" oninput="setNote('${name}', this.value)">${escapeHtml(rec.note||'')}</textarea>
-        ${rec.status==='absent' || rec.status==='partial' ? '' : ''}
-      </div>
-    `;
+        <textarea class="note-input" rows="1" aria-label="${escapeHtml(name)} 메모" placeholder="결석 사유·메모 (선택)" oninput="setNote('${name}', this.value)">${escapeHtml(rec.note)}</textarea>
+      </div>`;
   }).join('');
-  // absent/partial 일 때 자동으로 메모 입력 노출
-  document.querySelectorAll('.student').forEach(el => {
-    const name = el.getAttribute('data-name');
-    const rec = week[name];
-    if (rec && (rec.status === 'absent' || rec.status === 'partial')) {
-      el.classList.add('show-note');
-    }
-  });
+  renderSummary();
+}
+// 한 학생 줄만 새로 칠한다
+function paintStudent(name) {
+  const el = [...document.querySelectorAll('.student')].find(x => x.getAttribute('data-name') === name);
+  if (!el) return renderStudents();
+  const rec = shownRec(name);
+  ['full', 'partial', 'absent'].forEach(st => { const b = el.querySelector('.status-btn.' + st); b.classList.toggle('active', rec.status === st); b.setAttribute('aria-pressed', rec.status === st); });
+  el.classList.toggle('show-note', showNote(rec));
+  el.querySelector('.stu-line2').innerHTML = studentSub(name, rec);
   renderSummary();
 }
 
@@ -673,8 +576,8 @@ function renderCellTabs() {
   tabs.innerHTML = sortedCells.map(c => {
     const isActive = c === SELECTED_CELL;
     const isMy = c === MY.cell;
-    const label = `${c}${isMy ? ' (내반)' : ''}`;
-    const cls = ['cell-tab'];
+    const label = `${c}${isMy ? ' 우리 반' : ''}`;
+    const cls = ['cell-tab', 'run-tap'];
     if (isActive) cls.push('active');
     if (isMy) cls.push('my-cell');
     return `<button class="${cls.join(' ')}" onclick="SELECTED_CELL='${c}';renderCellTabs();renderStudents();">${label}</button>`;
@@ -682,23 +585,16 @@ function renderCellTabs() {
 }
 
 function renderSummary() {
-  const students = cellRoster(SELECTED_CELL);
-  const week = ATTENDANCE[CURRENT_WEEK] || {};
-  let full=0, partial=0, absent=0, pending=0;
-  students.forEach(s => {
-    const st = (week[s]||{}).status;
-    if (st === 'full') full++;
-    else if (st === 'partial') partial++;
-    else if (st === 'absent') absent++;
-    else pending++;
-  });
-  document.getElementById('summary').innerHTML = `
-    <span class="stat">전체 <span class="stat-num">${students.length}</span></span>
-    <span class="stat">전참 <span class="stat-num ok">${full}</span></span>
-    <span class="stat">부분 <span class="stat-num partial">${partial}</span></span>
-    <span class="stat">불참 <span class="stat-num miss">${absent}</span></span>
-    ${pending > 0 ? `<span class="stat">미입력 <span class="stat-num pending">${pending}</span></span>` : ''}
-  `;
+  const students = cellRoster(SELECTED_CELL), n = { full: 0, partial: 0, absent: 0, '': 0 };
+  students.forEach(s => { n[shownRec(s).status]++; });
+  const left = n[''], old = HISTORICAL_WEEKS.includes(CURRENT_WEEK);
+  document.getElementById('summary').innerHTML = `<b>${old ? '1학기 기록' : !left ? '모두 골랐어요' : left + '명 남았어요'}</b><span>출석 ${n.full} · 부분 ${n.partial} · 결석 ${n.absent}</span>`;
+  renderSaveBtn();
+}
+// 아직 저장하지 않은 학생 수를 저장 버튼에 보여 준다
+function renderSaveBtn() {
+  const k = [...DIRTY].filter(key => { const i = key.indexOf('|'); return (ATTENDANCE[key.slice(0, i)] || {})[key.slice(i + 1)]; }).length;
+  document.getElementById('save-btn').textContent = k ? `${k}명 저장하기` : '저장';
 }
 
 async function saveAttendance() {
@@ -715,6 +611,7 @@ async function saveAttendance() {
   try {
     await Hub.saveAttendance(records);
     DIRTY.clear();
+    renderSaveBtn();
     showToast('저장했어요. 다른 선생님도 볼 수 있어요');
   } catch (e) {
     console.error(e);
@@ -748,11 +645,7 @@ async function showApp() {
   document.getElementById('gate-root').style.display = 'none';
   document.getElementById('app-root').style.display = '';
   if (window.RunnersNav) { RunnersNav.setUser({ name: MY.name, admin: !!MY.admin }); RunnersNav.onLogout = logout; }
-  document.getElementById('my-name').textContent = MY.name + ' 선생님';
   Hub.logAccess(MY.name, 'attendance');
-  if (MY.cell) {
-    document.getElementById('my-cell-badge').textContent = MY.cell + ' · ' + MY.role;
-  }
   if (!MY.cell || !CELL_STUDENTS[MY.cell]) {
     document.querySelector('.week-bar').style.display = 'none';
     document.getElementById('summary').style.display = 'none';
@@ -761,7 +654,7 @@ async function showApp() {
       <div class="no-class">
         <b>담당 반이 없어요</b>
         관리자·헬퍼 역할은 출석 입력 대상이 아니에요.<br>
-        <a class="r-btn r-btn-soft" href="dashboard.html">홈으로</a>
+        <a class="r-btn" href="attendance-overview.html">전체 출석현황 보기</a>
       </div>
     `;
     return;
