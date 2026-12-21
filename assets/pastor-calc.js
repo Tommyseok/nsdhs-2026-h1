@@ -25,7 +25,7 @@
   function cellEntered(att, cell, week) {
     var wk = att[week];
     if (!wk) return false;
-    for (var k in wk) if (wk[k] && wk[k].cell === cell) return true;
+    for (var k in wk) if (wk[k] && wk[k].status && wk[k].cell === cell) return true;
     return false;
   }
   function absentStreak(att, student, cell, weeks) {

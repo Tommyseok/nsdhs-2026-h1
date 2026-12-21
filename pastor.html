@@ -293,6 +293,7 @@ function boot() {
   if (!me) { location.replace('dashboard.html?next=pastor.html'); return; }
   if (me.position !== '목사') { document.getElementById('deny-root').style.display = ''; return; }
   ME = me;
+  Vault.tryRestore().catch(() => {});
   document.getElementById('app-root').style.display = '';
   if (window.RunnersNav) { RunnersNav.setUser({ name: me.name, admin: !!me.admin }); RunnersNav.onLogout = () => { localStorage.removeItem('mock_teacher'); location.replace('dashboard.html'); }; }
   BASE = PastorCalc.baseSunday(new Date());
@@ -310,7 +311,7 @@ async function load() {
       get('student_notes?select=id,name,author,created_at,cipher,iv,active&active=eq.true&order=created_at.desc')
     ]);
     ATT = {};
-    att.forEach(r => { (ATT[r.week] = ATT[r.week] || {})[r.student] = { status: r.status, cell: r.cell }; });
+    att.forEach(r => { if (r.status) (ATT[r.week] = ATT[r.week] || {})[r.student] = { status: r.status, cell: r.cell }; });
     PRAYERS = prayers; NOTES = notes;
     CARE = PastorCalc.careList({ roster: STUDENTS, att: ATT, prayers: PRAYERS, notes: NOTES, base: BASE });
     ROWS = PastorCalc.cellRows({ roster: STUDENTS, att: ATT, base: BASE, care: CARE });
@@ -458,7 +459,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeKid(); });
 
-(async () => { try { await Vault.tryRestore(); } catch (e) {} boot(); })();
+boot();
 </script>
 </body>
 </html>
