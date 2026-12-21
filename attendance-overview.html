@@ -374,8 +374,16 @@ const Hub = (function () {
   async function loadAttendance() {
     const map = {};
     try {
-      const res = await fetch(REST + '/attendance?select=cell,week,student,status,note,teacher', { headers: H });
-      if (res.ok) (await res.json()).forEach(function (r) {
+      // 서버가 한 번에 1000줄까지만 보내므로 나눠서 끝까지 받는다
+      const rows = [];
+      for (let off = 0; off < 100000; off += 1000) {
+        const res = await fetch(REST + '/attendance?select=cell,week,student,status,note,teacher&order=week.asc,cell.asc,student.asc&limit=1000&offset=' + off, { headers: H });
+        if (!res.ok) break;
+        const part = await res.json();
+        rows.push.apply(rows, part);
+        if (part.length < 1000) break;
+      }
+      rows.forEach(function (r) {
         if (!map[r.week]) map[r.week] = {};
         map[r.week][r.student] = { status: r.status || '', note: r.note || '', cell: r.cell, teacher: r.teacher };
       });
