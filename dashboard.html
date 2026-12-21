@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="run">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,7 +12,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · Home</title>
+<meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=1">
+<link rel="preload" as="image" href="assets/run/pair.webp">
 <style>
   /* Home 전용 */
   .d-pv-h { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 6px; }
@@ -27,37 +30,6 @@
   .d-pv-h + .d-pv-row { border-top: 0; }
   .d-pv-row .c { width: 50px; font-weight: 800; flex: none; } .d-pv-row .n { width: 44px; font-weight: 700; font-variant-numeric: tabular-nums; flex: none; }
   .d-pv-row .ab { flex: 1; min-width: 0; color: var(--r-muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .d-bento { display: grid; grid-template-columns: 1fr; gap: 12px; }
-  .d-hero { background: var(--r-accent); color: #fff; overflow: hidden; padding: 22px; }
-  .d-hero::after { content: ""; position: absolute; right: -30px; top: 0; bottom: 0; width: 58%; pointer-events: none;
-    background: repeating-linear-gradient(90deg, transparent 0 30px, rgba(255,255,255,.16) 30px 33px);
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%); mask-image: linear-gradient(90deg, transparent, #000 40%); }
-  .d-hero > * { position: relative; z-index: 1; }
-  .d-hero .lbl { font-size: 13px; font-weight: 700; opacity: .88; }
-  .d-hero .big { font-size: 34px; font-weight: 800; margin: 4px 0 0; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-  .d-hero .big small { font-size: 16px; font-weight: 700; opacity: .85; letter-spacing: -.02em; }
-  .d-prog { height: 8px; border-radius: 99px; background: rgba(255,255,255,.25); margin: 12px 0 14px; overflow: hidden; }
-  .d-prog i { display: block; height: 100%; width: 0; background: #fff; border-radius: 99px; transition: width .9s var(--r-ease); }
-  .d-hero p { margin: 0 0 16px; font-size: 14px; opacity: .92; }
-  .d-hero-btn { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: var(--r-accent-ink); font-weight: 800; padding: 12px 18px; border-radius: 14px; transition: transform .2s var(--r-ease); }
-  .d-hero-btn:active { transform: scale(.97); }
-  .d-hero.done { background: var(--r-ink); }
-  .d-hero.done .d-hero-btn { color: var(--r-ink); }
-
-  .d-minis { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .d-mini { display: flex; flex-direction: column; gap: 8px; min-height: 128px; }
-  .d-mini .ico { width: 40px; height: 40px; border-radius: 13px; background: var(--r-accent-soft); color: var(--r-accent-ink); display: grid; place-items: center; }
-  .d-mini b { font-size: 15px; margin-top: 4px; }
-  .d-mini .sub { font-size: 13px; color: var(--r-muted); line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  .d-mini .r-badge { position: absolute; top: 16px; right: 16px; }
-
-  .d-notices { display: grid; gap: 10px; margin-bottom: 12px; }
-  .d-notice { background: var(--r-note-soft); border-radius: 18px; padding: 14px 16px; }
-  .d-notice-h { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
-  .d-notice-h b { font-size: 15px; }
-  .d-notice-h span { font-size: 12px; color: var(--r-note); font-weight: 700; }
-  .d-notice-body { font-size: 14px; color: var(--r-ink2); margin-top: 4px; white-space: pre-wrap; }
-
   .d-sum { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--r-muted); margin: 10px 0 2px; }
   .d-sum b { color: var(--r-ink); font-weight: 700; }
   .d-alert { background: var(--r-warn-soft); color: var(--r-warn-ink); border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 600; margin-top: 10px; line-height: 1.6; }
@@ -91,14 +63,54 @@
   .d-lesson-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   .d-lesson-btns .r-btn { padding: 9px 14px; font-size: 13px; }
 
+  /* ---- 새 테마 Home ---- */
+  main.r-wrap { padding: 0; max-width: none; }
+  .h-hero { position: relative; height: 248px; background: var(--run-sky); overflow: hidden; }
+  .h-hero-in { position: relative; height: 100%; max-width: 1120px; margin: 0 auto; padding: 20px 20px 0; }
+  .h-hero h1 { position: relative; z-index: 1; font-size: 25px; font-weight: 700; line-height: 1.3; letter-spacing: -.035em; margin: 0; }
+  .h-hero p { position: relative; z-index: 1; margin: 5px 0 0; font-size: 13px; color: var(--r-muted); }
+  .h-hero img { position: absolute; right: 17px; bottom: 18px; width: min(57.2vw, 223px); height: auto; }
+
+  .d-notices { max-width: 1120px; margin: 0 auto; }
+  .d-notice { display: flex; gap: 14px; padding: 16px 20px; border-bottom: 1px solid var(--r-line); font-size: 13.5px; line-height: 1.55; }
+  .d-notice em { flex: none; font-style: normal; font-size: 13px; font-weight: 600; color: var(--r-accent); }
+  .d-notice b { font-size: 14px; font-weight: 600; } .d-notice span { font-size: 12px; color: var(--r-muted); white-space: nowrap; }
+  .d-notice-body { color: var(--r-ink2); white-space: pre-wrap; }
+
+  .h-grid { max-width: 1120px; margin: 0 auto; }
+  .h-n { display: flex; align-items: baseline; gap: 7px; font-variant-numeric: tabular-nums; }
+  .h-n b { font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: -.03em; } .h-n span { font-size: 15px; font-weight: 500; color: var(--r-muted); }
+  .h-n em { margin-left: auto; font-style: normal; font-size: 13px; color: var(--r-muted); }
+  .h-lane { position: relative; height: 62px; --p: 0; --x: calc((100% - 56px) * var(--p)); }
+  .h-lane::before, .h-lane::after { content: ""; position: absolute; left: 0; bottom: 6px; height: 4px; border-radius: 4px; background: var(--r-line); width: 100%; }
+  .h-lane::after { background: var(--r-accent); width: calc(var(--x) + 18px); transition: width .9s var(--r-ease); }
+  .h-lane picture { position: absolute; z-index: 1; bottom: 8px; left: var(--x); width: 33px; height: 51px; transition: left .9s var(--r-ease); }
+  .h-lane picture img { display: block; width: 100%; height: 100%; }
+  .h-lane svg { position: absolute; right: 0; bottom: 8px; }
+  .h-att .r-btn { margin-top: 14px; }
+
+  .h-week { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
+  .run-it { display: flex; align-items: center; gap: 12px; min-height: 60px; min-width: 0; }
+  .run-it > span:last-child { min-width: 0; }
+  .run-it b { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.4; }
+  .run-it .sub { font-size: 12.5px; line-height: 1.4; color: var(--r-muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; word-break: break-all; }
+  .run-it .sub.need { color: var(--r-warn-ink); font-weight: 600; }
+
+  .d-stu .nm, .d-pr-h b { font-weight: 600; } .d-pct { font-weight: 600; } .d-bars i { width: 6px; height: 18px; }
+  .d-bars i.a { background: var(--r-warn); box-shadow: none; opacity: .75; }
+  .d-lesson-title { font-size: 16px; font-weight: 700; } .d-lesson-label { font-weight: 500; }
+  .d-pv-av { font-weight: 600; } .d-pv-row .c, .d-pv-row .n { font-weight: 600; } .d-pv-more { font-weight: 500; }
+  .d-alert { font-weight: 500; }
+  .d-pr { display: flex; gap: 12px; align-items: flex-start; } .d-pr-main { flex: 1; min-width: 0; }
+  .d-pv-kid .stu-photo { pointer-events: none; }
+  .r-body img.stu-photo { border-radius: 50% !important; }
+
   @media (min-width: 880px) {
-    .d-bento { grid-template-columns: repeat(12, 1fr); }
-    .d-hero { grid-column: span 7; padding: 26px; }
-    .d-minis { grid-column: span 5; }
-    .d-cls { grid-column: span 7; grid-row: span 2; }
-    .d-sch, .d-bd, .d-lesson { grid-column: span 5; }
-    .d-pray { grid-column: span 7; }
-    .d-hero .big { font-size: 40px; }
+    .r-foot { max-width: 1120px; margin: 0 auto; }
+    .h-hero { height: 236px; } .h-hero h1 { font-size: 32px; } .h-hero-in { padding-top: 34px; } .h-hero img { width: 268px; right: 60px; bottom: 14px; }
+    .h-grid { display: grid; grid-template-columns: 7fr 5fr; column-gap: 48px; grid-template-rows: auto auto auto auto 1fr; align-items: start; }
+    .h-att, .d-cls, .d-pray { grid-column: 1; } .h-wk, .d-sch, .d-bd, .d-lesson { grid-column: 2; }
+    .h-att, .h-wk { grid-row: 1; } .d-cls { grid-row: 2 / span 3; } .d-sch { grid-row: 2; } .d-bd { grid-row: 3; } .d-lesson { grid-row: 4; } .d-pray { grid-row: 5; }
   }
 </style>
 </head>
@@ -108,7 +120,7 @@
 <div id="gate-root">
   <div class="r-gate">
     <div class="r-gate-card">
-      <span class="r-lane" aria-hidden="true"></span>
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
       <h1>내수동 고등부 교사</h1>
       <p class="r-gate-sub">접근 코드와 이름을 넣으면 내 반 화면이 열려요.</p>
       <div class="r-field">
@@ -132,22 +144,26 @@
 <div id="app-root" style="display:none">
   <div data-r-nav></div>
   <main class="r-wrap">
-    <div class="r-hello">
-      <div class="r-hello-sub" id="hello-sub"></div>
+    <div class="h-hero"><div class="h-hero-in">
       <h1 id="hello-title"></h1>
-    </div>
+      <p id="hello-sub"></p>
+      <img src="assets/run/pair.webp" width="694" height="504" alt="">
+    </div></div>
 
     <div class="d-notices" id="notices-area"></div>
 
-    <div class="d-bento">
-      <section class="r-tile d-hero" id="hero"></section>
+    <div class="h-grid">
+      <section class="r-tile h-att" id="hero"></section>
 
-      <div class="d-minis">
-        <a class="r-tile d-mini" href="prayer.html"><span id="mini-pray-badge"></span><span class="ico" data-ic="pray"></span><b>학생상황·기도</b><span class="sub" id="mini-pray">불러오는 중</span></a>
-        <a class="r-tile d-mini" href="lessons.html"><span class="ico" data-ic="book"></span><b>공과공부</b><span class="sub" id="mini-lesson">불러오는 중</span></a>
-        <a class="r-tile d-mini" href="worship-duty.html"><span class="ico" data-ic="church"></span><b>예배위원</b><span class="sub" id="mini-duty">불러오는 중</span></a>
-        <a class="r-tile d-mini" href="students.html"><span class="ico" data-ic="users"></span><b>학생 정보</b><span class="sub" id="mini-stu"></span></a>
-      </div>
+      <section class="r-tile h-wk">
+        <h2 class="r-tile-h">이번 주</h2>
+        <div class="h-week">
+          <a class="run-it" href="prayer.html"><span data-run-ic="heart"></span><span><b>학생상황·기도</b><span class="sub" id="mini-pray">불러오는 중</span></span></a>
+          <a class="run-it" href="lessons.html"><span data-run-ic="book"></span><span><b>공과공부</b><span class="sub" id="mini-lesson">불러오는 중</span></span></a>
+          <a class="run-it" href="worship-duty.html"><span data-run-ic="flag"></span><span><b>예배위원</b><span class="sub" id="mini-duty">불러오는 중</span></span></a>
+          <a class="run-it" href="students.html"><span data-run-ic="shoe"></span><span><b>학생 정보</b><span class="sub" id="mini-stu"></span></span></a>
+        </div>
+      </section>
 
       <section class="r-tile d-cls">
         <h2 class="r-tile-h"><span id="my-class-title">우리 반</span><small>최근 6주</small><a class="r-more" href="attendance.html">출석 입력</a></h2>
@@ -181,7 +197,8 @@
 
 <script src="assets/pastor-calc.js?v=1"></script>
 <script src="assets/janggyeol.js"></script>
-<script src="assets/runners-nav.js?v=6"></script>
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/runners-nav.js?v=7"></script>
 <script>
 /* ============================================================
  * 0. 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -197,17 +214,20 @@ const Photos = (function () {
   // Storage 키는 영숫자만 허용(한글 불가) → 이름을 UTF-8 hex 로 인코딩
   function slug(name) { const b = new TextEncoder().encode(name); let h = ''; for (let i = 0; i < b.length; i++) h += b[i].toString(16).padStart(2, '0'); return h; }
   function publicUrl(name, ver) { let u = REST + '/object/public/' + BUCKET + '/' + slug(name) + '.jpg'; if (ver) u += '?v=' + encodeURIComponent(ver); return u; }
-  function defaultAvatar(gender) {
-    const isF = gender === '여'; const bg = isF ? '#FBE9EE' : '#E6EEF8'; const fg = isF ? '#E79AB0' : '#8DAAD3';
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="' + bg + '"/><circle cx="32" cy="25" r="11" fill="' + fg + '"/><path d="M13 58c0-11 8.5-18 19-18s19 7 19 18z" fill="' + fg + '"/></svg>';
-    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  // 사진이 없으면 우리 그림 얼굴(assets/run/faces). 명단 순서대로 하나씩 나눠 줘서 서로 겹치지 않는다
+  let _face = null;
+  function defaultAvatar(name) {
+    if (!_face) { _face = {}; const n = { f: 0, m: 0 }, max = { f: 56, m: 40 };
+      Object.values(CELL_STUDENTS).flat().forEach(s => { const g = s.gender === '여' ? 'f' : s.gender === '남' ? 'm' : ''; if (g) _face[s.name] = g + String(n[g]++ % max[g]).padStart(2, '0'); }); }
+    if (_face[name]) return 'assets/run/faces/' + _face[name] + '.webp';
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#E9EFF2"/><circle cx="32" cy="25" r="11" fill="#B4C1C9"/><path d="M13 58c0-11 8.5-18 19-18s19 7 19 18z" fill="#B4C1C9"/></svg>');
   }
   // 이름 옆 작은 원형 아바타. 사진 없으면 성별 디폴트. 클릭하면 라이트박스로 확대.
   function avatarImg(name, gender, size) {
-    size = size || 28; const def = defaultAvatar(gender); const ver = _vers.get(slug(name));
+    size = size || 28; const def = defaultAvatar(name); const ver = _vers.get(slug(name));
     const src = ver ? publicUrl(name, ver) : def; const nm = String(name).replace(/"/g, '&quot;');
     return '<img class="stu-photo" data-name="' + nm + '" data-gender="' + (gender || '') + '" src="' + src + '" data-def="' + def + '" ' +
-      'onerror="this.onerror=null;this.src=this.dataset.def;" title="클릭하면 크게 보기" ' +
+      'loading="lazy" decoding="async" onerror="this.onerror=null;this.src=this.dataset.def;" title="클릭하면 크게 보기" ' +
       'style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:#F2F4F1;vertical-align:middle;cursor:zoom-in;" alt="">';
   }
   function refresh() {
@@ -476,9 +496,10 @@ const BIRTHDAYS = {
   '정승빈':'06-03','김주하':'05-28','김채은':'03-10','유재희':'08-13','김강은':'12-11',
 };
 
-const STUDENT_TO_CELL = {};
+const STUDENT_TO_CELL = {}, STUDENT_GENDER = {};
+const facePhoto = (name, size) => Photos.avatarImg(name, STUDENT_GENDER[name], size || 40);
 Object.entries(CELL_STUDENTS).forEach(([cell, list]) => {
-  list.forEach(s => { STUDENT_TO_CELL[s.name] = cell; });
+  list.forEach(s => { STUDENT_TO_CELL[s.name] = cell; STUDENT_GENDER[s.name] = s.gender; });
 });
 
 /* ============================================================
@@ -630,14 +651,13 @@ function showApp() {
   document.getElementById('gate-root').style.display = 'none';
   document.getElementById('app-root').style.display = '';
   if (window.RunnersNav) { RunnersNav.setUser({ name: me.name, admin: !!me.admin }); RunnersNav.onLogout = logout; }
-  document.querySelectorAll('[data-ic]').forEach(el => { if (window.RunnersNav) el.innerHTML = RunnersNav.icon(el.getAttribute('data-ic'), 22); });
+  document.querySelectorAll('[data-run-ic]').forEach(el => { el.innerHTML = RunIcons.svg(el.getAttribute('data-run-ic'), 30); });
 
   // 인사
   const now = new Date();
   const wd = ['주일','월요일','화요일','수요일','목요일','금요일','토요일'][now.getDay()];
-  const roleText = me.cell ? me.cell + ' ' + (me.role || '') : (me.position || me.role || '');
-  document.getElementById('hello-sub').textContent = `${now.getMonth()+1}월 ${now.getDate()}일 ${wd} · ${me.name} 선생님` + (roleText ? ' · ' + roleText.trim() : '');
-  document.getElementById('hello-title').innerHTML = `오늘도 <em class="r-pill-em">${escapeHtml(me.cell || '고등부')}</em> 달려 볼까요`;
+  document.getElementById('hello-sub').textContent = `${now.getMonth()+1}월 ${now.getDate()}일 ${wd}`;
+  document.getElementById('hello-title').innerHTML = `오늘도 ${escapeHtml(me.cell || '고등부')}<br>달려 볼까요`;
   const myCount = me.cell ? (CELL_STUDENTS[me.cell] || []).length : Object.values(CELL_STUDENTS).reduce((n, a) => n + a.length, 0);
   document.getElementById('mini-stu').textContent = me.cell ? `${me.cell} ${myCount}명` : `전체 ${myCount}명`;
 
@@ -657,7 +677,7 @@ function showApp() {
   refreshFromSheet();
 }
 
-/* ===== 오늘 출석 (상단 초록 타일) ===== */
+/* ===== 주일 출석 입력 (달리는 학생이 입력한 만큼 앞으로 간다) ===== */
 function renderHero(me) {
   const root = document.getElementById('hero');
   const week = getRecentWeeks(1)[0];
@@ -671,23 +691,24 @@ function renderHero(me) {
     : Object.values(CELL_STUDENTS).flat().map(s => s.name);
   const total = names.length;
   const entered = names.filter(n => data[n] && data[n].status).length;
-  const pct = total ? Math.round(entered / total * 100) : 0;
   const done = total > 0 && entered >= total;
   const left = total - entered;
-  const msg = done ? '이번 주 입력을 마쳤어요.'
-    : entered === 0 ? '예배 끝나고 출석을 입력해 주세요.'
-    : `${left}명 남았어요.`;
-  const btn = me.cell
-    ? `<a class="d-hero-btn" href="attendance.html">${done ? '출석 다시 보기' : '출석 입력하기'} ${RunnersNav.icon('arrow', 18)}</a>`
-    : `<a class="d-hero-btn" href="attendance-overview.html">전체 출석현황 보기 ${RunnersNav.icon('arrow', 18)}</a>`;
-  root.className = 'r-tile d-hero' + (done ? ' done' : '');
-  root.innerHTML = `
-    <div class="lbl">${escapeHtml(me.cell || '고등부 전체')} · ${weekLabel} 출석</div>
-    <div class="big">${entered} <small>/ ${total}명 입력</small></div>
-    <div class="d-prog"><i style="width:0"></i></div>
-    <p>${msg}</p>
-    ${btn}`;
-  requestAnimationFrame(() => { const bar = root.querySelector('.d-prog i'); if (bar) bar.style.width = Math.max(pct, 3) + '%'; });
+  const msg = done ? '입력을 마쳤어요' : `${left}명 남았어요`;
+  if (!root.firstElementChild) {   // 그림이 처음부터 다시 돌지 않도록 틀은 한 번만 그린다
+    root.innerHTML = `
+      <h2 class="r-tile-h">주일 출석 입력 <small></small>${me.cell ? '<a class="r-more" href="attendance-overview.html">전체 현황</a>' : ''}</h2>
+      <div class="h-n"><b></b><span></span><em></em></div>
+      <div class="h-lane"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/run/runner.png"><img src="assets/run/runner.webp" width="162" height="252" alt=""></picture><svg width="18" height="38" viewBox="0 0 18 38" aria-hidden="true"><path d="M2 37V3" stroke="#17171A" stroke-width="1.7" stroke-linecap="round"/><path d="M2 3L17 9L2 15Z" fill="#E0483E" stroke="#17171A" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+      <a class="r-btn r-btn-block"></a>`;
+  }
+  root.querySelector('small').textContent = `${me.cell || '고등부 전체'} · ${weekLabel}`;
+  root.querySelector('.h-n b').textContent = entered;
+  root.querySelector('.h-n span').textContent = `/ ${total}명`;
+  root.querySelector('.h-n em').textContent = msg;
+  const btn = root.querySelector('.r-btn');
+  btn.href = me.cell ? 'attendance.html' : 'attendance-overview.html';
+  btn.textContent = !me.cell ? '전체 출석현황 보기' : done ? '출석 다시 보기' : '출석 입력하기';
+  requestAnimationFrame(() => root.querySelector('.h-lane').style.setProperty('--p', total ? entered / total : 0));
 }
 
 async function refreshFromSheet() {
@@ -740,10 +761,10 @@ function renderNotices() {
   root.innerHTML = sorted.map(n => {
     const date = String(n['등록일']||'').substring(0,10);
     return `
-      <div class="d-notice">
-        <div class="d-notice-h"><span>공지</span><b>${escapeHtml(n['제목']||'')}</b><span>${escapeHtml(n['작성자']||'')} · ${escapeHtml(date.substring(5))}</span></div>
+      <div class="d-notice"><em>공지</em><div>
+        <b>${escapeHtml(n['제목']||'')}</b> <span>${escapeHtml(n['작성자']||'')} · ${escapeHtml(date.substring(5).replace('-', '/'))}</span>
         ${n['내용'] ? `<div class="d-notice-body">${escapeHtml(n['내용'])}</div>` : ''}
-      </div>
+      </div></div>
     `;
   }).join('');
 }
@@ -841,7 +862,7 @@ function renderBirthdays(me) {
     const teacherText = t ? (isG3 ? `담임 ${t.homeroom}` : `${t.homeroom}${t.sub ? '·' + t.sub : ''}`) : '';
     return `
       <div class="r-row">
-        <span class="r-face" style="${mine ? 'background:var(--r-accent-soft);color:var(--r-accent-ink)' : ''}">${escapeHtml(b.name.charAt(0))}</span>
+        ${facePhoto(b.name)}
         <div class="r-row-main">
           <div class="r-row-t">${escapeHtml(b.name)} <span class="r-row-s">${escapeHtml(b.cell || '')}${mine ? ' · 우리 반' : ''}</span></div>
           <div class="r-row-s">${b.m}월 ${b.d}일${teacherText ? ' · ' + escapeHtml(teacherText) : ''}</div>
@@ -894,8 +915,8 @@ async function loadDutyPreview() {
   } catch (e) { console.warn(e); }
   const me = window.CURRENT_ME || {};
   const mine = me.cell && me.cell === cls;
-  el.textContent = `${md} ${cls} 차례 · ${row && row.confirmed ? '인원 확정' : '인원 미정'}`;
-  if (mine && !(row && row.confirmed)) el.innerHTML = `${escapeHtml(md)} 우리 반 차례 · <span style="color:var(--r-warn-ink);font-weight:700">인원 정하기</span>`;
+  el.textContent = `${md} ${cls} · ${row && row.confirmed ? '인원 확정' : '인원 미정'}`;
+  if (mine && !(row && row.confirmed)) { el.textContent = `${md} 우리 반 인원 정하기`; el.classList.add('need'); }
 }
 
 /* ===== 공과공부 (이번 주만 미리보기 — 전체 목록/수정은 lessons.html) ===== */
@@ -975,8 +996,7 @@ function renderPrayers() {
   // Home 작은 타일: 최근 7일 건수
   const weekAgo = new Date(); weekAgo.setHours(0,0,0,0); weekAgo.setDate(weekAgo.getDate() - 7);
   const recent = items.filter(p => p.date && new Date(p.date + 'T00:00:00') >= weekAgo).length;
-  document.getElementById('mini-pray').textContent = items.length ? `최근 7일 ${recent}건 · 전체 ${items.length}건` : '아직 공유된 내용 없음';
-  document.getElementById('mini-pray-badge').innerHTML = recent ? `<span class="r-badge">${recent}</span>` : '';
+  document.getElementById('mini-pray').textContent = recent ? `최근 7일 ${recent}건` : items.length ? `전체 ${items.length}건` : '아직 없음';
 
   if (items.length === 0) {
     list.innerHTML = '<div class="r-empty">함께 볼 학생상황·기도제목이 아직 없어요.</div>';
@@ -988,14 +1008,14 @@ function renderPrayers() {
     const d = new Date(p.date + 'T00:00:00');
     const dateStr = isNaN(d) ? '' : `${d.getMonth()+1}/${d.getDate()}`;
     return `
-      <div class="d-pr" onclick="this.classList.toggle('open')">
-        <div class="d-pr-h">
+      <div class="d-pr" onclick="if(!event.target.closest('.stu-photo'))this.classList.toggle('open')">
+        ${facePhoto(p.student)}<div class="d-pr-main"><div class="d-pr-h">
           <b>${escapeHtml(p.student)}</b>
           ${p.urgent ? '<span class="r-tag r-tag-warn">긴급</span>' : ''}
           <span class="r-row-s">${escapeHtml(p.cell || '')}${p.teacher ? ' · ' + escapeHtml(p.teacher) + ' 선생님' : ''}</span>
           <span class="r-dd">${dateStr}</span>
         </div>
-        <div class="d-pr-t">${escapeHtml(p.text)}</div>
+        <div class="d-pr-t">${escapeHtml(p.text)}</div></div>
       </div>
     `;
   }).join('') + (remaining > 0
@@ -1046,7 +1066,7 @@ function renderPastorSummary(me) {
   const why = { urgent: ['r-tag-note', '긴급'], absent: ['r-tag-warn', '결석'], new: ['r-tag-ok', '새 소식'] };
   const sub = c => c.reason === 'absent' ? c.cell + ' · ' + c.weeks + '주째 결석' : c.reason === 'urgent' ? c.cell + ' · ' + (c.text || '긴급 기도') : c.cell + ' · 최근 2주 새 메모';
   const careHtml = care.length ? care.slice(0, 3).map(c => `
-      <a class="d-pv-kid" href="pastor.html"><span class="d-pv-av">${escapeHtml(c.name.slice(0, 1))}</span><span class="t"><b>${escapeHtml(c.name)}</b><span>${escapeHtml(sub(c))}</span></span><span class="r-tag ${why[c.reason][0]}">${why[c.reason][1]}</span></a>`).join('')
+      <a class="d-pv-kid" href="pastor.html">${facePhoto(c.name)}<span class="t"><b>${escapeHtml(c.name)}</b><span>${escapeHtml(sub(c))}</span></span><span class="r-tag ${why[c.reason][0]}">${why[c.reason][1]}</span></a>`).join('')
     : '<div class="r-empty" style="text-align:left;padding:4px 0 8px">오늘 따로 챙길 아이가 없어요</div>';
   const rowsHtml = rows.map(r => `
       <div class="d-pv-row"><span class="c">${escapeHtml(r.cell)}</span><span class="n">${r.entered ? r.present + '/' + r.total : '–'}</span><span class="ab">${escapeHtml(!r.entered ? '아직 입력 전' : (r.absent.length ? '결석 ' + r.absent.join(', ') : '모두 출석'))}</span><span class="r-tag ${r.entered ? 'r-tag-ok' : ''}">${r.entered ? '입력' : '미입력'}</span></div>`).join('');
@@ -1160,7 +1180,7 @@ function renderMyClass(me) {
 
   bodyEl.innerHTML = summaryHtml + `
     <div style="margin-top:6px">${rows || '<div class="r-empty">학생 명단이 없어요.</div>'}</div>
-    <div class="d-legend"><span><i style="background:var(--r-accent)"></i>출석</span><span><i style="background:var(--r-warn-soft);box-shadow:inset 0 0 0 1.5px #F3B4B6"></i>결석</span><span><i style="background:var(--r-line)"></i>기록 없음</span><span>오른쪽 숫자는 누적 출석률</span></div>
+    <div class="d-legend"><span><i style="background:var(--r-accent)"></i>출석</span><span><i style="background:var(--r-warn);opacity:.75"></i>결석</span><span><i style="background:var(--r-line)"></i>기록 없음</span><span>오른쪽 숫자는 누적 출석률</span></div>
     <div class="d-actions">
       <a class="r-btn r-btn-accent" href="attendance.html">출석 입력</a>
       <a class="r-btn r-btn-soft" href="prayer.html">학생상황·기도 추가</a>

@@ -87,6 +87,20 @@
   ];
   var ADMIN = ['admin.html', '관리자', 'key'];
 
+  /* ---- 새 테마(<html data-theme="run">)일 때만 쓰는 모양 ---- */
+  var RUN = document.documentElement.getAttribute('data-theme') === 'run' && !!window.RunIcons;
+  var RUN_LOGO = '<span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>';
+  var RUN_TAB = {
+    home: 'M4 11L12 4.5L20 11V20H14.5V14H9.5V20H4Z', check: 'M5 5H19V19H5ZM8.5 12L11 14.5L16 9.5',
+    users: 'M9 11A3.5 3.5 0 1 0 9 4A3.5 3.5 0 1 0 9 11M3 20Q3 14 9 14Q15 14 15 20M16 4.5Q19.5 5 19.5 8Q19.5 11 16 11M21 20Q21 15.5 17.5 14.5',
+    pray: 'M12 20Q4 15 4.5 9.5Q5 5 9 5Q11 5 12 7.5Q13 5 15 5Q19.5 5 19.5 9.5Q20 15 12 20Z', grid: 'M4 7H20M4 12H20M4 17H20'
+  };
+  var RUN_ICON = { 'pastor.html': 'podium', 'attendance.html': 'watch', 'prayer.html': 'heart', 'students.html': 'shoe', 'lessons.html': 'book', 'worship-duty.html': 'flag',
+    'council.html': 'whistle', 'meeting-2027.html': 'horn', 'menu.html': 'cup', '2027-1/lineup-studio.html': 'baton', 'lineup-studio.html': 'cal', 'term3.html': 'tent',
+    'teachers.html': 'bib', 'relations.html': 'link', 'attendance-overview.html': 'oval', 'photos.html': 'camera', 'outings.html': 'map', 'assignments.html': 'table', 'admin.html': 'key' };
+  function tabIc(k) { return RUN ? '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + RUN_TAB[k] + '"/></svg>' : ic(k); }
+  function menuIc(it) { return RUN ? RunIcons.svg(RUN_ICON[it[0]] || 'flag', 28) : '<span class="r-sq">' + ic(it[2]) + '</span>'; }
+
   var state = { disabled: {}, user: null, mount: null, tabsOnly: false };
 
   function readUser() {
@@ -122,22 +136,22 @@
 
     var top = state.tabsOnly ? '' :
       '<header class="r-top"><div class="r-wrap">' +
-        '<a class="r-brand" href="' + BASE + 'dashboard.html"><span class="r-lane"></span>Runners</a>' +
+        '<a class="r-brand" href="' + BASE + 'dashboard.html"' + (RUN ? ' aria-label="내수동 교회 고등부 경주자 RUNNERS, 홈으로">' + RUN_LOGO : '><span class="r-lane"></span>Runners') + '</a>' +
         '<nav class="r-topnav" aria-label="주요 메뉴">' +
           TABS.filter(function (t) { return !off(t); }).map(function (t) {
             return '<a href="' + href(t) + '"' + (on(t[0]) ? ' class="on" aria-current="page"' : '') + '>' + t[1] + '</a>';
           }).join('') +
           '<button type="button" data-r-open' + (tabOnMore ? ' class="on"' : '') + '>전체 메뉴</button>' +
         '</nav>' +
-        '<div class="r-me">' + (u ? '<span class="r-me-name">' + esc(u.name) + (isPastor() ? ' 목사님' : ' 선생님') + '</span>' : '') +
-          '<button type="button" class="r-avatar" data-r-open aria-label="전체 메뉴">' + (u ? esc(u.name.charAt(0)) : ic('grid', 18)) + '</button></div>' +
+        '<div class="r-me">' + (RUN ? (u ? '<button type="button" class="run-me" data-r-open aria-label="전체 메뉴">' + (isPastor() ? '목사님' : esc(u.name) + ' 쌤') + '</button>' : '') + '</div>' : (u ? '<span class="r-me-name">' + esc(u.name) + (isPastor() ? ' 목사님' : ' 선생님') + '</span>' : '') +
+          '<button type="button" class="r-avatar" data-r-open aria-label="전체 메뉴">' + (u ? esc(u.name.charAt(0)) : ic('grid', 18)) + '</button></div>') +
       '</div></header>';
 
     var tabs = '<nav class="r-tabs" aria-label="하단 메뉴">' +
       TABS.filter(function (t) { return !off(t); }).map(function (t) {
-        return '<a href="' + href(t) + '"' + (on(t[0]) ? ' class="on" aria-current="page"' : '') + '>' + ic(t[2]) + t[1] + '</a>';
+        return '<a href="' + href(t) + '"' + (on(t[0]) ? ' class="on" aria-current="page"' : '') + '>' + tabIc(t[2]) + t[1] + '</a>';
       }).join('') +
-      '<button type="button" data-r-open' + (tabOnMore ? ' class="on"' : '') + '>' + ic('grid') + '전체</button>' +
+      '<button type="button" data-r-open' + (tabOnMore ? ' class="on"' : '') + '>' + tabIc('grid') + '전체</button>' +
     '</nav>';
 
     var groups = GROUPS.map(function (g) {
@@ -145,11 +159,11 @@
       if (!items.length) return '';
       return '<div class="r-sheet-g">' + g.label + '</div><div class="r-sheet-grid">' +
         items.map(function (it) {
-          return '<a href="' + href(it) + '"' + (on(it[0]) ? ' class="on"' : '') + '><span class="r-sq">' + ic(it[2]) + '</span>' + it[1] + '</a>';
+          return '<a href="' + href(it) + '"' + (on(it[0]) ? ' class="on"' : '') + '>' + menuIc(it) + it[1] + '</a>';
         }).join('') + '</div>';
     }).join('');
     if (u && u.admin && !off(ADMIN)) {
-      groups += '<div class="r-sheet-g">관리</div><div class="r-sheet-grid"><a href="' + href(ADMIN) + '"' + (on(ADMIN[0]) ? ' class="on"' : '') + '><span class="r-sq">' + ic(ADMIN[2]) + '</span>' + ADMIN[1] + '</a></div>';
+      groups += '<div class="r-sheet-g">관리</div><div class="r-sheet-grid"><a href="' + href(ADMIN) + '"' + (on(ADMIN[0]) ? ' class="on"' : '') + '>' + menuIc(ADMIN) + ADMIN[1] + '</a></div>';
     }
     var sheet = '<div class="r-sheet-bg" data-r-close></div>' +
       '<div class="r-sheet" role="dialog" aria-modal="true" aria-label="전체 메뉴">' +
@@ -191,7 +205,7 @@
   var RIPPLE = '.r-btn, .r-chip, .r-tabs a, .r-tabs button, .r-sheet-grid a, a.r-tile, .d-hero-btn';
   var POP = 'button, .r-btn, .r-chip, [role="button"]';
   document.addEventListener('pointerdown', function (e) {
-    if (REDUCE || !e.target.closest) return;
+    if (REDUCE || RUN || !e.target.closest) return;
     var el = e.target.closest(RIPPLE); if (!el) return;
     var r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2;
     var s = document.createElement('span'); s.className = 'r-ripple';
@@ -199,7 +213,7 @@
     el.appendChild(s); setTimeout(function () { s.remove(); }, 600);
   }, { passive: true });
   document.addEventListener('click', function (e) {
-    if (REDUCE || !e.target.closest) return;
+    if (REDUCE || RUN || !e.target.closest) return;
     var el = e.target.closest(POP); if (!el || el.disabled) return;
     var sig = el.getAttribute('onclick');
     requestAnimationFrame(function () {
@@ -212,6 +226,26 @@
     });
   }, true);
 
+
+  /* ---- 새 테마의 누르는 반응: 누르는 동안 .press, 떼면 .go (이동은 늦추지 않는다) ---- */
+  if (RUN) (function () {
+    var TAP = '.run-it, .r-brand, .r-tabs a, .r-tabs button, .r-sheet-grid a, .r-btn, .r-chip, .r-more-btn';
+    var cur = null, t0 = 0;
+    function up(ok) {
+      var el = cur; cur = null; if (!el) return;
+      setTimeout(function () {
+        el.classList.remove('press'); if (!ok) return;
+        el.classList.add('go'); setTimeout(function () { el.classList.remove('go'); }, 400);
+      }, Math.max(0, 90 - (performance.now() - t0)));
+    }
+    document.addEventListener('pointerdown', function (e) {
+      var el = e.target.closest && e.target.closest(TAP); up(false); if (!el || el.disabled || e.button) return;
+      cur = el; t0 = performance.now(); el.classList.add('press');
+    }, { passive: true });
+    document.addEventListener('pointerup', function (e) { up(!!cur && cur.contains(e.target)); });
+    document.addEventListener('pointercancel', function () { up(false); });
+    window.addEventListener('pageshow', function () { document.querySelectorAll('.press,.go').forEach(function (x) { x.classList.remove('press', 'go'); }); });
+  })();
 
   function mount() {
     var m = document.querySelector('[data-r-nav]');
