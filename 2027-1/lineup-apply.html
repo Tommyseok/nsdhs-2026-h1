@@ -457,7 +457,7 @@ function renderClasses() {
       </div>`;
     }).join('');
     return `<div class="cls">
-      <span class="nm">${esc(c.nm)}</span><span class="cnt">재적 ${c.students.length}명</span>
+      <span class="nm">${esc(c.nm)}</span>${c.note ? `<span style="font-size:10.5px;color:#7c3aed;font-weight:700;background:#f3e8ff;border-radius:6px;padding:1px 6px;margin-left:2px">${esc(c.note)}</span> ` : ''}<span class="cnt">재적 ${c.students.length}명</span>
       <div class="stats">실출석 그룹 <b>${att}명</b> · 장결 케어 <b>${c.students.length - att}명</b> · 출석 80%+ <b>${hi}명</b></div>
       <div class="roster-chips">${chips}</div>
       <div class="pick">

@@ -244,7 +244,7 @@ function classCol(c) {
   const tchHtml = (c.teachers || []).map(t => `<span class="tch">👨‍🏫 ${esc(t)}</span>`).join('') || '<span class="tch" style="background:#f1f5f9;color:#94a3b8">미배치</span>';
   return `<div class="col">
     <div class="col-head">
-      <div class="nm">${esc(c.nm)} <span style="font-size:11px;color:var(--muted);font-weight:600">${st.total}명</span></div>
+      <div class="nm">${esc(c.nm)} ${c.note ? `<span style="font-size:10.5px;color:#7c3aed;font-weight:700;background:#f3e8ff;border-radius:6px;padding:1px 6px;margin-left:2px">${esc(c.note)}</span> ` : ''}<span style="font-size:11px;color:var(--muted);font-weight:600">${st.total}명</span></div>
       <div class="stats">출석 <b>${st.att}</b> · 장결 <b>${st.la}</b> · 80%+ <b>${st.hi}</b> · 남 <b>${st.boys}</b> · 학년 <b>${st.g[1] || 0}/${st.g[2] || 0}/${st.g[3] || 0}</b></div>
       <div class="tch-row">${tchHtml}</div>
     </div>
@@ -262,7 +262,7 @@ function renderBoard(data) {
   const ungrouped = [];
   for (const c of data.classes) { const fam = FAMILIES[c.nm]; if (fam) grouped[fam].push(c); else ungrouped.push(c); }
   let html = `<div class="famgroup-banner">
-    <div class="main">2027년 1학기 · 학년 혼합 <b>16개 반</b> + <b>특별반</b> + <b>장결반</b></div>
+    <div class="main">2027년 1학기 · 학년 혼합 <b>16개 반</b> + <b>특별반</b> + <b>새가족반</b>(1개월) + <b>장결반</b></div>
     <div class="sub">대가족 묶음은 아직 정하지 않았습니다</div>
   </div>`;
   for (const id of FAMILY_ORDER) {

@@ -320,7 +320,7 @@
     <div class="info-banner" id="info-banner"></div>
 
     <div class="famgroup-banner">
-      <div class="main">2027년 1학기 · 학년 혼합 <b>16개 반</b> + <b>특별반</b> + <b>장결반</b></div>
+      <div class="main">2027년 1학기 · 학년 혼합 <b>16개 반</b> + <b>특별반</b> + <b>새가족반</b>(1개월) + <b>장결반</b></div>
       <div class="sub">대가족 묶음은 아직 정하지 않았습니다</div>
     </div>
     <div class="board" id="board"></div>
@@ -1346,7 +1346,7 @@ function render() {
       ondragover="event.preventDefault();this.classList.add('droptarget')" ondragleave="this.classList.remove('droptarget')" ondrop="dropOn(event,'${esc(c.nm)}')">
       <div class="col-head" onclick="tapCol('${esc(c.nm)}')">
         <button class="col-del" onclick="event.stopPropagation();removeClass('${esc(c.nm)}')" title="빈 반 삭제">✕</button>
-        <div class="nm">${esc(c.nm)} <span style="font-size:11px;color:var(--muted);font-weight:600">${st.total}명</span><span class="move-here">여기로</span></div>
+        <div class="nm">${esc(c.nm)} ${c.note ? `<span style="font-size:10.5px;color:#7c3aed;font-weight:700;background:#f3e8ff;border-radius:6px;padding:1px 6px;margin-left:2px">${esc(c.note)}</span> ` : ''}<span style="font-size:11px;color:var(--muted);font-weight:600">${st.total}명</span><span class="move-here">여기로</span></div>
         <div class="stats">출석 <b>${st.att}</b> · 장결 <b>${st.la}</b> · 80%+ <b>${st.hi}</b> · 남 <b>${st.boys}</b> · 학년 <b>${st.g[1] || 0}/${st.g[2] || 0}/${st.g[3] || 0}</b></div>
         <div class="tch-row">${tchHtml}<button class="tch-add" onclick="event.stopPropagation();openTeacherPick('${esc(c.nm)}')">+ 교사</button></div>
         ${tchCards ? `<div class="tch-toggle" onclick="event.stopPropagation();toggleTchDetails('${esc(c.nm)}')">${tchExpanded ? '▾ 교사 상세 접기' : '▸ 교사 상세 보기'}</div>${tchExpanded ? `<div class="tch-details">${tchCards}</div>` : ''}` : ''}
