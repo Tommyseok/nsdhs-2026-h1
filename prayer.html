@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="run" data-page="prayer">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,11 +12,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · 학생상황·기도</title>
+<meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=3">
 <style>
   /* 학생상황·기도 전용 */
   .p-head { padding: 8px 0 14px; }
-  .p-head h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.04em; line-height: 1.3; }
+  .p-head h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.04em; line-height: 1.3; }
   .p-sub { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; color: var(--r-muted); font-weight: 600; }
   .p-sub .r-tag:empty { display: none; }
 
@@ -25,7 +27,7 @@
   .tab-bar::-webkit-scrollbar { display: none; }
   .tab-btn { flex: 1 0 auto; border: 0; background: none; padding: 10px 12px; border-radius: 12px; font-weight: 700; font-size: 14px; color: var(--r-muted); cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
   .tab-btn:hover { color: var(--r-ink); }
-  .tab-btn.active { background: var(--r-ink); color: #fff; }
+  .tab-btn.active { background: var(--r-accent); color: #fff; }
 
   /* 배치: 모바일 1단, PC 2단(입력 왼쪽 · 목록 오른쪽) */
   .p-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
@@ -35,7 +37,7 @@
   .new-prayer .r-tile-h { margin-bottom: 14px; }
   .type-row { display: flex; gap: 4px; background: var(--r-sunken); padding: 4px; border-radius: 14px; }
   .type-btn { flex: 1; border: 0; background: none; padding: 9px 8px; border-radius: 10px; font-weight: 700; font-size: 13.5px; color: var(--r-muted); cursor: pointer; transition: background .2s, color .2s; }
-  .type-btn.active { background: var(--r-card); color: var(--r-ink); box-shadow: 0 1px 3px rgba(24, 32, 27, .14); }
+  .type-btn.active { background: var(--r-card); color: var(--r-ink); box-shadow: 0 1px 3px rgba(23,23,26, .14); }
   .r-textarea { min-height: 96px; resize: vertical; line-height: 1.55; }
 
   .toggle-row { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--r-sunken); cursor: pointer; transition: background .2s; }
@@ -81,7 +83,7 @@
   .filter-bar::-webkit-scrollbar { display: none; }
   .filter-btn { font-size: 13px; font-weight: 700; padding: 7px 13px; border-radius: 99px; background: var(--r-card); color: var(--r-muted); white-space: nowrap; border: 0; cursor: pointer; transition: background .2s, color .2s; }
   .filter-btn:hover { color: var(--r-ink); }
-  .filter-btn.active { background: var(--r-ink); color: #fff; }
+  .filter-btn.active { background: var(--r-accent); color: #fff; }
 
   /* 학생별 모아보기 */
   .student-picker { background: var(--r-card); border-radius: var(--r-radius); padding: 16px; margin-bottom: 12px; }
@@ -104,12 +106,12 @@
   .student-grid .empty { grid-column: 1 / -1; }
 
   .picked-student { background: var(--r-card); border-radius: var(--r-radius); padding: 16px; margin-bottom: 4px; }
-  .picked-student .ps-name { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; letter-spacing: -.03em; }
+  .picked-student .ps-name { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; letter-spacing: -.03em; }
   .picked-student .ps-back { margin-left: auto; border: 0; background: var(--r-sunken); color: var(--r-ink2); padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
   .picked-student .ps-back:hover { color: var(--r-ink); }
   .picked-student .ps-att { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; font-size: 13px; color: var(--r-muted); font-weight: 600; }
   .picked-student .ps-att .ps-stat { background: var(--r-sunken); padding: 4px 10px; border-radius: 99px; }
-  .picked-student .ps-att .stat-num { font-weight: 800; color: var(--r-ink); font-variant-numeric: tabular-nums; }
+  .picked-student .ps-att .stat-num { font-weight: 700; color: var(--r-ink); font-variant-numeric: tabular-nums; }
 
   /* 기록 목록 */
   .timeline { display: flex; flex-direction: column; gap: 8px; }
@@ -118,8 +120,8 @@
   .timeline-group .cnt { font-weight: 600; color: var(--r-faint); }
   .timeline-item { min-width: 0; }
   .prayer-card { background: var(--r-card); border-radius: 18px; padding: 14px 16px; border: 1.5px solid transparent; }
-  .prayer-card.urgent { border-color: #F5C4C6; }
-  .prayer-card.teacher { background: #FFFDF7; }
+  .prayer-card.urgent { border-color: #EBC1BD; }
+  .prayer-card.teacher { background: #fff; }
   .prayer-card.editing { border-color: var(--r-accent); }
   .prayer-head { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
   .prayer-student { font-size: 15px; font-weight: 700; color: var(--r-ink); display: inline-flex; align-items: center; gap: 6px; }
@@ -141,7 +143,7 @@
   /* 알림 — 모바일 하단 탭바 위로 */
   .toast { position: fixed; left: 50%; bottom: calc(var(--r-tabs-h) + 22px + env(safe-area-inset-bottom)); transform: translate(-50%, 8px); z-index: 70;
     max-width: calc(100vw - 32px); background: var(--r-ink); color: #fff; padding: 11px 18px; border-radius: 14px; font-size: 14px; font-weight: 700;
-    box-shadow: 0 10px 30px -10px rgba(24, 32, 27, .4); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s var(--r-ease); text-align: center; }
+    box-shadow: 0 10px 30px -10px rgba(23,23,26, .4); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s var(--r-ease); text-align: center; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   .toast.pink { background: var(--r-warn); }
   .toast.orange { background: var(--r-note); }
@@ -155,6 +157,7 @@
     .toast { bottom: 28px; }
   }
 </style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
 </head>
 <body class="r-body">
 
@@ -162,7 +165,7 @@
 <div id="gate-root">
   <div class="r-gate">
     <div class="r-gate-card">
-      <span class="r-lane" aria-hidden="true"></span>
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
       <h1>학생상황·기도</h1>
       <p class="r-gate-sub">학생 상황과 기도제목을 적고 대가족과 함께 봐요.</p>
       <div class="r-field">
@@ -183,7 +186,8 @@
 <div id="app-root" style="display:none">
   <div data-r-nav></div>
   <main class="r-wrap">
-    <div class="p-head">
+    <div class="p-head has-pic">
+      <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/run/pray.png"><img src="assets/run/pray.webp" width="364" height="340" alt=""></picture>
       <h1>학생상황·기도</h1>
       <div class="p-sub">
         <span id="my-name">…</span>
@@ -281,7 +285,9 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/janggyeol.js"></script>
-<script src="assets/runners-nav.js?v=6"></script>
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=8"></script>
 <script>
 /* ============================================================
  * 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -302,7 +308,7 @@ const Photos = (function () {
     return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
   }
   function avatarImg(name, gender, size) {
-    size = size || 28; const def = defaultAvatar(gender); const ver = _vers.get(slug(name));
+    size = size || 28; const def = RunFaces.by(name, gender); const ver = _vers.get(slug(name));
     const src = ver ? publicUrl(name, ver) : def; const nm = String(name).replace(/"/g, '&quot;');
     return '<img class="stu-photo" data-name="' + nm + '" data-gender="' + (gender || '') + '" src="' + src + '" data-def="' + def + '" ' +
       'onerror="this.onerror=null;this.src=this.dataset.def;" title="클릭하면 크게 보기" ' +

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="run" data-page="relations">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -16,6 +16,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · 관계도</title>
 <link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=3">
 <style>
   /* ===== 관계도 전용 ===== */
   .rel-main { max-width: 1360px; }
@@ -34,7 +35,7 @@
   .term-bar .label { color: var(--r-muted); font-weight: 700; }
   .term-toggle { display: inline-flex; background: var(--r-sunken); border-radius: 12px; padding: 3px; gap: 2px; }
   .term-toggle button { background: transparent; color: var(--r-muted); border: 0; padding: 7px 12px; font-size: 13px; font-weight: 700; cursor: pointer; border-radius: 9px; white-space: nowrap; }
-  .term-toggle button.active { background: var(--r-card); color: var(--r-ink); box-shadow: 0 1px 4px rgba(24,32,27,.12); }
+  .term-toggle button.active { background: var(--r-card); color: var(--r-ink); box-shadow: 0 1px 4px rgba(23,23,26,.12); }
   .term-bar .back-link { margin-left: auto; color: var(--r-muted); font-size: 12.5px; font-weight: 700; padding: 6px 10px; border-radius: 10px; }
   .term-bar .back-link:hover { color: var(--r-ink); background: var(--r-sunken); }
 
@@ -47,7 +48,7 @@
   .ann-list { display: flex; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; scrollbar-width: none; scroll-snap-type: x mandatory; }
   .ann-list::-webkit-scrollbar { display: none; }
   .ann-card { flex-shrink: 0; background: var(--r-sunken); border-radius: 14px; padding: 10px 12px; min-width: 160px; max-width: 220px; cursor: pointer; transition: transform .16s var(--r-ease), background .2s; scroll-snap-align: start; position: relative; }
-  .ann-card:hover { background: #E9ECE8; }
+  .ann-card:hover { background: var(--run-press); }
   .ann-card:active { transform: scale(.97); }
   .ann-card.has-new::before { content: ''; position: absolute; top: 9px; right: 9px; width: 7px; height: 7px; background: var(--r-warn); border-radius: 50%; }
   .ann-card .ann-role { font-size: 11.5px; font-weight: 700; color: var(--r-muted); margin-bottom: 2px; display: flex; align-items: center; gap: 5px; }
@@ -58,7 +59,7 @@
   .ann-card .ann-empty { font-size: 12px; color: var(--r-faint); }
 
   /* 생일 알림 */
-  .bd-banner { background: #FBE9EE; border-radius: var(--r-radius-sm); padding: 10px 14px; margin-bottom: 10px; color: #9E3557; display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; font-size: 13px; }
+  .bd-banner { background: var(--r-sunken); border-radius: var(--r-radius-sm); padding: 10px 14px; margin-bottom: 10px; color: var(--r-ink2); display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; font-size: 13px; }
   .bd-banner:empty { display: none; }
   .rel-lock { margin: 0 0 14px; padding: 14px 16px; border-radius: var(--r-radius-sm); background: var(--r-sunken); }
   .rel-lock[hidden] { display: none; }
@@ -67,15 +68,15 @@
   .rel-lock-row .r-input { flex: 1; min-width: 0; background: #fff; }
   .rel-lock-err { font-size: 12.5px; font-weight: 600; color: var(--r-warn-ink); margin-top: 6px; }
   .rel-lock-err:empty { display: none; }
-  .bd-banner .bd-icon { display: inline-flex; color: #D6577F; }
-  .bd-banner .bd-title { font-weight: 800; }
+  .bd-banner .bd-icon { display: inline-flex; color: var(--r-accent); }
+  .bd-banner .bd-title { font-weight: 700; }
   .bd-banner .bd-list { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
   .bd-banner .bd-item { background: #fff; padding: 5px 10px; border-radius: 99px; cursor: pointer; white-space: nowrap; font-weight: 700; color: var(--r-ink); transition: transform .16s var(--r-ease); }
   .bd-banner .bd-item:active { transform: scale(.95); }
-  .bd-banner .bd-item .d-day { color: #D6577F; font-weight: 700; margin-left: 2px; font-size: 12px; }
-  .bd-banner .bd-item.today { background: #D6577F; color: #fff; }
+  .bd-banner .bd-item .d-day { color: var(--r-accent); font-weight: 700; margin-left: 2px; font-size: 12px; }
+  .bd-banner .bd-item.today { background: var(--r-accent); color: #fff; }
   .bd-banner .bd-item.today .d-day { color: #fff; }
-  .bd-banner .bd-empty { color: #B56B84; font-size: 12.5px; }
+  .bd-banner .bd-empty { color: var(--r-muted); font-size: 12.5px; }
 
   /* 도구: 검색·그룹화·필터 */
   .rel-tools { padding: 14px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px; }
@@ -85,7 +86,7 @@
   .chip-row::-webkit-scrollbar { display: none; }
   .chip { flex-shrink: 0; background: var(--r-sunken); color: var(--r-muted); border: 0; border-radius: 99px; padding: 8px 13px; font-size: 13px; font-weight: 700; cursor: pointer; user-select: none; white-space: nowrap; scroll-snap-align: start; }
   .chip:hover { color: var(--r-ink); }
-  .chip.active { background: var(--r-ink); color: #fff; }
+  .chip.active { background: var(--r-accent); color: #fff; }
   .chip-label { color: var(--r-muted); font-size: 12px; font-weight: 700; flex-shrink: 0; padding-right: 2px; }
   .grade-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   .grade-pill { background: var(--r-card); color: var(--r-faint); border: 1.5px solid var(--r-line); border-radius: 99px; padding: 5px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
@@ -98,14 +99,14 @@
   /* 본문 3단 */
   .rel-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr) 320px; gap: 10px; height: calc(100dvh - 92px); min-height: 560px; position: relative; margin-bottom: 10px; }
   aside.left, aside.right { background: var(--r-card); border-radius: var(--r-radius); overflow-y: auto; padding: 14px; min-height: 0; scrollbar-width: thin; }
-  aside.left h2, aside.right h2 { margin: 0 0 10px; font-size: 15px; font-weight: 800; }
+  aside.left h2, aside.right h2 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
   aside.left h2 { position: sticky; top: -14px; background: var(--r-card); z-index: 2; padding: 14px 0 6px; margin-top: -14px; }
   aside.right .empty { color: var(--r-muted); font-size: 13.5px; text-align: center; padding: 40px 12px; line-height: 1.6; }
   .index-tabs { display: flex; gap: 2px; margin-bottom: 10px; background: var(--r-sunken); padding: 3px; border-radius: 12px; }
   .index-tabs button { flex: 1; background: transparent; color: var(--r-muted); border: 0; padding: 7px 4px; font-size: 12.5px; font-weight: 700; border-radius: 9px; cursor: pointer; }
-  .index-tabs button.active { background: var(--r-card); color: var(--r-ink); box-shadow: 0 1px 4px rgba(24,32,27,.12); }
+  .index-tabs button.active { background: var(--r-card); color: var(--r-ink); box-shadow: 0 1px 4px rgba(23,23,26,.12); }
   .index-class { margin-bottom: 10px; }
-  .index-class-header { font-size: 12px; font-weight: 800; color: var(--r-ink2); padding: 6px 8px; background: var(--r-sunken); border-radius: 9px; display: flex; justify-content: space-between; gap: 6px; }
+  .index-class-header { font-size: 12px; font-weight: 700; color: var(--r-ink2); padding: 6px 8px; background: var(--r-sunken); border-radius: 9px; display: flex; justify-content: space-between; gap: 6px; }
   .index-class-header .count { color: var(--r-muted); font-weight: 600; font-size: 11.5px; flex: none; }
   .index-class-list { padding: 3px 0 4px; }
   .index-item { display: flex; align-items: center; gap: 6px; padding: 7px 8px; margin: 1px 0; border-radius: 9px; cursor: pointer; font-size: 13px; color: var(--r-ink); transition: background .15s; }
@@ -115,8 +116,8 @@
   .index-item .dot.square { border-radius: 2px; }
   .index-item .att-bar { width: 16px; height: 4px; border-radius: 2px; margin-left: 4px; flex-shrink: 0; }
   .index-item .meta { color: var(--r-faint); font-size: 11px; margin-left: auto; white-space: nowrap; }
-  .mk { display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 6px; line-height: 1.5; flex: none; }
-  .mk-bd { background: #FBE9EE; color: #C2456E; }
+  .mk { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 6px; line-height: 1.5; flex: none; }
+  .mk-bd { background: var(--r-sunken); color: var(--r-accent); }
   .mk-star { background: var(--r-note-soft); color: var(--r-note); }
   .mk-out { background: var(--r-sunken); color: var(--r-muted); }
   .mk-urgent { background: var(--r-warn-soft); color: var(--r-warn-ink); }
@@ -126,37 +127,37 @@
   .canvas-inner { position: relative; min-height: 100%; }
   .relations-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; transition: opacity .25s; }
   .relations-svg.hidden { opacity: 0; }
-  .group-block { background: rgba(242,244,241,.72); border-radius: 18px; padding: 12px; margin-bottom: 10px; position: relative; }
-  .group-title { font-size: 14px; font-weight: 800; color: var(--r-ink); margin: 0 0 10px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .group-block { background: rgba(255,255,255,.72); border-radius: 18px; padding: 12px; margin-bottom: 10px; position: relative; }
+  .group-title { font-size: 14px; font-weight: 700; color: var(--r-ink); margin: 0 0 10px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
   .group-title .count { background: var(--r-card); color: var(--r-muted); font-size: 11.5px; padding: 1px 8px; border-radius: 99px; font-weight: 700; }
   .group-title .sub { color: var(--r-muted); font-size: 12px; font-weight: 600; }
   .group-title .sub:empty { display: none; }
   .card-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-  .card { background: var(--r-card); border: 1.5px solid transparent; border-radius: 14px; padding: 9px 11px 9px 13px; min-width: 150px; cursor: pointer; position: relative; z-index: 2; touch-action: manipulation; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(24,32,27,.06); transition: transform .16s var(--r-ease), box-shadow .2s, border-color .2s, opacity .2s; }
+  .card { background: var(--r-card); border: 1.5px solid transparent; border-radius: 14px; padding: 9px 11px 9px 13px; min-width: 150px; cursor: pointer; position: relative; z-index: 2; touch-action: manipulation; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(23,23,26,.06); transition: transform .16s var(--r-ease), box-shadow .2s, border-color .2s, opacity .2s; }
   .card:active { transform: scale(.97); }
-  @media (hover: hover) { .card:hover { box-shadow: 0 8px 18px -10px rgba(24,32,27,.3); transform: translateY(-1px); } }
+  @media (hover: hover) { .card:hover { box-shadow: 0 8px 18px -10px rgba(23,23,26,.3); transform: translateY(-1px); } }
   .card.active { border-color: var(--r-accent); box-shadow: 0 0 0 3px var(--r-accent-soft); }
   .card.dimmed { opacity: .25; }
   .card .att-strip { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
-  .card .card-name { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; line-height: 1.3; }
+  .card .card-name { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; line-height: 1.3; }
   .card .card-name .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
   .card .card-name .dot.square { border-radius: 3px; }
   .card .card-meta { font-size: 11.5px; color: var(--r-muted); margin-top: 3px; line-height: 1.4; }
-  .card .card-school { font-size: 11px; color: #2F6FD6; margin-top: 1px; font-weight: 600; }
+  .card .card-school { font-size: 11px; color: var(--r-muted); margin-top: 1px; font-weight: 600; }
   .card .card-att { font-size: 11px; margin-top: 5px; display: flex; align-items: center; gap: 5px; }
-  .card .card-att .att-label { font-weight: 800; padding: 1px 7px; border-radius: 7px; }
+  .card .card-att .att-label { font-weight: 700; padding: 1px 7px; border-radius: 7px; }
   .card .card-att .att-raw { color: var(--r-faint); font-size: 11px; }
   .card .card-badges { order: 5; display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px; }
   .card .card-badges:empty { display: none; }
-  .badge-mini { font-size: 10.5px; padding: 1px 6px; border-radius: 6px; font-weight: 800; line-height: 1.5; }
+  .badge-mini { font-size: 10.5px; padding: 1px 6px; border-radius: 6px; font-weight: 700; line-height: 1.5; }
   .badge-mini.star { background: var(--r-note-soft); color: var(--r-note); }
   .badge-mini.absent { background: var(--r-sunken); color: var(--r-muted); }
-  .badge-mini.birthday { background: #FBE9EE; color: #C2456E; }
-  .badge-mini.visit { background: #E3F1FA; color: #1D78B5; }
-  .badge-mini.prayer { background: #E0F4F1; color: #0B7F72; }
-  .card.birthday-month { background: #FFF7FA; border-color: #F6CFDC; }
+  .badge-mini.birthday { background: var(--r-sunken); color: var(--r-accent); }
+  .badge-mini.visit { background: var(--r-sunken); color: var(--r-accent-ink); }
+  .badge-mini.prayer { background: var(--r-sunken); color: var(--r-accent-ink); }
+  .card.birthday-month { background: #fff; border-color: var(--r-line); }
   .card.birthday-month.active { border-color: var(--r-accent); }
-  .card.teacher { background: var(--r-card); border: 1.5px dashed #C9CFCA; }
+  .card.teacher { background: var(--r-card); border: 1.5px dashed #C6D0D5; }
   .card.teacher.active { border: 1.5px solid var(--r-accent); }
   .card.teacher .card-att, .card.teacher .att-strip { display: none; }
   .card-rel-icons { display: flex; gap: 3px; margin-top: 6px; }
@@ -164,46 +165,46 @@
   .card-rel-icons .ri { width: 7px; height: 7px; border-radius: 50%; }
 
   /* 긴급 기도제목 */
-  .prayer-block { background: #E0F4F1; }
-  .prayer-block .group-title { color: #0B6E63; }
-  .prayer-block .group-title .count { background: #0F9F8F; color: #fff; }
+  .prayer-block { background: var(--r-sunken); }
+  .prayer-block .group-title { color: var(--r-ink); }
+  .prayer-block .group-title .count { background: var(--r-accent); color: #fff; }
   .prayer-card { background: var(--r-card); border-radius: 14px; padding: 11px 13px; min-width: 200px; cursor: pointer; flex: 1 1 calc(33.333% - 6px); position: relative; z-index: 2; transition: transform .16s var(--r-ease), box-shadow .2s; }
   .prayer-card:active { transform: scale(.98); }
-  @media (hover: hover) { .prayer-card:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -12px rgba(15,159,143,.5); } }
+  @media (hover: hover) { .prayer-card:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -12px rgba(31,113,159,.5); } }
   .prayer-card.urgent::before { content: ''; position: absolute; top: 11px; right: 11px; width: 8px; height: 8px; background: var(--r-warn); border-radius: 50%; }
-  .prayer-card .pr-student { font-size: 12.5px; font-weight: 800; margin-bottom: 4px; display: flex; align-items: center; gap: 5px; }
+  .prayer-card .pr-student { font-size: 12.5px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 5px; }
   .prayer-card .pr-student .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
   .prayer-card .pr-student .pr-meta { color: var(--r-muted); font-weight: 600; font-size: 11.5px; margin-left: 2px; }
-  .prayer-card .pr-title { font-size: 14px; font-weight: 800; margin-bottom: 4px; line-height: 1.35; }
+  .prayer-card .pr-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; line-height: 1.35; }
   .prayer-card .pr-content { font-size: 12.5px; color: var(--r-ink2); line-height: 1.5; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  .prayer-card .pr-date { font-size: 11.5px; color: #0B7F72; margin-top: 6px; font-weight: 700; }
+  .prayer-card .pr-date { font-size: 11.5px; color: var(--r-accent-ink); margin-top: 6px; font-weight: 700; }
 
   /* 상세 패널 */
-  .detail-name { font-size: 22px; font-weight: 800; margin-bottom: 2px; letter-spacing: -.03em; }
+  .detail-name { font-size: 22px; font-weight: 700; margin-bottom: 2px; letter-spacing: -.03em; }
   .detail-meta { font-size: 13px; color: var(--r-muted); margin-bottom: 10px; }
   .detail-section { margin: 14px 0; }
-  .detail-section h3 { font-size: 12.5px; color: var(--r-muted); font-weight: 800; margin: 0 0 6px; }
+  .detail-section h3 { font-size: 12.5px; color: var(--r-muted); font-weight: 700; margin: 0 0 6px; }
   .detail-section .content { font-size: 13.5px; line-height: 1.65; color: var(--r-ink2); background: var(--r-sunken); border-radius: 12px; padding: 10px 12px; }
   .badge { display: inline-block; font-size: 11.5px; padding: 2px 8px; border-radius: 7px; margin: 0 3px 4px 0; font-weight: 700; background: var(--r-sunken); color: var(--r-ink2); }
   .badge.star { background: var(--r-note-soft); color: var(--r-note); }
   .badge.absent { background: var(--r-sunken); color: var(--r-muted); }
-  .badge.faith { background: #EDEBFB; color: #5B4BC4; }
-  .badge.bd { background: #FBE9EE; color: #C2456E; }
+  .badge.faith { background: var(--r-sunken); color: var(--r-ink2); }
+  .badge.bd { background: var(--r-sunken); color: var(--r-accent); }
   .rel-list { list-style: none; padding: 0; margin: 0; }
   .rel-list li { padding: 9px 11px; background: var(--r-sunken); border-radius: 11px; margin-bottom: 4px; font-size: 13px; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: background .15s, transform .16s var(--r-ease); }
-  .rel-list li:hover { background: #E9ECE8; }
+  .rel-list li:hover { background: var(--run-press); }
   .rel-list li:active { transform: scale(.98); }
   .rel-list li .rel-note { color: var(--r-muted); }
   .rel-list .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
   .rel-none { color: var(--r-faint); font-size: 12.5px; }
-  .pr-mini { background: #E0F4F1; border-radius: 11px; padding: 9px 11px; margin-bottom: 6px; font-size: 12.5px; cursor: pointer; }
-  .pr-mini .pr-mini-title { color: #0B6E63; font-weight: 800; margin-bottom: 3px; }
+  .pr-mini { background: var(--r-sunken); border-radius: 11px; padding: 9px 11px; margin-bottom: 6px; font-size: 12.5px; cursor: pointer; }
+  .pr-mini .pr-mini-title { color: var(--r-ink); font-weight: 700; margin-bottom: 3px; }
   .pr-mini .pr-mini-content { color: var(--r-ink2); line-height: 1.5; }
-  .pr-mini .pr-mini-meta { color: #0B7F72; font-size: 11.5px; margin-top: 4px; }
-  .visit-mini { background: #E3F1FA; border-radius: 11px; padding: 9px 11px; margin-bottom: 6px; font-size: 12.5px; }
-  .visit-mini .visit-mini-meta { color: #1D78B5; font-weight: 800; margin-bottom: 4px; }
+  .pr-mini .pr-mini-meta { color: var(--r-accent-ink); font-size: 11.5px; margin-top: 4px; }
+  .visit-mini { background: var(--r-sunken); border-radius: 11px; padding: 9px 11px; margin-bottom: 6px; font-size: 12.5px; }
+  .visit-mini .visit-mini-meta { color: var(--r-accent-ink); font-weight: 700; margin-bottom: 4px; }
   .visit-mini .visit-mini-content { color: var(--r-ink2); line-height: 1.55; }
-  .visit-mini .visit-mini-prayer { color: #9E3557; line-height: 1.5; margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(214,87,127,.35); }
+  .visit-mini .visit-mini-prayer { color: var(--r-ink2); line-height: 1.5; margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(203,61,51,.35); }
 
   /* 범례 */
   .rel-legend { background: var(--r-card); border-radius: var(--r-radius-sm); padding: 12px 16px; font-size: 12px; color: var(--r-muted); font-weight: 600; display: flex; gap: 8px 14px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -216,23 +217,23 @@
   /* 모바일 명단 서랍 */
   .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 82%; max-width: 330px; background: var(--r-card); z-index: 100; transform: translateX(-100%); transition: transform .3s var(--r-ease); overflow-y: auto; padding: 16px 14px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); display: none; border-radius: 0 24px 24px 0; }
   .drawer.open { transform: translateX(0); }
-  .drawer-head { margin: 0 0 12px; font-size: 18px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
-  .drawer-overlay { position: fixed; inset: 0; background: rgba(24,32,27,.35); z-index: 99; opacity: 0; pointer-events: none; transition: opacity .25s; display: none; }
+  .drawer-head { margin: 0 0 12px; font-size: 18px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+  .drawer-overlay { position: fixed; inset: 0; background: rgba(23,23,26,.35); z-index: 99; opacity: 0; pointer-events: none; transition: opacity .25s; display: none; }
   .drawer-overlay.open { opacity: 1; pointer-events: auto; }
 
   /* 모바일 상세 시트 */
-  .bottom-sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 86dvh; background: var(--r-card); border-radius: 26px 26px 0 0; z-index: 105; transform: translateY(105%); transition: transform .35s var(--r-ease); overflow-y: auto; padding: 0 18px; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); display: none; box-shadow: 0 -16px 40px -12px rgba(24,32,27,.3); }
+  .bottom-sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 86dvh; background: var(--r-card); border-radius: 26px 26px 0 0; z-index: 105; transform: translateY(105%); transition: transform .35s var(--r-ease); overflow-y: auto; padding: 0 18px; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); display: none; box-shadow: 0 -16px 40px -12px rgba(23,23,26,.3); }
   .bottom-sheet.open { transform: translateY(0); }
   .sheet-handle { width: 40px; height: 5px; background: var(--r-line); border-radius: 9px; margin: 10px auto 14px; }
   .sheet-close { position: absolute; right: 14px; top: 12px; background: var(--r-sunken); border: 0; color: var(--r-ink); width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; }
 
   /* 모달 (심방·공지·기도) */
-  .modal-overlay { position: fixed; inset: 0; background: rgba(24,32,27,.4); z-index: 150; opacity: 0; pointer-events: none; transition: opacity .25s; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(23,23,26,.4); z-index: 150; opacity: 0; pointer-events: none; transition: opacity .25s; display: flex; align-items: center; justify-content: center; padding: 24px; }
   .modal-overlay.open { opacity: 1; pointer-events: auto; }
-  .modal { background: var(--r-card); border-radius: 24px; max-width: 760px; width: 100%; max-height: 88dvh; overflow-y: auto; box-shadow: 0 30px 70px -20px rgba(24,32,27,.45); transform: translateY(16px) scale(.98); transition: transform .3s var(--r-ease); }
+  .modal { background: var(--r-card); border-radius: 24px; max-width: 760px; width: 100%; max-height: 88dvh; overflow-y: auto; box-shadow: 0 30px 70px -20px rgba(23,23,26,.45); transform: translateY(16px) scale(.98); transition: transform .3s var(--r-ease); }
   .modal-overlay.open .modal { transform: none; }
   .modal-header, .ann-bureau-header { position: sticky; top: 0; background: var(--r-card); padding: 18px 20px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; z-index: 2; border-bottom: 1px solid var(--r-line); }
-  .modal-header h2, .ann-bureau-header h2 { margin: 0; font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .modal-header h2, .ann-bureau-header h2 { margin: 0; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
   .ann-bureau-header h2::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--bureau-color, var(--r-accent)); flex: none; }
   .ann-bureau-header .sub { font-size: 12.5px; color: var(--r-muted); margin-top: 2px; }
   .modal .close { background: var(--r-sunken); border: 0; color: var(--r-ink); width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; flex: none; }
@@ -240,7 +241,7 @@
   .ann-item { background: var(--r-card); border: 1.5px solid var(--r-line); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; transition: border-color .25s, box-shadow .25s; }
   .ann-item.focus { border-color: var(--r-accent); box-shadow: 0 0 0 3px var(--r-accent-soft); }
   .ann-item-header { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
-  .ann-item-title { font-size: 15px; font-weight: 800; flex: 1; min-width: 120px; }
+  .ann-item-title { font-size: 15px; font-weight: 700; flex: 1; min-width: 120px; }
   .ann-item-date { font-size: 12px; color: var(--r-muted); background: var(--r-sunken); padding: 2px 8px; border-radius: 7px; font-weight: 600; }
   .ann-item-deadline { font-size: 12px; color: var(--r-note); background: var(--r-note-soft); padding: 2px 8px; border-radius: 7px; font-weight: 700; }
   .ann-item-deadline.urgent { color: var(--r-warn-ink); background: var(--r-warn-soft); }
@@ -257,19 +258,19 @@
   .ann-howto code { background: var(--r-card); padding: 1px 5px; border-radius: 5px; color: var(--r-accent-ink); font-family: ui-monospace, 'SF Mono', Consolas, monospace; font-size: 11.5px; word-break: break-all; }
   .visit-log { background: var(--r-card); border: 1.5px solid var(--r-line); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; }
   .visit-log-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--r-line); flex-wrap: wrap; }
-  .visit-pastor { font-weight: 800; font-size: 14.5px; }
+  .visit-pastor { font-weight: 700; font-size: 14.5px; }
   .visit-date { color: var(--r-muted); font-size: 12px; background: var(--r-sunken); padding: 2px 8px; border-radius: 7px; font-weight: 600; }
   .visit-students { color: var(--r-muted); font-size: 12px; margin-left: auto; }
   .visit-student-block { margin-bottom: 14px; }
   .visit-student-block:last-child { margin-bottom: 0; }
-  .visit-student-name { font-size: 14px; font-weight: 800; margin-bottom: 6px; cursor: pointer; display: inline-block; padding: 4px 11px; background: var(--r-accent-soft); color: var(--r-accent-ink); border-radius: 99px; transition: transform .16s var(--r-ease); }
+  .visit-student-name { font-size: 14px; font-weight: 700; margin-bottom: 6px; cursor: pointer; display: inline-block; padding: 4px 11px; background: var(--r-accent-soft); color: var(--r-accent-ink); border-radius: 99px; transition: transform .16s var(--r-ease); }
   .visit-student-name:active { transform: scale(.96); }
   .visit-content { font-size: 13px; line-height: 1.7; color: var(--r-ink2); margin-bottom: 8px; padding: 9px 12px; background: var(--r-sunken); border-radius: 12px; }
-  .visit-prayer { font-size: 13px; line-height: 1.65; color: #8A2E4C; padding: 9px 12px; background: #FBE9EE; border-radius: 12px; }
-  .visit-prayer strong { color: #C2456E; }
+  .visit-prayer { font-size: 13px; line-height: 1.65; color: var(--r-ink2); padding: 9px 12px; background: var(--r-sunken); border-radius: 12px; }
+  .visit-prayer strong { color: var(--r-accent); }
 
   /* 토스트 */
-  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px); background: var(--r-ink); color: #fff; padding: 11px 18px; border-radius: 16px; font-size: 13px; font-weight: 600; opacity: 0; transition: opacity .25s, transform .3s var(--r-ease); z-index: 200; pointer-events: none; box-shadow: 0 10px 30px -10px rgba(24,32,27,.5); max-width: calc(100vw - 32px); text-align: center; line-height: 1.5; }
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px); background: var(--r-ink); color: #fff; padding: 11px 18px; border-radius: 16px; font-size: 13px; font-weight: 600; opacity: 0; transition: opacity .25s, transform .3s var(--r-ease); z-index: 200; pointer-events: none; box-shadow: 0 10px 30px -10px rgba(23,23,26,.5); max-width: calc(100vw - 32px); text-align: center; line-height: 1.5; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   .fab { display: none; }
@@ -294,8 +295,8 @@
     .drawer, .drawer-overlay, .bottom-sheet { display: block; }
     .bottom-sheet { z-index: 105; }
     .toast { bottom: calc(var(--r-tabs-h) + env(safe-area-inset-bottom, 0px) + 24px); }
-    .fab { display: grid; place-items: center; position: fixed; right: 16px; bottom: calc(var(--r-tabs-h) + env(safe-area-inset-bottom, 0px) + 22px); background: var(--r-accent); color: #fff; border: 0; width: 48px; height: 48px; border-radius: 16px; font-size: 18px; font-weight: 800; box-shadow: 0 10px 24px -8px rgba(20,160,90,.6); cursor: pointer; z-index: 45; }
-    .fab.toggle-line-fab { right: 72px; background: var(--r-card); color: var(--r-accent-ink); box-shadow: 0 10px 24px -10px rgba(24,32,27,.35), inset 0 0 0 1.5px var(--r-accent-soft); }
+    .fab { display: grid; place-items: center; position: fixed; right: 16px; bottom: calc(var(--r-tabs-h) + env(safe-area-inset-bottom, 0px) + 22px); background: var(--r-accent); color: #fff; border: 0; width: 48px; height: 48px; border-radius: 16px; font-size: 18px; font-weight: 700; box-shadow: 0 10px 24px -8px rgba(31,113,159,.6); cursor: pointer; z-index: 45; }
+    .fab.toggle-line-fab { right: 72px; background: var(--r-card); color: var(--r-accent-ink); box-shadow: 0 10px 24px -10px rgba(23,23,26,.35), inset 0 0 0 1.5px var(--r-accent-soft); }
     .fab.toggle-line-fab.off { color: var(--r-faint); }
     .modal-overlay { padding: 12px; align-items: flex-end; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
     .modal { max-height: calc(100dvh - 40px); border-radius: 22px; }
@@ -317,6 +318,7 @@
   #gate-root { position: fixed; inset: 0; z-index: 9999; background: var(--r-bg); overflow-y: auto; }
   #gate-root.hidden { display: none !important; }
 </style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
 </head>
 <body class="r-body">
 
@@ -324,7 +326,7 @@
 <div id="gate-root">
   <div class="r-gate">
     <div class="r-gate-card">
-      <span class="r-lane" aria-hidden="true"></span>
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
       <h1>관계도</h1>
       <p class="r-gate-sub">교사·사역자만 볼 수 있어요. 접근 키를 넣어 주세요.</p>
       <div class="r-field">
@@ -339,7 +341,9 @@
 </div>
 
 <div data-r-nav></div>
-<script src="assets/runners-nav.js?v=6"></script>
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=8"></script>
 
 <script>
 const PRIVATE_KEY = 'runners2026@jesus';
@@ -438,20 +442,20 @@ function checkGate() {
     </div>
 
     <div class="grade-row">
-      <button class="grade-pill active" data-show="1"><span class="dot" style="background:#E3A008"></span>1학년</button>
-      <button class="grade-pill active" data-show="2"><span class="dot" style="background:#3F83F8"></span>2학년</button>
-      <button class="grade-pill active" data-show="3"><span class="dot" style="background:#0E9F7E"></span>3학년</button>
-      <button class="grade-pill active" data-show="T"><span class="dot" style="background:#9AA39D;border-radius:3px"></span>교사</button>
+      <button class="grade-pill active" data-show="1"><span class="dot" style="background:#A9CFE1"></span>1학년</button>
+      <button class="grade-pill active" data-show="2"><span class="dot" style="background:#5E9FC1"></span>2학년</button>
+      <button class="grade-pill active" data-show="3"><span class="dot" style="background:#1F719F"></span>3학년</button>
+      <button class="grade-pill active" data-show="T"><span class="dot" style="background:#8A979F;border-radius:3px"></span>교사</button>
       <button class="toggle-line active" id="toggle-line">관계선 표시</button>
     </div>
 
     <div class="grade-row" id="att-row">
       <span class="chip-label">출석률</span>
-      <button class="grade-pill active" data-att="1"><span class="dot" style="background:#14A05A"></span>매우 우수</button>
-      <button class="grade-pill active" data-att="2"><span class="dot" style="background:#8DBF2E"></span>양호</button>
-      <button class="grade-pill active" data-att="3"><span class="dot" style="background:#F0960E"></span>저조</button>
-      <button class="grade-pill active" data-att="4"><span class="dot" style="background:#E5484D"></span>장결</button>
-      <button class="grade-pill active" data-att="0"><span class="dot" style="background:#C3C9C4"></span>미상</button>
+      <button class="grade-pill active" data-att="1"><span class="dot" style="background:#1F719F"></span>매우 우수</button>
+      <button class="grade-pill active" data-att="2"><span class="dot" style="background:#8DB6CC"></span>양호</button>
+      <button class="grade-pill active" data-att="3"><span class="dot" style="background:#E3A49D"></span>저조</button>
+      <button class="grade-pill active" data-att="4"><span class="dot" style="background:#CB3D33"></span>장결</button>
+      <button class="grade-pill active" data-att="0"><span class="dot" style="background:#D3DCE0"></span>미상</button>
     </div>
   </section>
 
@@ -480,20 +484,20 @@ function checkGate() {
   </div>
 
   <div class="rel-legend">
-    <div class="legend-item"><span class="legend-shape" style="background:#E3A008"></span> 1학년</div>
-    <div class="legend-item"><span class="legend-shape" style="background:#3F83F8"></span> 2학년</div>
-    <div class="legend-item"><span class="legend-shape" style="background:#0E9F7E"></span> 3학년</div>
-    <div class="legend-item"><span class="legend-shape square" style="background:#9AA39D"></span> 교사</div>
-    <div class="legend-item"><span class="legend-shape square" style="background:#14A05A"></span> Lv1 매우 우수</div>
-    <div class="legend-item"><span class="legend-shape square" style="background:#8DBF2E"></span> Lv2 양호</div>
-    <div class="legend-item"><span class="legend-shape square" style="background:#F0960E"></span> Lv3 저조</div>
-    <div class="legend-item"><span class="legend-shape square" style="background:#E5484D"></span> Lv4 장결</div>
-    <div class="legend-item" style="color:#2F6FD6"><span class="legend-line" style="background:#2F6FD6"></span> 가족</div>
-    <div class="legend-item" style="color:#14A05A"><span class="legend-line" style="background:#14A05A"></span> 친한 관계</div>
-    <div class="legend-item" style="color:#E5484D"><span class="legend-line dashed"></span> 갈등·분리</div>
-    <div class="legend-item" style="color:#8B5CF6"><span class="legend-line dashed"></span> 담임·케어</div>
-    <div class="legend-item" style="color:#8E968F"><span class="legend-line dashed"></span> 같은 학교</div>
-    <div class="legend-item" style="color:#EA7A1C"><span class="legend-line dashed"></span> 동반 등교</div>
+    <div class="legend-item"><span class="legend-shape" style="background:#A9CFE1"></span> 1학년</div>
+    <div class="legend-item"><span class="legend-shape" style="background:#5E9FC1"></span> 2학년</div>
+    <div class="legend-item"><span class="legend-shape" style="background:#1F719F"></span> 3학년</div>
+    <div class="legend-item"><span class="legend-shape square" style="background:#8A979F"></span> 교사</div>
+    <div class="legend-item"><span class="legend-shape square" style="background:#1F719F"></span> Lv1 매우 우수</div>
+    <div class="legend-item"><span class="legend-shape square" style="background:#8DB6CC"></span> Lv2 양호</div>
+    <div class="legend-item"><span class="legend-shape square" style="background:#E3A49D"></span> Lv3 저조</div>
+    <div class="legend-item"><span class="legend-shape square" style="background:#CB3D33"></span> Lv4 장결</div>
+    <div class="legend-item" style="color:#17171A"><span class="legend-line" style="background:#17171A"></span> 가족</div>
+    <div class="legend-item" style="color:#1F719F"><span class="legend-line" style="background:#1F719F"></span> 친한 관계</div>
+    <div class="legend-item" style="color:#CB3D33"><span class="legend-line dashed"></span> 갈등·분리</div>
+    <div class="legend-item" style="color:#5E9FC1"><span class="legend-line dashed"></span> 담임·케어</div>
+    <div class="legend-item" style="color:#B4C1C9"><span class="legend-line dashed"></span> 같은 학교</div>
+    <div class="legend-item" style="color:#8A979F"><span class="legend-line dashed"></span> 동반 등교</div>
   </div>
 </main>
 
@@ -545,7 +549,7 @@ function checkGate() {
 
 <div class="modal-overlay" id="prayer-modal">
   <div class="modal">
-    <div class="ann-bureau-header" id="prayer-modal-header" style="--bureau-color:#0F9F8F">
+    <div class="ann-bureau-header" id="prayer-modal-header" style="--bureau-color:#1F719F">
       <div>
         <h2 id="prayer-modal-title">긴급 기도제목</h2>
         <div class="sub" id="prayer-modal-sub"></div>
@@ -577,18 +581,18 @@ const RelLock = (() => {
   return self;
 })();
 /* ===== 데이터 ===== */
-const GRADE_COLOR = { 1:'#E3A008', 2:'#3F83F8', 3:'#0E9F7E' };
-const TEACHER_COLOR = '#9AA39D';
-const ATT_COLOR = { 1:'#14A05A', 2:'#8DBF2E', 3:'#F0960E', 4:'#E5484D', 0:'#C3C9C4' };
-const ATT_INK = { 1:'#0B6B3B', 2:'#55780F', 3:'#A9620A', 4:'#B4232A', 0:'#6B746E' };
+const GRADE_COLOR = { 1:'#A9CFE1', 2:'#5E9FC1', 3:'#1F719F' };
+const TEACHER_COLOR = '#8A979F';
+const ATT_COLOR = { 1:'#1F719F', 2:'#8DB6CC', 3:'#E3A49D', 4:'#CB3D33', 0:'#D3DCE0' };
+const ATT_INK = { 1:'#1F719F', 2:'#3B7390', 3:'#A5453D', 4:'#B8332A', 0:'#7A828A' };
 const ATT_LABEL = { 1:'매우 우수', 2:'양호', 3:'저조', 4:'장결', 0:'미상' };
 const REL_STYLE = {
-  family:   { color:'#2F6FD6', width:2.5, dash:'',     label:'가족' },
-  friend:   { color:'#14A05A', width:2,   dash:'',     label:'친한 관계' },
-  conflict: { color:'#E5484D', width:2,   dash:'6,4',  label:'갈등·분리' },
-  care:     { color:'#8B5CF6', width:1.8, dash:'2,4',  label:'담임·케어' },
-  school:   { color:'#8E968F', width:1.2,   dash:'1,3',  label:'같은 학교' },
-  ride:     { color:'#EA7A1C', width:1.8, dash:'5,5',  label:'동반 등교' },
+  family:   { color:'#17171A', width:2.5, dash:'',     label:'가족' },
+  friend:   { color:'#1F719F', width:2,   dash:'',     label:'친한 관계' },
+  conflict: { color:'#CB3D33', width:2,   dash:'6,4',  label:'갈등·분리' },
+  care:     { color:'#5E9FC1', width:1.8, dash:'2,4',  label:'담임·케어' },
+  school:   { color:'#B4C1C9', width:1.2,   dash:'1,3',  label:'같은 학교' },
+  ride:     { color:'#8A979F', width:1.8, dash:'5,5',  label:'동반 등교' },
 };
 
 /* 출석률 등급화: rate 값 → 1~4 + 미상(0) */
@@ -848,9 +852,9 @@ const personById = {};
 function isTeacher(id) { return teachers.find(t => t.id === id); }
 function gradeKey(p) { if (!p) return 'X'; if (isTeacher(p.id)) return 'T'; return String(p.grade); }
 function personColor(p) {
-  if (!p) return '#C3C9C4';
+  if (!p) return '#D3DCE0';
   if (isTeacher(p.id)) return TEACHER_COLOR;
-  return GRADE_COLOR[p.grade] || '#9AA39D';
+  return GRADE_COLOR[p.grade] || '#8A979F';
 }
 function attRateText(p) {
   if (!p) return '';
@@ -1404,7 +1408,7 @@ sheetEl.addEventListener('touchend', () => {
   sheetStartY = null; sheetDeltaY = 0;
 });
 document.getElementById('fab-legend').addEventListener('click', () => {
-  toast('점: 노랑 1학년 · 파랑 2학년 · 청록 3학년 · 회색 교사 / 출석 막대: 초록 우수 · 연두 양호 · 주황 저조 · 빨강 장결 / 선: 가족 파랑 · 친함 초록 · 갈등 빨강 점선 · 케어 보라');
+  toast('점: 옅은 하늘 1학년 · 하늘 2학년 · 파랑 3학년 · 회색 교사 / 출석 막대: 파랑 우수 · 하늘 양호 · 옅은 빨강 저조 · 빨강 장결 / 선: 검정 가족 · 파랑 친함 · 빨강 갈등 · 하늘 케어 · 옅은 회색 같은 학교 · 회색 동반');
 });
 window.addEventListener('resize', () => requestAnimationFrame(drawRelations));
 document.getElementById('canvas-wrap').addEventListener('scroll', () => requestAnimationFrame(drawRelations));
@@ -1412,13 +1416,13 @@ document.getElementById('canvas-wrap').addEventListener('scroll', () => requestA
 /* ===== 공지 시스템 ===== */
 // 각 국 정의 (포지션·색상)
 const BUREAUS = [
-  { key:'pastor',    pos:'담당 목사',   name:'오신영', color:'#a855f7' },
-  { key:'deacon',    pos:'부장집사',    name:'안종범', color:'#0ea5e9' },
-  { key:'treasurer', pos:'총무',       name:'석준원', color:'#10b981' },
-  { key:'edu',       pos:'교육국',     name:'김광현', color:'#f59e0b' },
-  { key:'worship',   pos:'예배국',     name:'송진우', color:'#ec4899' },
-  { key:'media',     pos:'미디어국',   name:'오덕현', color:'#8b5cf6' },
-  { key:'pr',        pos:'홍보국',     name:'이유성', color:'#06b6d4' },
+  { key:'pastor',    pos:'담당 목사',   name:'오신영', color:'#1F719F' },
+  { key:'deacon',    pos:'부장집사',    name:'안종범', color:'#1F719F' },
+  { key:'treasurer', pos:'총무',       name:'석준원', color:'#1F719F' },
+  { key:'edu',       pos:'교육국',     name:'김광현', color:'#1F719F' },
+  { key:'worship',   pos:'예배국',     name:'송진우', color:'#1F719F' },
+  { key:'media',     pos:'미디어국',   name:'오덕현', color:'#1F719F' },
+  { key:'pr',        pos:'홍보국',     name:'이유성', color:'#1F719F' },
 ];
 
 // 공지 데이터 — 새 공지 추가는 이 배열 끝에 append
@@ -1543,7 +1547,7 @@ function howtoHTML() {
 function openAnnouncementHelp() {
   const header = document.getElementById('ann-modal-header');
   header.style.background = '';
-  header.style.setProperty('--bureau-color', '#14A05A');
+  header.style.setProperty('--bureau-color', '#1F719F');
   document.getElementById('ann-modal-title').textContent = '공지 도움말';
   document.getElementById('ann-modal-sub').textContent = '공지 추가·수정·공유 방법';
   document.getElementById('ann-modal-body').innerHTML = `
@@ -1636,7 +1640,7 @@ function openPrayerModal(prId, focus = true) {
     const p = personById[pr.student];
     const cls = p ? `${p.cls}반 ${p.grade}학년 ${p.gender||''}` : '';
     return `
-      <div class="ann-item" id="pr-${pr.id}" style="--bureau-color:#0F9F8F">
+      <div class="ann-item" id="pr-${pr.id}" style="--bureau-color:#1F719F">
         <div class="ann-item-header">
           <span class="ann-item-title">${pr.title}</span>
           <span class="ann-item-date">${pr.date}</span>

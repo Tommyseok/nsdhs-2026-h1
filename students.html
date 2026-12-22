@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="run" data-page="students">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,7 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · 학생 정보</title>
+<meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=3">
 <style>
   /* 학생 정보 전용 */
   .s-sub { font-size: 14px; color: var(--r-muted); font-weight: 600; margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -41,15 +43,15 @@
   .scard:active { opacity: .7; }
 
   /* 상세 패널 */
-  .ovl { position: fixed; inset: 0; background: rgba(24,32,27,.35); z-index: 200; display: none; }
+  .ovl { position: fixed; inset: 0; background: rgba(23,23,26,.35); z-index: 200; display: none; }
   .ovl.show { display: block; }
   .panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(540px, 100%); background: var(--r-bg); z-index: 201; transform: translateX(105%);
     transition: transform .3s var(--r-ease); overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
-  .panel.show { transform: none; box-shadow: -20px 0 50px -20px rgba(24,32,27,.3); }
+  .panel.show { transform: none; box-shadow: -20px 0 50px -20px rgba(23,23,26,.3); }
   .panel-head { background: var(--r-card); padding: 16px; display: flex; gap: 14px; align-items: center; position: sticky; top: 0; z-index: 5; box-shadow: 0 1px 0 var(--r-line); }
   .panel-head > span { flex: none; line-height: 0; }
   .panel-head img { width: 64px; height: 64px; border-radius: 20px; object-fit: cover; background: var(--r-sunken); cursor: zoom-in; }
-  .panel-head .nm { font-size: 20px; font-weight: 800; letter-spacing: -.03em; }
+  .panel-head .nm { font-size: 20px; font-weight: 700; letter-spacing: -.03em; }
   .panel-head .meta { font-size: 13px; color: var(--r-muted); margin-top: 3px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
   .panel-head .close { margin-left: auto; width: 38px; height: 38px; border-radius: 12px; border: 0; background: var(--r-sunken); color: var(--r-ink); display: grid; place-items: center; cursor: pointer; flex: none; align-self: flex-start; }
   .psec { margin: 12px 12px 0; background: var(--r-card); border-radius: var(--r-radius); padding: 18px; }
@@ -91,7 +93,7 @@
   .note:first-child { margin-top: 0; }
   .note .nt { display: inline-block; font-size: 11.5px; font-weight: 700; border-radius: 7px; padding: 1px 7px; margin-right: 6px; background: var(--r-card); color: var(--r-ink2); vertical-align: 1px; white-space: nowrap; }
   .note.alert { border-color: var(--r-warn); background: var(--r-warn-soft); } .note.alert .nt { color: var(--r-warn-ink); }
-  .note.health { border-color: var(--r-note); } .note.spirit { border-color: var(--r-accent); } .note.family { border-color: #8DAAD3; }
+  .note.health { border-color: var(--r-note); } .note.spirit { border-color: var(--r-accent); } .note.family { border-color: #8DB6CC; }
   .note .nm2 { font-size: 12px; color: var(--r-muted); margin-top: 4px; white-space: normal; }
   .note .del { float: right; background: none; border: 0; color: var(--r-faint); cursor: pointer; font-size: 12.5px; font-weight: 600; padding: 0 0 4px 8px; }
   .note .del:hover { color: var(--r-warn-ink); }
@@ -106,10 +108,10 @@
   #toast.show { transform: translateX(-50%); opacity: 1; }
 
   /* 사진 크게 보기 */
-  .photo-ovl { position: fixed; inset: 0; background: rgba(24,32,27,.82); z-index: 400; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; cursor: zoom-out; padding: 24px; }
+  .photo-ovl { position: fixed; inset: 0; background: rgba(23,23,26,.82); z-index: 400; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; cursor: zoom-out; padding: 24px; }
   .photo-ovl.show { display: flex; }
-  .photo-ovl img { max-width: min(86vw, 420px); max-height: 72vh; border-radius: 18px; border: 3px solid #fff; background: #F2F4F1; box-shadow: 0 20px 60px rgba(0,0,0,.45); object-fit: contain; }
-  .photo-ovl .cap { color: #fff; font-size: 19px; font-weight: 800; }
+  .photo-ovl img { max-width: min(86vw, 420px); max-height: 72vh; border-radius: 18px; border: 3px solid #fff; background: #E9EFF2; box-shadow: 0 20px 60px rgba(0,0,0,.45); object-fit: contain; }
+  .photo-ovl .cap { color: #fff; font-size: 19px; font-weight: 700; }
   .photo-ovl .hint { color: rgba(255,255,255,.7); font-size: 12.5px; margin-top: -8px; }
 
   @media (min-width: 880px) {
@@ -127,13 +129,14 @@
     .panel-head { padding: 18px 20px; }
   }
 </style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
 </head>
 <body class="r-body">
 
 <div id="gate-root">
   <div class="r-gate">
     <div class="r-gate-card">
-      <span class="r-lane" aria-hidden="true"></span>
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
       <h1>학생 정보</h1>
       <p class="r-gate-sub">교적부, 출석, 상황 메모를 보는 교사 전용 화면이에요.</p>
       <div class="r-field">
@@ -153,7 +156,8 @@
 <div id="app-root" style="display:none">
   <div data-r-nav></div>
   <main class="r-wrap">
-    <div class="r-hello">
+    <div class="r-hello has-pic">
+      <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/run/trio.png"><img src="assets/run/trio.webp" width="616" height="336" alt=""></picture>
       <h1>학생 정보</h1>
       <div class="s-sub"><span id="my-badge"></span><span class="r-tag" id="scope-badge"></span></div>
     </div>
@@ -194,7 +198,9 @@
 <div id="toast"></div>
 
 <script src="assets/janggyeol.js"></script>
-<script src="assets/runners-nav.js?v=6"></script>
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=8"></script>
 <script>
 /* ===== 공통 상수 ===== */
 const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
@@ -352,11 +358,11 @@ const Photos = (() => {
   function bigSrc(name) {
     const s = STUDENTS[name] || {};
     const ver = verMap.get(slug(name));
-    return ver ? publicUrl(name, ver) : defaultAvatar(s.s);
+    return ver ? publicUrl(name, ver) : RunFaces.by(name, s.s);
   }
   function img(name, cls) {
     const s = STUDENTS[name] || {};
-    return `<img class="${cls || ''}" src="${bigSrc(name)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${defaultAvatar(s.s)}'">`;
+    return `<img class="${cls || ''}" src="${bigSrc(name)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${RunFaces.by(name, s.s)}'">`;
   }
   return { load, img, bigSrc, defaultAvatar };
 })();
@@ -364,7 +370,7 @@ function openPhoto(name) {
   const s = STUDENTS[name] || {};
   const ovl = document.getElementById('photo-ovl');
   ovl.querySelector('img').src = Photos.bigSrc(name);
-  ovl.querySelector('img').onerror = function () { this.onerror = null; this.src = Photos.defaultAvatar(s.s); };
+  ovl.querySelector('img').onerror = function () { this.onerror = null; this.src = RunFaces.by(name, s.s); };
   ovl.querySelector('.cap').textContent = name;
   ovl.classList.add('show');
 }

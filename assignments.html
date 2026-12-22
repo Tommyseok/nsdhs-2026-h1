@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="run" data-page="assignments">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,9 +10,10 @@
 <meta name="apple-mobile-web-app-title" content="내수동 경주자 2026">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#F2F4F1">
+<meta name="theme-color" content="#EFF5F8">
 <title>Runners 2026 · 편성표 (공개용)</title>
 <link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=3">
 <style>
   /* ---------- 머리말 ---------- */
   .pg-head { padding: calc(18px + env(safe-area-inset-top)) 0 14px; }
@@ -20,7 +21,7 @@
   .pg-brand { display: flex; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 700; color: var(--r-muted); }
   .pg-brand .r-lane { width: 30px; height: 30px; }
   .print-btn { margin-left: auto; padding: 9px 14px; font-size: 13px; background: var(--r-card); }
-  .pg-head h1 { margin: 16px 0 6px; font-size: 26px; font-weight: 800; letter-spacing: -.04em; line-height: 1.3; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .pg-head h1 { margin: 16px 0 6px; font-size: 26px; font-weight: 700; letter-spacing: -.04em; line-height: 1.3; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
   .badge-public { font-size: 12px; padding: 3px 9px; border-radius: 9px; }
   .pg-sub { color: var(--r-muted); font-size: 14px; font-weight: 600; }
 
@@ -39,7 +40,7 @@
   .family-header { padding: 0 4px 14px; }
   .family-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
   .family-icon { display: none; }
-  .family-name { font-size: 21px; font-weight: 800; letter-spacing: -.035em; }
+  .family-name { font-size: 21px; font-weight: 700; letter-spacing: -.035em; }
   .family-meta { font-size: 13px; color: var(--r-muted); font-weight: 600; }
   .family-role-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 13.5px; }
   .role-label { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 7px; }
@@ -52,7 +53,7 @@
   .cell-grid { display: grid; gap: 10px; }
   .cell-card { background: var(--r-sunken); border-radius: 18px; padding: 14px; min-width: 0; }
   .cell-head { display: grid; gap: 6px; padding-bottom: 12px; }
-  .cell-name { font-size: 19px; font-weight: 800; letter-spacing: -.03em; display: flex; align-items: center; gap: 8px; }
+  .cell-name { font-size: 19px; font-weight: 700; letter-spacing: -.03em; display: flex; align-items: center; gap: 8px; }
   .cell-name .count { font-size: 12px; font-weight: 700; color: var(--r-muted); background: var(--r-card); padding: 2px 8px; border-radius: 99px; }
   .teacher-row { display: flex; align-items: center; gap: 8px; font-size: 14px; }
   .teacher-row .label { flex: none; min-width: 38px; text-align: center; font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 7px; background: var(--r-card); color: var(--r-ink2); }
@@ -71,17 +72,17 @@
   .member.has-label-urgent { box-shadow: inset 0 0 0 1.5px var(--r-warn); }
 
   .gender, .grade-pill, .att-pill, .member-label { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; white-space: nowrap; line-height: 1.5; }
-  .gender.male { background: #E6EEF8; color: #3D5F8F; }
-  .gender.female { background: #FBE9EE; color: #A8436A; }
+  .gender.male { background: var(--r-sunken); color: var(--r-muted); }
+  .gender.female { background: var(--r-sunken); color: var(--r-muted); }
   .grade-pill { background: var(--r-sunken); color: var(--r-ink2); }
-  .g3 { background: var(--r-ink); color: #fff; }
+  .g3 { background: var(--r-accent); color: #fff; }
   .att-pill { font-variant-numeric: tabular-nums; }
   .att-excellent { background: var(--r-accent-soft); color: var(--r-accent-ink); }
-  .att-good { background: #EAF5EF; color: #2F7A52; }
+  .att-good { background: var(--r-accent-soft); color: var(--r-accent-ink); }
   .att-warn { background: var(--r-note-soft); color: var(--r-note); }
   .att-poor { background: var(--r-warn-soft); color: var(--r-warn-ink); }
   .att-absent { background: var(--r-sunken); color: var(--r-faint); }
-  .att-new { background: #E6EEF8; color: #3D5F8F; }
+  .att-new { background: var(--r-sunken); color: var(--r-muted); }
   .member-label.new { background: var(--r-accent); color: #fff; }
   .member-label.rejoin { background: var(--r-note-soft); color: var(--r-note); }
   .member-label.urgent { background: var(--r-warn-soft); color: var(--r-warn-ink); white-space: normal; }
@@ -90,8 +91,8 @@
   /* ---------- 더 보고 싶은 친구들 ---------- */
   .special-card { margin-top: 10px; background: var(--r-note-soft); border-radius: 18px; padding: 14px; }
   .special-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .special-tag { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; padding: 2px 7px; border-radius: 6px; background: var(--r-card); color: var(--r-note); }
-  .special-name { font-size: 17px; font-weight: 800; letter-spacing: -.03em; }
+  .special-tag { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; padding: 2px 7px; border-radius: 6px; background: var(--r-card); color: var(--r-note); }
+  .special-name { font-size: 17px; font-weight: 700; letter-spacing: -.03em; }
   .special-meta { font-size: 12.5px; color: var(--r-muted); font-weight: 600; }
   .special-note { font-size: 13px; color: var(--r-ink2); margin: 6px 0 10px; }
 
@@ -114,7 +115,7 @@
   @media print {
     @page { size: A4 portrait; margin: 7mm; }
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; animation: none !important; }
-    .print-btn, .pg-brand, .pg-info .notice { display: none !important; }
+    .r-top, .print-btn, .pg-info .notice { display: none !important; }
     body.r-body { background: #fff !important; font-size: 8pt; line-height: 1.25; min-height: 0; }
     .r-wrap { max-width: none !important; padding: 0 !important; }
     .pg-head { padding: 0 0 2mm !important; margin-bottom: 2mm; border-bottom: 1.2pt solid var(--r-accent); }
@@ -146,15 +147,13 @@
     footer.r-foot { display: none !important; }
   }
 </style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
 </head>
 <body class="r-body">
 
+<div class="r-top"><div class="r-wrap"><a class="r-brand" href="dashboard.html" aria-label="내수동 교회 고등부 경주자 RUNNERS, 홈으로"><span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span></a><button class="run-me print-btn" onclick="window.print()">인쇄 · PDF 저장</button></div></div>
 <main class="r-wrap">
   <header class="pg-head">
-    <div class="pg-top">
-      <div class="pg-brand"><span class="r-lane" aria-hidden="true"></span>내수동교회 고등부</div>
-      <button class="r-btn r-btn-soft print-btn" onclick="window.print()">인쇄 · PDF 저장</button>
-    </div>
     <h1>4학기 편성표 <span class="r-tag r-tag-ok badge-public">공개용</span></h1>
     <div class="pg-sub subtitle">2026년 4학기 · 4 대가족 · 10개 반(혼합 6 + 고3 4) · 총 85명</div>
   </header>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="run" data-page="admin">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,7 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · 관리자</title>
+<meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=3">
 <style>
   /* 관리자 전용 */
   .a-hello { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
@@ -30,7 +32,7 @@
   .a-col .card:nth-child(2) { animation-delay: .05s; }
   .a-col .card:nth-child(3) { animation-delay: .1s; }
   #manage-card { animation-delay: .12s; }
-  .card h2 { margin: 0 0 4px; font-size: 17px; font-weight: 800; letter-spacing: -.03em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card h2 { margin: 0 0 4px; font-size: 17px; font-weight: 700; letter-spacing: -.03em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .card h2 .h-ic { width: 32px; height: 32px; border-radius: 10px; background: var(--r-accent-soft); color: var(--r-accent-ink); display: grid; place-items: center; flex: none; }
   .card .sub { font-size: 13px; color: var(--r-muted); margin-bottom: 14px; line-height: 1.55; }
   .card .sub b { color: var(--r-ink2); }
@@ -38,7 +40,7 @@
   /* 숫자 요약 */
   .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
   .kpi { background: var(--r-sunken); border-radius: var(--r-radius-sm); padding: 12px 10px; text-align: center; min-width: 0; }
-  .kpi .n { font-size: 24px; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .kpi .n { font-size: 24px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; font-variant-numeric: tabular-nums; }
   .kpi .l { font-size: 12px; color: var(--r-muted); font-weight: 600; margin-top: 2px; }
   .kpi.ok .n { color: var(--r-accent-ink); }
   .kpi.warn .n { color: var(--r-note); }
@@ -77,7 +79,13 @@
   .week-pick select:focus { outline: none; border-color: var(--r-accent); background: #fff; }
 
   /* 등록 폼 */
-  .card h3.mh { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 800; margin: 22px 0 10px; padding-top: 18px; border-top: 1px solid var(--r-line); }
+  .lg-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 10px 0; border-top: 1px solid var(--r-line); font-size: 14px; }
+  .lg-row .nm { flex: 1; min-width: 130px; } @media (max-width: 559px) { .lg-row .nm { flex-basis: 100%; } .lg-row .tag { margin-right: auto; } } .lg-link .mini-edit { background: var(--r-card) !important; } .lg-row .nm small { color: var(--r-muted); font-size: 12.5px; margin-left: 4px; }
+  .lg-link { flex-basis: 100%; background: var(--r-sunken); border-radius: 12px; padding: 12px; font-size: 13px; line-height: 1.6; }
+  .lg-link p { margin: 0 0 10px; white-space: pre-line; overflow-wrap: anywhere; }
+  .lg-me { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; font-size: 14px; }
+  .lg-me a { white-space: nowrap; }
+  .card h3.mh { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 700; margin: 22px 0 10px; padding-top: 18px; border-top: 1px solid var(--r-line); }
   .card h3.mh .r-ic { color: var(--r-accent-ink); }
   .mform { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
   .mform input[type=text], .mform input:not([type]), .mform input[type=date], .mform textarea {
@@ -97,7 +105,7 @@
   button.mini-del { background: var(--r-warn-soft); color: var(--r-warn-ink); }
   button.mini-edit { background: var(--r-sunken); color: var(--r-ink2); }
   @media (hover: hover) {
-    button.mini-del:hover { background: #FADADB; }
+    button.mini-del:hover { background: #F5DAD7; }
     button.mini-edit:hover { background: var(--r-line); }
   }
   .mcards { display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px; }
@@ -115,7 +123,7 @@
   /* 켜고 끄는 스위치 (메인노출·메뉴) */
   .mcard-vis { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--r-ink2); white-space: nowrap; cursor: pointer; margin-right: 2px; }
   .mcard-vis input[type=checkbox] { -webkit-appearance: none; appearance: none; position: relative; width: 36px; height: 22px; margin: 0; border-radius: 99px; background: var(--r-line); cursor: pointer; flex: none; transition: background .2s; }
-  .mcard-vis input[type=checkbox]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(24,32,27,.25); transition: transform .25s var(--r-ease); }
+  .mcard-vis input[type=checkbox]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(23,23,26,.25); transition: transform .25s var(--r-ease); }
   .mcard-vis input[type=checkbox]:checked { background: var(--r-accent); }
   .mcard-vis input[type=checkbox]:checked::after { transform: translateX(14px); }
   .mcard-vis input[type=checkbox]:active::after { width: 19px; }
@@ -141,13 +149,14 @@
     .mcards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   }
 </style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
 </head>
 <body class="r-body">
 
 <div id="gate-root">
   <div class="r-gate">
     <div class="r-gate-card">
-      <span class="r-lane" aria-hidden="true"></span>
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
       <h1>관리자</h1>
       <p class="r-gate-sub">접속, 출석, 사진 현황을 보고 공지·일정·기도와 메뉴를 관리합니다.</p>
       <div class="r-field">
@@ -172,16 +181,20 @@
       <div class="a-hello-main">
         <div class="r-hello-sub"><span class="r-tag" id="admin-name"></span> 관리자</div>
         <h1>관리자 페이지</h1>
-        <p class="a-desc">접속·출석·사진 현황을 보고, 공지·일정·기도와 메뉴를 관리합니다.</p>
       </div>
       <button class="r-btn r-btn-soft a-refresh" onclick="renderAll()">새로고침</button>
     </div>
+    <p class="run-desc a-desc">접속·출석·사진 현황을 보고, 공지·일정·기도와 메뉴를 관리합니다.</p>
     <div id="admin-body"></div>
     <footer class="r-foot">내수동교회 고등부 교사용</footer>
   </main>
 </div>
 
-<script src="assets/runners-nav.js?v=6"></script>
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=8"></script>
+<script src="assets/vendor/supabase-js-2.121.0.js"></script>
+<script src="assets/runners-auth.js?v=1"></script>
 <script>
 /* ============ Supabase Hub (접속 로그 + 출석 + 일반 조회) ============ */
 const Hub = (function () {
@@ -375,9 +388,10 @@ async function renderAll(){
   ]);
   LAST_NOTICES = sbNotices || []; LAST_SCHEDULE = sbSchedule || []; LAST_PRAYERS = sbPrayers || []; LAST_NAV = sbNav || [];
   body.innerHTML =
-    '<div class="a-col">' + sectionAccess(logs) + sectionNav(LAST_NAV) + '</div>' +
+    '<div class="a-col">' + sectionAccess(logs) + sectionNav(LAST_NAV) + '<div class="card" id="login-card"></div></div>' +
     '<div class="a-col">' + sectionAttendance(att) + sectionPhotos(photoSet) + '</div>' +
     sectionManage(LAST_NOTICES, LAST_SCHEDULE, LAST_PRAYERS);
+  renderLogin();
   // 출석 주차 선택 이벤트
   const wk=document.getElementById('wk-sel');
   if(wk) wk.addEventListener('change', e=>{ SEL_WEEK=e.target.value; document.getElementById('att-body').innerHTML=attTable(window.__ATT||{}); });
@@ -670,6 +684,40 @@ async function toggleNav(key, checked){
     renderAll();
   } catch(e){ alert('변경 실패: '+(e.message||e)); }
 }
+
+/* 6) 선생님 로그인: 초대, 연결 끊기, 막기. 권한은 저장소가 카카오 로그인으로 확인한다 */
+let LG = [], LG_LINK = null, LG_ERR = '';
+async function renderLogin(){
+  const el=document.getElementById('login-card'); if(!el) return;
+  const head=`<h2><span class="h-ic">${ic('key',18)}</span>선생님 로그인</h2>`, link=(t,h)=>`<a class="r-btn r-btn-soft" href="${h}">${t}</a>`;
+  let me;
+  try{
+    if(!(await RunnersAuth.session())){ el.innerHTML=head+`<div class="lg-me"><span>카카오로 로그인하면 선생님을 초대할 수 있어요.</span>${link('로그인','login.html?next=admin.html')}</div>`; return; }
+    me=await RunnersAuth.me();
+    if(!me.invite){ el.innerHTML=head+`<div class="lg-me"><span>${me.linked?esc(me.name)+' 선생님으로 로그인되어 있어요. 초대는 총무만 할 수 있어요.':'연결되지 않은 카카오 계정이에요.'}</span>${link('확인','login.html?check')}</div>`; return; }
+    LG=await RunnersAuth.rpc('hs_login_list');
+  }catch(e){ console.warn('login card',e); el.innerHTML=head+'<div class="sub">불러오지 못했어요. 화면을 새로 고쳐 주세요.</div>'; return; }
+  const has=new Set(LG.map(t=>t.name)), add=TEACHERS.filter(t=>!has.has(t.name)), on=LG.filter(t=>t.active);
+  const rows=LG.map(t=>{
+    const c=t.accounts.length, day=d=>new Date(d).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}), self=t.name===me.name;
+    const st=!t.active?'<span class="tag danger">막음</span>':c?`<span class="tag ok">연결됨 ${day(t.accounts[0].at)}${t.accounts.map(a=>a.nick?' · '+esc(a.nick):'').join('')}</span>`:t.invited?`<span class="tag warn">초대함 · ${day(t.invited)}까지</span>`:'<span class="tag muted">초대 전</span>';
+    const b=(cls,fn,txt)=>`<button class="${cls}" onclick="${fn}(${Number(t.id)})">${txt}</button>`;
+    return `<div class="lg-row"><span class="nm">${esc(t.name)}<small>${esc(t.role)}</small></span>${st}${self?'':(!t.active?b('mini-edit','lgActive','풀기'):(c?b('mini-del','lgUnlink','끊기'):b('mini-edit','lgInvite',t.invited?'새 링크':'초대 링크'))+b('mini-del','lgActive','막기'))}${LG_LINK&&LG_LINK.id===t.id?`<div class="lg-link"><p>${esc(LG_LINK.text)}</p><button class="mini-edit" id="lg-copy" onclick="lgCopy()">복사</button></div>`:''}</div>`;
+  }).join('');
+  el.innerHTML=head+`<div class="sub">연결 ${on.filter(t=>t.accounts.length).length}명 · 초대함 ${on.filter(t=>!t.accounts.length&&t.invited).length}명 · 전체 ${on.length}명. 링크는 받는 분에게만 1:1로 보내 주세요. 먼저 누른 사람이 연결됩니다.</div>
+    <div class="lg-me"><span>${esc(me.name)} 선생님으로 로그인됨</span>${link('확인','login.html?check')}</div>
+    ${LG_ERR?`<div class="tag danger" role="alert">${esc(LG_ERR)}</div>`:''}${add.length?`<button class="r-btn r-btn-soft r-btn-block" onclick="lgAdd()">명단에 없는 선생님 ${add.length}명 추가</button>`:''}${rows}`;
+}
+async function lgRun(fn){ LG_ERR=''; try{ await fn(); }catch(e){ console.warn(e); LG_ERR='저장하지 못했어요. 다시 눌러 주세요.'; } await renderLogin(); }
+const lgName=id=>(LG.find(t=>t.id===id)||{}).name||'';
+function lgInvite(id){ return lgRun(async()=>{
+  LG_LINK=null; const k=await RunnersAuth.rpc('hs_login_invite',{teacher:id}), u=location.origin+location.pathname.replace(/[^/]*$/,'')+'login.html#i='+k;
+  LG_LINK={id,text:`${lgName(id)} 선생님, 고등부 사이트 로그인 링크예요.\n본인 휴대폰에서 열고 카카오 로그인을 눌러 주세요. 14일 안에 한 번만 쓸 수 있어요.\n${u}`};
+}); }
+async function lgCopy(){ const b=document.getElementById('lg-copy'); try{ await navigator.clipboard.writeText(LG_LINK.text); b.textContent='복사했어요'; }catch(e){ b.textContent='위 글을 길게 눌러 복사해 주세요'; } }
+function lgUnlink(id){ if(!confirm(lgName(id)+' 선생님의 연결을 끊을까요? 다시 쓰려면 새 링크가 필요해요.')) return; return lgRun(()=>RunnersAuth.rpc('hs_login_unlink',{teacher:id})); }
+function lgActive(id){ const t=LG.find(x=>x.id===id); if(t.active&&!confirm(t.name+' 선생님의 로그인을 막을까요?')) return; LG_LINK=null; return lgRun(()=>RunnersAuth.rpc('hs_login_active',{teacher:id,on_:!t.active})); }
+function lgAdd(){ const has=new Set(LG.map(t=>t.name)); return lgRun(()=>RunnersAuth.rpc('hs_login_add',{list:TEACHERS.filter(t=>!has.has(t.name)).map(t=>({name:t.name,role:t.role||'',admin:!!t.admin}))})); }
 
 /* ============ 초기화 ============ */
 fillSelect();

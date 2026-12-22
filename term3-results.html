@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="run" data-page="term3-results">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,7 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · 26년 3번째 라인업 구성 결과</title>
+<meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=3">
 <style>
   /* 26년 3번째 라인업 결과 전용 */
   .t-desc { font-size: 14px; color: var(--r-muted); font-weight: 500; margin: 6px 0 0; }
@@ -21,7 +23,7 @@
 
   .t-list { display: grid; gap: 12px; }
   .sec { min-width: 0; }
-  .sec h2 { margin: 0 0 12px; font-size: 17px; font-weight: 800; letter-spacing: -.03em; color: var(--r-ink); display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+  .sec h2 { margin: 0 0 12px; font-size: 17px; font-weight: 700; letter-spacing: -.03em; color: var(--r-ink); display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
   .sec h2 small { font-size: 12.5px; color: var(--r-muted); font-weight: 600; letter-spacing: -.015em; }
   .live-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--r-accent); box-shadow: 0 0 0 4px var(--r-accent-soft); animation: blink 1.6s infinite; flex: none; }
   @keyframes blink { 50% { opacity: .35; } }
@@ -30,11 +32,11 @@
   .vbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 14px 0; }
   .vbar-label { flex: 1 1 100%; font-size: 14px; font-weight: 700; color: var(--r-ink); line-height: 1.4; }
   .vbar-track { flex: 1; height: 34px; background: var(--r-sunken); border-radius: 11px; overflow: hidden; }
-  .vbar-fill { height: 100%; border-radius: 11px; transition: width .6s var(--r-ease); display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; font-size: 13px; font-weight: 800; color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .vbar-fill { height: 100%; border-radius: 11px; transition: width .6s var(--r-ease); display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .vbar-fill:not(:empty) { min-width: max-content; padding-left: 10px; }
   .vbar-fill.o1 { background: var(--r-accent); }
-  .vbar-fill.o2 { background: #3E8ED0; }
-  .vbar-fill.o3 { background: #E0A33A; }
+  .vbar-fill.o2 { background: #6FA9C8; }
+  .vbar-fill.o3 { background: #8A979F; }
   .meta { font-size: 13px; color: var(--r-muted); font-weight: 600; margin-top: 8px; font-variant-numeric: tabular-nums; }
 
   /* 이름 칩 */
@@ -53,7 +55,7 @@
   .st-tag { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 7px; white-space: nowrap; display: inline-block; }
   .st-serve { background: var(--r-accent-soft); color: var(--r-accent-ink); }
   .st-rest { background: var(--r-note-soft); color: var(--r-note); }
-  .st-talk { background: #E6EEF8; color: #2F5E93; }
+  .st-talk { background: var(--r-sunken); color: var(--r-ink2); }
   .admin-note { font-size: 13px; color: var(--r-muted); font-weight: 600; margin-top: 12px; }
   .cmt-sum { font-size: 15px; color: var(--r-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
 
@@ -70,13 +72,14 @@
     table { min-width: 0; }
   }
 </style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
 </head>
 <body class="r-body">
 
 <div id="gate-root">
   <div class="r-gate">
     <div class="r-gate-card">
-      <span class="r-lane" aria-hidden="true"></span>
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
       <h1>26년 3번째 라인업 구성 결과</h1>
       <p class="r-gate-sub">관리자(교역자·국장단·총무)만 볼 수 있어요. 결과는 버전이 확정되면 모두에게 공개해요.</p>
       <div class="r-field">
@@ -99,12 +102,12 @@
     <div class="r-hello">
       <div class="r-hello-sub">관리자 보기</div>
       <h1>26년 3번째 라인업 구성 결과</h1>
-      <p class="t-desc">투표, 섬김 응답, 의견 수를 모아 봅니다. 10초마다 새로 불러와요.</p>
       <div class="t-acts">
         <a class="r-btn r-btn-soft" href="term3.html"><span data-ic="vote"></span>투표 페이지</a>
         <button class="r-btn r-btn-ghost" onclick="location.reload()">새로고침</button>
       </div>
     </div>
+    <p class="run-desc t-desc">투표, 섬김 응답, 의견 수를 모아 봅니다. 10초마다 새로 불러와요.</p>
 
     <div class="t-list">
       <section class="r-tile sec">
@@ -131,7 +134,9 @@
   </main>
 </div>
 
-<script src="assets/runners-nav.js?v=6"></script>
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=8"></script>
 <script>
 const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg';

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko" data-theme="run">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="내수동 경주자 2026">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#EFF5F8">
+<title>Runners 2026 · 로그인</title>
+<link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=3">
+<style>
+  [hidden] { display: none !important; }
+  .kakao { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 52px; border: 0; border-radius: 12px; background: #FEE500; color: rgba(0,0,0,.85); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: transform .12s, background .12s; }
+  .kakao:active { transform: scale(.98); background: #F2DA00; }
+  .kakao[disabled] { opacity: .55; cursor: default; }
+  .l-msg { font-size: 14.5px; line-height: 1.65; margin: 0 0 16px; color: var(--r-ink2); }
+  .l-msg.bad { color: var(--r-warn-ink); font-weight: 600; }
+  .l-more { display: block; width: 100%; margin-top: 10px; text-align: center; font-size: 14px; }
+  .l-info { width: 100%; margin: 0 0 16px; border-collapse: collapse; font-size: 14px; }
+  .l-info td { padding: 9px 0; border-top: 1px solid var(--r-line); } .l-info td:first-child { color: var(--r-muted); width: 44%; }
+</style>
+</head>
+<body class="r-body" style="margin:0">
+<div class="r-gate">
+  <div class="r-gate-card">
+    <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
+    <h1 id="title">선생님 로그인</h1>
+    <p class="l-msg" id="msg" role="status">확인하고 있어요.</p>
+    <table class="l-info" id="info" hidden><tbody></tbody></table>
+    <button class="kakao" id="kakao" type="button" hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.2 4.700 6.600l-1 3.700c-.1.400.300.700.600.500l4.400-2.900c.400 0 .900.100 1.300.100 5.500 0 10-3.500 10-7.900S17.500 3 12 3z"/></svg>
+      <span>카카오 로그인</span>
+    </button>
+    <button class="r-btn r-btn-accent r-btn-block" id="again" type="button" hidden>다시 확인</button>
+    <a class="r-btn r-btn-soft l-more" id="home" href="dashboard.html" hidden>Home으로</a>
+    <button class="r-btn r-btn-ghost l-more" id="out" type="button" hidden>로그아웃</button>
+    <div class="r-gate-note" id="note" hidden>카카오에서 별명과 프로필 사진만 받아요. 이메일, 전화번호, 친구 목록은 받지 않아요.</div>
+  </div>
+</div>
+<script src="assets/vendor/supabase-js-2.121.0.js"></script>
+<script src="assets/runners-auth.js?v=1"></script>
+<script>
+const $ = id => document.getElementById(id), A = window.RunnersAuth, INV = 'nsdhs-hs-invite', NEXT = 'nsdhs-hs-next';
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+function show(title, msg, o) {
+  o = o || {};
+  $('title').textContent = title; $('msg').textContent = msg; $('msg').className = 'l-msg' + (o.bad ? ' bad' : '');
+  ['kakao', 'again', 'home', 'out', 'note', 'info'].forEach(k => { $(k).hidden = !(o.on || []).includes(k); });
+  $('kakao').disabled = false;
+}
+/* 초대 링크 값과 돌아갈 화면은 카카오에 다녀오는 동안만 이 기기에 둔다 (1시간) */
+const fresh = k => { const v = store.get(k); if (v && Date.now() - v.t < 3600000) return v.v; store.del(k); return ''; };
+const okNext = n => /^(2027-1\/)?[a-z0-9-]+\.html(\?id=[A-Za-z0-9_-]{1,40})?$/.test(n || '') && !/^login\.html/.test(n) ? n : '';
+const time = d => new Date(d).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+/* 접속 코드를 없애기 전까지: 연결된 선생님은 지금 화면들에도 바로 들어갈 수 있게 해 준다 */
+async function openOldGate(name) {
+  const t = await (await fetch('dashboard.html', { cache: 'no-cache' })).text(), m = t.match(/const PRIVATE_KEY = '([^']+)'/);
+  if (!m) throw new Error('gate');
+  localStorage.setItem('access_pin', m[1]); localStorage.setItem('mock_teacher', name);
+}
+async function showCheck(me, s) {
+  const u = await A.client.auth.getUser();
+  if (u.error) throw u.error;
+  const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  $('info').tBodies[0].replaceChildren(...[['연 곳', app ? '설치한 앱' : '브라우저'], ['처음 로그인', time(u.data.user.last_sign_in_at)], ['다음 자동 갱신', time(s.expires_at * 1000)], ['방금 확인', time(Date.now()) + ' 정상']].map(r => {
+    const tr = document.createElement('tr'); r.forEach(x => { const td = document.createElement('td'); td.textContent = x; tr.append(td); }); return tr; }));
+  show(me.name + ' 선생님', '이 기기에서 로그인되어 있어요.', { on: ['info', 'again', 'home', 'out'] });
+}
+async function start() {
+  const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1)), check = q.has('check');
+  const code = q.get('code'), denied = q.get('error') || h.get('error');
+  if (/^[A-Za-z0-9_-]{43}$/.test(h.get('i') || '')) store.set(INV, { v: h.get('i'), t: Date.now() });
+  if (okNext(q.get('next'))) store.set(NEXT, { v: q.get('next'), t: Date.now() });
+  history.replaceState(null, '', 'login.html' + (check ? '?check' : ''));
+  let retry = '';
+  if (code) { const r = await A.client.auth.exchangeCodeForSession(code); if (r.error) retry = '로그인을 끝내지 못했어요. 처음 열었던 화면으로 돌아가 다시 눌러 주세요. 여기에서 다시 눌러도 돼요.'; }
+  else if (denied) { console.warn('kakao', denied, q.get('error_code') || h.get('error_code'), q.get('error_description') || h.get('error_description')); retry = denied === 'access_denied' ? '카카오 로그인을 취소했어요. 다시 눌러 주세요.' : '카카오 로그인이 안 됐어요. 다시 눌러 보고, 계속 안 되면 총무에게 알려 주세요.'; }
+  const s = await A.session(), inv = fresh(INV);
+  if (!s) {
+    const name = inv ? await A.rpc('hs_invite_name', { token: inv }) : '';
+    if (inv && !name) { store.del(INV); return show('초대 링크', '이미 썼거나 기간이 지난 링크예요. 총무에게 새 링크를 요청해 주세요. 전에 연결했다면 아래 버튼으로 로그인하면 돼요.', { bad: 1, on: ['kakao', 'note'] }); }
+    return show(name ? name + ' 선생님, 맞으신가요?' : '선생님 로그인', retry || (name ? '맞으면 카카오로 로그인해 주세요. 다음부터는 바로 열려요.' : '처음이면 총무가 보낸 초대 링크로 들어와 주세요.'), { bad: retry, on: ['kakao', 'note'] });
+  }
+  let bad = '';
+  if (inv) {
+    const r = await A.rpc('hs_claim_invite', { token: inv }); store.del(INV);
+    if (!r.ok) bad = r.reason === 'other' ? '이 카카오 계정은 이미 다른 선생님과 연결되어 있어요. 본인 휴대폰에서 링크를 열어 주세요.' : '이미 썼거나 기간이 지난 링크예요. 총무에게 새 링크를 요청해 주세요.';
+  }
+  const me = await A.me();
+  if (me.blocked) return show('로그인할 수 없어요', '지금은 사용이 멈춰 있어요. 총무에게 문의해 주세요.', { bad: 1, on: ['out'] });
+  if (!me.linked) return show('연결되지 않은 계정', bad || '등록된 선생님이 아니에요. 총무에게 초대 링크를 요청해 주세요.', { bad: 1, on: ['out'] });
+  await openOldGate(me.name);
+  if (bad) return show(me.name + ' 선생님', bad, { bad: 1, on: ['home', 'out'] });
+  if (check) return showCheck(me, s);
+  const n = okNext(fresh(NEXT)); store.del(NEXT); location.replace(n || 'dashboard.html');
+}
+const run = () => (show('선생님 로그인', '확인하고 있어요.'), start()).catch(e => { console.warn(e); show('선생님 로그인', '연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.', { bad: 1, on: ['again', 'kakao'] }); });
+$('kakao').onclick = async () => { $('kakao').disabled = true; try { await A.signIn(); } catch (e) { show('선생님 로그인', '카카오를 열지 못했어요. 잠시 뒤 다시 눌러 주세요.', { bad: 1, on: ['kakao'] }); } };
+$('again').onclick = run;
+$('out').onclick = async () => {
+  await A.signOut(); ['mock_teacher', 'attendance_data', 'prayer_data', INV, NEXT].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  show('로그아웃했어요', '다시 쓰려면 카카오로 로그인해 주세요.', { on: ['kakao'] });
+};
+window.addEventListener('pageshow', e => { if (e.persisted) $('kakao').disabled = false; });
+run();
+</script>
+</body>
+</html>

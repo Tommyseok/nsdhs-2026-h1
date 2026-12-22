@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="run" data-page="lessons">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,7 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · 공과공부</title>
+<meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=3">
 <style>
   /* 공과공부 전용 */
   .pg-desc { margin: 6px 0 0; font-size: 14px; color: var(--r-muted); line-height: 1.55; max-width: 640px; }
@@ -33,7 +35,7 @@
   .detail-meta { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
   .detail-week { font-size: 13px; font-weight: 700; color: var(--r-muted); }
   .detail-flags { display: flex; gap: 6px; flex-wrap: wrap; }
-  .detail-title { font-size: 21px; font-weight: 800; letter-spacing: -.035em; line-height: 1.4; margin: 16px 0 14px; text-wrap: pretty; word-break: keep-all; }
+  .detail-title { font-size: 21px; font-weight: 700; letter-spacing: -.035em; line-height: 1.4; margin: 16px 0 14px; text-wrap: pretty; word-break: keep-all; }
   .detail-body-text { font-size: 15px; color: var(--r-ink2); line-height: 1.75; white-space: pre-wrap; word-break: break-word; }
   .detail-body-empty { font-size: 14px; color: var(--r-muted); background: var(--r-sunken); border-radius: var(--r-radius-sm); padding: 14px 16px; }
   .video-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
@@ -59,7 +61,7 @@
   /* 전체 목록 */
   .list-toggle { width: 100%; }
   .lesson-list { margin-top: 10px; background: var(--r-card); border-radius: var(--r-radius); padding: 8px 14px 10px; flex-direction: column; }
-  .lesson-month { font-size: 12.5px; font-weight: 800; color: var(--r-muted); padding: 14px 6px 6px; }
+  .lesson-month { font-size: 12.5px; font-weight: 700; color: var(--r-muted); padding: 14px 6px 6px; }
   .lesson-month:first-child { padding-top: 8px; }
   .lesson-row { display: flex; align-items: center; gap: 12px; padding: 8px 6px; border-radius: var(--r-radius-sm); cursor: pointer; transition: background .15s; }
   .lesson-row:hover { background: var(--r-sunken); }
@@ -83,6 +85,7 @@
     .lesson-list { max-height: calc(100dvh - 160px); overflow-y: auto; }
   }
 </style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
 </head>
 <body class="r-body">
 
@@ -90,7 +93,7 @@
 <div id="gate-root">
   <div class="r-gate">
     <div class="r-gate-card">
-      <span class="r-lane" aria-hidden="true"></span>
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
       <h1>공과공부</h1>
       <p class="r-gate-sub">이번 주 공과와 전체 일정을 봅니다.</p>
       <div class="r-field">
@@ -117,8 +120,8 @@
     <div class="r-hello">
       <div class="r-hello-sub" id="my-badge"></div>
       <h1>공과공부</h1>
-      <p class="pg-desc">주별 공과 제목과 내용, 참고 자료를 봅니다. 입력·수정은 교육국을 포함한 국장단이 맡아요.</p>
     </div>
+    <p class="run-desc pg-desc">주별 공과 제목과 내용, 참고 자료를 봅니다. 입력·수정은 교육국을 포함한 국장단이 맡아요.</p>
 
     <div class="pg-grid">
       <div id="detail-area"></div>
@@ -132,7 +135,9 @@
   </main>
 </div>
 
-<script src="assets/runners-nav.js?v=6"></script>
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=8"></script>
 
 <script>
 /* ============================================================

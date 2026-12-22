@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="run" data-page="worship-duty">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,7 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · 예배위원</title>
+<meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=3">
 <style>
   /* 예배위원 전용 */
   .pg-desc { margin: 6px 0 0; font-size: 14px; color: var(--r-muted); line-height: 1.55; max-width: 640px; }
@@ -29,7 +31,7 @@
   .detail-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
   .detail-date { font-size: 13px; font-weight: 700; color: var(--r-muted); }
   .detail-flags { display: flex; gap: 6px; flex-wrap: wrap; }
-  .detail-class { font-size: 30px; font-weight: 800; letter-spacing: -.04em; margin: 16px 0 14px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .detail-class { font-size: 30px; font-weight: 700; letter-spacing: -.04em; margin: 16px 0 14px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .detail-class small { font-size: 15px; font-weight: 700; color: var(--r-muted); letter-spacing: -.02em; }
   .detail-card.mine .detail-class { color: var(--r-accent-ink); }
 
@@ -56,7 +58,7 @@
   /* 전체 일정 */
   .list-toggle { width: 100%; }
   .duty-list { margin-top: 10px; background: var(--r-card); border-radius: var(--r-radius); padding: 8px 14px 10px; flex-direction: column; max-height: 520px; overflow-y: auto; }
-  .duty-month { font-size: 12.5px; font-weight: 800; color: var(--r-muted); padding: 14px 6px 6px; }
+  .duty-month { font-size: 12.5px; font-weight: 700; color: var(--r-muted); padding: 14px 6px 6px; }
   .duty-month:first-child { padding-top: 8px; }
   .duty-list-row { display: flex; flex-direction: column; padding: 8px 6px; border-radius: var(--r-radius-sm); cursor: pointer; transition: background .15s; }
   .duty-list-row:hover { background: var(--r-sunken); }
@@ -84,6 +86,7 @@
     .duty-list { max-height: calc(100dvh - 160px); }
   }
 </style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
 </head>
 <body class="r-body">
 
@@ -91,7 +94,7 @@
 <div id="gate-root">
   <div class="r-gate">
     <div class="r-gate-card">
-      <span class="r-lane" aria-hidden="true"></span>
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
       <h1>예배위원</h1>
       <p class="r-gate-sub">주차별 예배기도·헌금위원·안내위원 순서를 봅니다.</p>
       <div class="r-field">
@@ -118,8 +121,8 @@
     <div class="r-hello">
       <div class="r-hello-sub" id="my-badge"></div>
       <h1>예배위원</h1>
-      <p class="pg-desc">예배기도·헌금위원·안내위원을 반별로 돌아가며 맡아요. 4학기 시작(9/6, 1반)부터 매주 다음 반으로 넘어가요.</p>
     </div>
+    <p class="run-desc pg-desc">예배기도·헌금위원·안내위원을 반별로 돌아가며 맡아요. 4학기 시작(9/6, 1반)부터 매주 다음 반으로 넘어가요.</p>
 
     <div class="pg-grid">
       <div id="detail-area"></div>
@@ -133,7 +136,9 @@
   </main>
 </div>
 
-<script src="assets/runners-nav.js?v=6"></script>
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=8"></script>
 
 <script>
 /* ============================================================

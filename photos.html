@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="run" data-page="photos">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,7 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · 사진 등록</title>
+<meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=3">
 <style>
   /* 사진 등록 전용 */
   .p-sub { font-size: 14px; color: var(--r-muted); font-weight: 600; margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -31,20 +33,20 @@
   #grid-root { display: grid; gap: 12px; margin-top: 12px; }
   #grid-root:empty { display: none; }
   .cell-group { background: var(--r-card); border-radius: var(--r-radius); padding: 18px 16px 16px; min-width: 0; }
-  .cell-group h2 { font-size: 17px; font-weight: 800; letter-spacing: -.03em; color: var(--r-ink); margin: 0 2px 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+  .cell-group h2 { font-size: 17px; font-weight: 700; letter-spacing: -.03em; color: var(--r-ink); margin: 0 2px 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
   .cell-group h2 .pill { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 7px; background: var(--r-accent-soft); color: var(--r-accent-ink); }
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
   .stu-card { background: var(--r-sunken); border-radius: 18px; padding: 12px 6px 10px; text-align: center; position: relative; min-width: 0; transition: transform .2s var(--r-ease), background .2s, box-shadow .2s; }
   .stu-card .avatar-wrap { position: relative; width: 68px; height: 68px; margin: 0 auto 8px; }
-  .stu-card .avatar { width: 68px; height: 68px; border-radius: 22px; object-fit: cover; background: #F2F4F1; display: block; box-shadow: 0 0 0 2px var(--r-card); }
+  .stu-card .avatar { width: 68px; height: 68px; border-radius: 22px; object-fit: cover; background: #E9EFF2; display: block; box-shadow: 0 0 0 2px var(--r-card); }
   .stu-card.has-photo .avatar { box-shadow: 0 0 0 2px var(--r-card), 0 0 0 4px var(--r-accent); }
   .stu-card .cam { position: absolute; right: -6px; bottom: -6px; width: 30px; height: 30px; border-radius: 11px; background: var(--r-accent); color: #fff; box-shadow: 0 0 0 3px var(--r-sunken); display: grid; place-items: center; cursor: pointer; transition: transform .16s var(--r-ease), filter .2s; }
   .stu-card .cam:active { transform: scale(.88); }
   .stu-card .cam:focus-within { outline: 2.5px solid var(--r-accent-ink); outline-offset: 2px; }
   .stu-card .name { font-size: 14.5px; font-weight: 700; color: var(--r-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .stu-card .meta { font-size: 12px; color: var(--r-muted); margin-top: 1px; font-weight: 600; }
-  .stu-card .g1 { color: var(--r-note); } .stu-card .g2 { color: #3E6FB0; } .stu-card .g3 { color: var(--r-accent-ink); }
+  .stu-card .g1 { color: var(--r-note); } .stu-card .g2 { color: var(--r-muted); } .stu-card .g3 { color: var(--r-accent-ink); }
   .stu-card .uploading { position: absolute; inset: 0; background: rgba(255,255,255,.94); border-radius: 18px; display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; font-size: 12px; color: var(--r-accent-ink); font-weight: 700; }
   .stu-card .uploading .spin { margin: 0; }
   .stu-card input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
@@ -70,6 +72,7 @@
     .stu-card .avatar { border-radius: 26px; }
   }
 </style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
 </head>
 <body class="r-body">
 
@@ -77,7 +80,7 @@
 <div id="gate-root">
   <div class="r-gate">
     <div class="r-gate-card">
-      <span class="r-lane" aria-hidden="true"></span>
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
       <h1>사진 등록</h1>
       <p class="r-gate-sub">2026년 4학기 · 우리 반 학생 사진을 올리는 화면이에요.</p>
       <div class="r-field">
@@ -128,7 +131,9 @@
   </main>
 </div>
 
-<script src="assets/runners-nav.js?v=6"></script>
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=8"></script>
 <script>
 /* ============================================================
  * 0. Supabase Storage 사진 헬퍼 (SDK 없이 REST)
@@ -193,7 +198,7 @@ const Photos = (function () {
   // 이름 옆 작은 아바타 <img> HTML (표시 페이지 공용)
   function avatarImg(name, gender, verMap, size) {
     size = size || 30;
-    const def = defaultAvatar(gender);
+    const def = RunFaces.by(name, gender);
     const ver = verMap && verMap.get ? verMap.get(slug(name)) : null;
     const src = ver ? publicUrl(name, ver) : def;
     return '<img class="stu-photo" src="' + src + '" data-def="' + def + '" ' +
@@ -442,8 +447,8 @@ function makeCard(s, verMap) {
   card.className = 'stu-card';
   const ver = verMap.get(Photos.slug(s.name));
   if (ver) card.classList.add('has-photo');
-  const src = ver ? Photos.publicUrl(s.name, ver) : Photos.defaultAvatar(s.gender);
-  const def = Photos.defaultAvatar(s.gender);
+  const src = ver ? Photos.publicUrl(s.name, ver) : RunFaces.by(s.name, s.gender);
+  const def = RunFaces.by(s.name, s.gender);
 
   card.innerHTML =
     '<div class="avatar-wrap">' +

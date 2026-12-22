@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="run" data-page="lineup-apply">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,14 +11,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · 반 지망 접수</title>
+<meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=3">
 <style>
   /* 반 지망 접수 — 페이지 전용 (색은 runners.css 변수 사용) */
   .ap-main { padding-bottom: 8px; }
   .ap-main > .sec + .sec { margin-top: 12px; }
 
   .sec { padding: 20px 16px; }
-  .sec h2 { margin: 0 0 8px; font-size: 18px; font-weight: 800; letter-spacing: -.03em; line-height: 1.35;
+  .sec h2 { margin: 0 0 8px; font-size: 18px; font-weight: 700; letter-spacing: -.03em; line-height: 1.35;
     display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
   .sec h2 small { font-size: 12.5px; font-weight: 600; color: var(--r-muted); letter-spacing: -.01em; }
   .lead { font-size: 14px; color: var(--r-ink2); line-height: 1.65; max-width: 72ch; }
@@ -31,7 +33,7 @@
   /* 반 카드 */
   .cls-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
   .cls { background: var(--r-sunken); border-radius: 18px; padding: 14px; min-width: 0; }
-  .cls .nm { font-size: 17px; font-weight: 800; color: var(--r-ink); letter-spacing: -.03em; }
+  .cls .nm { font-size: 17px; font-weight: 700; color: var(--r-ink); letter-spacing: -.03em; }
   .cls .r-tag { margin-left: 4px; vertical-align: 2px; }
   .cls .cnt { font-size: 12px; color: var(--r-muted); font-weight: 700; margin-left: 6px; }
   .cls .stats { font-size: 12.5px; color: var(--r-muted); margin-top: 3px; line-height: 1.5; }
@@ -40,25 +42,25 @@
   .schip { display: flex; align-items: center; gap: 9px; background: var(--r-card); border-radius: 12px;
     padding: 6px 10px 6px 6px; font-size: 13.5px; min-width: 0; }
   .schip img { width: 32px; height: 32px; border-radius: 10px; object-fit: cover; background: var(--r-sunken); cursor: zoom-in; flex-shrink: 0; }
-  .schip .sn { font-weight: 800; color: var(--r-ink); white-space: nowrap; }
+  .schip .sn { font-weight: 700; color: var(--r-ink); white-space: nowrap; }
   .schip .sm { font-size: 11.5px; color: var(--r-muted); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .schip .srt { margin-left: auto; padding-left: 4px; font-size: 11.5px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .schip .srt { margin-left: auto; padding-left: 4px; font-size: 11.5px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .schip .srt.hi { color: var(--r-accent-ink); } .schip .srt.mid { color: var(--r-note); } .schip .srt.lo { color: var(--r-warn-ink); }
   .schip.la { background: var(--r-note-soft); }
   .schip.la .sn { color: var(--r-note); }
   .cls .pick { margin-top: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .cls .pick button { min-height: 44px; border: 0; background: var(--r-card); color: var(--r-ink2); border-radius: 12px;
-    font-size: 14px; font-weight: 800; cursor: pointer; box-shadow: inset 0 0 0 1px var(--r-line); }
+    font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: inset 0 0 0 1px var(--r-line); }
   .cls .pick button.on1 { background: var(--r-accent); color: #fff; box-shadow: none; }
-  .cls .pick button.on2 { background: var(--r-ink); color: #fff; box-shadow: none; }
+  .cls .pick button.on2 { background: var(--r-accent); color: #fff; box-shadow: none; }
   .cls .pick button.on3 { background: var(--r-note); color: #fff; box-shadow: none; }
 
   /* 사진 크게 보기 */
-  .photo-ovl { position: fixed; inset: 0; background: rgba(24,32,27,.5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  .photo-ovl { position: fixed; inset: 0; background: rgba(23,23,26,.5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
     z-index: 80; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 12px; cursor: zoom-out; padding: 20px; }
   .photo-ovl.show { display: flex; }
   .photo-ovl img { max-width: min(86vw, 480px); max-height: 66vh; border-radius: 24px; box-shadow: var(--r-shadow); background: var(--r-card); }
-  .photo-ovl .cap { background: var(--r-card); color: var(--r-ink); font-size: 17px; font-weight: 800; padding: 10px 16px; border-radius: 16px; text-align: center; }
+  .photo-ovl .cap { background: var(--r-card); color: var(--r-ink); font-size: 17px; font-weight: 700; padding: 10px 16px; border-radius: 16px; text-align: center; }
   .photo-ovl .cap .sub2 { font-size: 13px; color: var(--r-muted); font-weight: 600; margin-left: 8px; }
 
   /* 선택 칩 (몇 개든 자유 선택) */
@@ -71,18 +73,18 @@
     font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-align: left; line-height: 1.35; }
   .tagchip:hover { color: var(--r-ink); }
   .tagchip.on { background: var(--r-accent); color: #fff; }
-  .tagchip.on.need { background: var(--r-ink); }
+  .tagchip.on.need { background: var(--r-accent); }
   .tagchip.ptype { border-radius: 16px; flex: 1 1 100%; min-width: 0; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 16px; }
   .tagchip.ptype .pt-desc { display: block; font-size: 12.5px; font-weight: 600; color: var(--r-muted); }
   .tagchip.ptype.on .pt-desc { color: rgba(255,255,255,.88); }
   .dm { width: 9px; height: 9px; border-radius: 50%; flex: none; display: inline-block; }
-  .dm-teach { background: #4C7FD0; } .dm-care { background: #E07A9B; } .dm-spirit { background: #E0913A; } .dm-lead { background: var(--r-accent); }
+  .dm-teach { background: #1F719F; } .dm-care { background: #8DB6CC; } .dm-spirit { background: #8A979F; } .dm-lead { background: var(--r-accent); }
   .tagchip.on .dm { box-shadow: 0 0 0 2px #fff; }
 
   /* 폼 */
   .q { margin-top: 26px; }
   .q:first-of-type { margin-top: 16px; }
-  .q .qt { font-size: 16px; font-weight: 800; color: var(--r-ink); margin-bottom: 6px; letter-spacing: -.025em; line-height: 1.45; }
+  .q .qt { font-size: 16px; font-weight: 700; color: var(--r-ink); margin-bottom: 6px; letter-spacing: -.025em; line-height: 1.45; }
   .q .qt .opt { font-size: 12.5px; color: var(--r-muted); font-weight: 600; letter-spacing: -.01em; }
   .q .qt .r-tag { vertical-align: 2px; }
   .q .qs { font-size: 13.5px; color: var(--r-muted); margin-bottom: 10px; line-height: 1.65; max-width: 76ch; }
@@ -102,12 +104,12 @@
   .submit-row { position: sticky; z-index: 30; bottom: calc(var(--r-tabs-h) + 18px + env(safe-area-inset-bottom));
     margin: 24px -6px 0; display: flex; align-items: center; gap: 10px; padding: 7px 7px 7px 14px; border-radius: 20px;
     background: rgba(255,255,255,.96); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-    box-shadow: 0 10px 30px -10px rgba(24,32,27,.28), inset 0 0 0 1px var(--r-line); }
+    box-shadow: 0 10px 30px -10px rgba(23,23,26,.28), inset 0 0 0 1px var(--r-line); }
   .submit-row .st { flex: 1; min-width: 0; }
   #app-state { display: block; font-size: 12.5px; line-height: 1.4; }
   .submit-row button { flex: none; min-height: 50px; padding: 0 20px; border: 0; border-radius: 15px; cursor: pointer;
-    background: var(--r-accent); color: #fff; font-size: 15.5px; font-weight: 800; }
-  .done-tag { color: var(--r-accent-ink); font-weight: 800; }
+    background: var(--r-accent); color: #fff; font-size: 15.5px; font-weight: 700; }
+  .done-tag { color: var(--r-accent-ink); font-weight: 700; }
   .pending-tag { color: var(--r-note); font-weight: 700; }
   .ap-after { margin-top: 10px; font-size: 12.5px; color: var(--r-muted); padding: 0 4px; }
 
@@ -126,7 +128,7 @@
   .vault-err { flex-basis: 100%; color: var(--r-warn-ink); font-size: 13px; font-weight: 600; min-height: 18px; }
   #placement-body { margin-top: 12px; }
   .placement-card { background: var(--r-sunken); border-radius: 16px; padding: 12px 14px; margin: 0 0 8px; break-inside: avoid; }
-  .placement-name { font-size: 15px; font-weight: 800; color: var(--r-ink); margin-bottom: 2px; }
+  .placement-name { font-size: 15px; font-weight: 700; color: var(--r-ink); margin-bottom: 2px; }
   .placement-row { font-size: 14px; color: var(--r-ink2); line-height: 1.6; margin-top: 4px; }
   .placement-src { font-size: 12px; color: var(--r-muted); font-weight: 700; margin-left: 4px; white-space: nowrap; }
   .ap-msg { font-size: 13.5px; color: var(--r-muted); padding: 6px 2px; }
@@ -147,6 +149,7 @@
     .tagchip.ptype { flex: 1 1 calc(33.333% - 6px); }
   }
 </style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
 </head>
 <body class="r-body">
 
@@ -154,7 +157,7 @@
 <div id="gate-root">
   <div class="r-gate">
     <div class="r-gate-card">
-      <span class="r-lane" aria-hidden="true"></span>
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
       <h1>반 지망 접수</h1>
       <p class="r-gate-sub">새 텀 라인업 · 섬기고 싶은 반에 지원해 주세요</p>
       <div class="r-field">
@@ -261,7 +264,9 @@
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/runners-nav.js?v=6"></script>
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=8"></script>
 <script>
 const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg';
@@ -454,7 +459,7 @@ const Photos = (() => {
   function bigSrc(name) {
     const s = STUDENTS[name] || {};
     const ver = verMap.get(slug(name));
-    return ver ? publicUrl(name, ver) : defaultAvatar(s.s);
+    return ver ? publicUrl(name, ver) : RunFaces.by(name, s.s);
   }
   return { load, bigSrc, defaultAvatar };
 })();
@@ -462,7 +467,7 @@ function openPhoto(name) {
   const s = STUDENTS[name] || {};
   const ovl = document.getElementById('photo-ovl');
   ovl.querySelector('img').src = Photos.bigSrc(name);
-  ovl.querySelector('img').onerror = function () { this.onerror = null; this.src = Photos.defaultAvatar(s.s); };
+  ovl.querySelector('img').onerror = function () { this.onerror = null; this.src = RunFaces.by(name, s.s); };
   ovl.querySelector('.cap').innerHTML = esc(name) + `<span class="sub2">고${s.g || '?'} · ${s.s || ''}${s.rt !== undefined ? ' · 출석 ' + s.rt + '%' : ''}${s.la ? ' · 장결' : ''}</span>`;
   ovl.classList.add('show');
 }

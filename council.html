@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="run" data-page="council">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,7 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · 국장단 포털</title>
+<meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=3">
 <style>
   /* 국장단 포털 전용 */
   .pg-desc { margin: 6px 0 0; font-size: 14px; color: var(--r-muted); line-height: 1.55; max-width: 640px; }
@@ -23,7 +25,7 @@
   .tabs { margin: 2px 0 14px; }
   .tab-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; padding: 9px 16px; border-radius: 99px; background: var(--r-card); color: var(--r-muted); white-space: nowrap; border: 0; cursor: pointer; }
   .tab-btn:hover { color: var(--r-ink); }
-  .tab-btn.active { background: var(--r-ink); color: #fff; }
+  .tab-btn.active { background: var(--r-accent); color: #fff; }
   .tab-panel { display: none; }
   .tab-panel.active { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; animation: r-up .35s var(--r-ease) both; }
   .list-col { min-width: 0; }
@@ -85,7 +87,7 @@
   .ic-del { background: var(--r-sunken); border: 0; color: var(--r-ink2); border-radius: 10px; padding: 6px 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
   .ic-del:hover { color: var(--r-ink); background: var(--r-line); }
   .ic-del.danger { color: var(--r-warn-ink); background: var(--r-warn-soft); }
-  .ic-del.danger:hover { background: #F9D9DA; }
+  .ic-del.danger:hover { background: #F5DAD7; }
   .ic-link { background: none; border: 0; padding: 4px 0; color: var(--r-muted); font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .ic-link:hover { color: var(--r-ink); }
   .ic-home-toggle { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--r-muted); cursor: pointer; white-space: nowrap; }
@@ -126,6 +128,7 @@
     #app-root:not(.is-admin) .empty { grid-column: 1 / -1; }
   }
 </style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
 </head>
 <body class="r-body">
 
@@ -133,7 +136,7 @@
 <div id="gate-root">
   <div class="r-gate">
     <div class="r-gate-card">
-      <span class="r-lane" aria-hidden="true"></span>
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
       <h1>국장단 포털</h1>
       <p class="r-gate-sub">회의록, 공지, 투표를 한곳에서 봅니다.</p>
       <div class="r-field">
@@ -161,8 +164,8 @@
     <div class="r-hello">
       <div class="r-hello-sub my-line"><span id="my-badge"></span><span id="my-admin-badge" class="r-tag r-tag-ok" style="display:none">국장단</span></div>
       <h1>국장단 포털</h1>
-      <p class="pg-desc">회의 내용을 기록하고, 공지를 올리고, 안건은 투표로 정합니다.</p>
     </div>
+    <p class="run-desc pg-desc">회의 내용을 기록하고, 공지를 올리고, 안건은 투표로 정합니다.</p>
 
     <div class="tabs r-seg" role="tablist">
       <button class="tab-btn active" data-tab="meetings" onclick="switchTab('meetings')">회의록</button>
@@ -282,7 +285,9 @@
   </main>
 </div>
 
-<script src="assets/runners-nav.js?v=6"></script>
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=8"></script>
 
 <script>
 /* ============================================================

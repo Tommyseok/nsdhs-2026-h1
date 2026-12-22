@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="run" data-page="outings">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,7 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · 아웃팅 기록</title>
+<meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=3">
 <style>
   /* 아웃팅 기록 — 페이지 전용 (색은 runners.css 변수 사용) */
   html, body { overscroll-behavior-y: none; }
@@ -32,7 +34,7 @@
   .field textarea::placeholder { color: var(--r-faint); }
   .field .cell-fixed {
     display: flex; align-items: center; min-height: 48px; background: var(--r-accent-soft); color: var(--r-accent-ink);
-    border-radius: 12px; padding: 12px 14px; font-size: 15px; font-weight: 800;
+    border-radius: 12px; padding: 12px 14px; font-size: 15px; font-weight: 700;
   }
   .post-empty { font-size: 14px; color: var(--r-muted); text-align: center; padding: 10px 4px; }
 
@@ -40,7 +42,7 @@
   .photo-pick { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 2px 0 4px; }
   .photo-pick .pick-btn {
     display: inline-flex; align-items: center; gap: 8px; background: var(--r-card); color: var(--r-ink);
-    border: 1.5px dashed #C9D0C9; padding: 11px 16px; border-radius: 14px; font-size: 14px; font-weight: 700; cursor: pointer;
+    border: 1.5px dashed #C6D0D5; padding: 11px 16px; border-radius: 14px; font-size: 14px; font-weight: 700; cursor: pointer;
     transition: border-color .2s, color .2s, background .2s, transform .16s var(--r-ease);
   }
   .photo-pick .pick-btn:hover { border-color: var(--r-accent); color: var(--r-accent-ink); background: var(--r-accent-soft); }
@@ -55,7 +57,7 @@
   .preview-cell .rm {
     position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; border-radius: 9px; border: 0;
     background: rgba(255,255,255,.92); color: var(--r-ink); cursor: pointer; display: grid; place-items: center; padding: 0;
-    box-shadow: 0 2px 8px rgba(24,32,27,.2);
+    box-shadow: 0 2px 8px rgba(23,23,26,.2);
   }
   .preview-cell .rm:hover { background: var(--r-warn); color: #fff; }
 
@@ -67,7 +69,7 @@
 
   /* 갤러리 */
   .gallery-head { display: flex; align-items: center; gap: 10px; margin: 24px 2px 10px; }
-  .gallery-head h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.03em; }
+  .gallery-head h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.03em; }
   .gallery-head .r-btn { margin-left: auto; padding: 8px 13px; font-size: 13px; background: var(--r-card); }
   .cell-filter .r-chip:not(.on) { background: var(--r-card); }
   .cell-filter { margin: 0 -16px; padding: 0 16px 2px; }
@@ -75,8 +77,8 @@
   #gallery { margin-top: 12px; display: grid; gap: 12px; align-items: start; }
   .outing-card { background: var(--r-card); border-radius: var(--r-radius); padding: 16px; min-width: 0; }
   .oc-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .oc-cell { font-size: 12.5px; font-weight: 800; padding: 3px 9px; border-radius: 8px; background: var(--r-accent-soft); color: var(--r-accent-ink); white-space: nowrap; }
-  .oc-date { font-size: 15px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .oc-cell { font-size: 12.5px; font-weight: 700; padding: 3px 9px; border-radius: 8px; background: var(--r-accent-soft); color: var(--r-accent-ink); white-space: nowrap; }
+  .oc-date { font-size: 15px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   .oc-author { font-size: 12.5px; color: var(--r-muted); font-weight: 600; }
   .oc-del {
     margin-left: auto; border: 0; background: transparent; color: var(--r-muted); border-radius: 10px;
@@ -98,7 +100,7 @@
   @keyframes o-fade { from { opacity: 0; } to { opacity: 1; } }
 
   /* 사진 크게 보기 */
-  #lb { position: fixed; inset: 0; background: rgba(24,32,27,.94); z-index: 1000; display: none; align-items: center; justify-content: center; flex-direction: column; }
+  #lb { position: fixed; inset: 0; background: rgba(23,23,26,.94); z-index: 1000; display: none; align-items: center; justify-content: center; flex-direction: column; }
   #lb.show { display: flex; animation: o-fade .2s ease-out; }
   #lb.show img { animation: o-pop .3s var(--r-ease); }
   #lb img { max-width: 94vw; max-height: 78vh; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
@@ -128,6 +130,7 @@
     .oc-photos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
 </style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
 </head>
 <body class="r-body">
 
@@ -135,7 +138,7 @@
 <div id="gate-root">
   <div class="r-gate">
     <div class="r-gate-card">
-      <span class="r-lane" aria-hidden="true"></span>
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
       <h1>아웃팅 기록</h1>
       <p class="r-gate-sub">2026년 4학기 · 매달 셀 모임 사진과 이야기를 남겨요.</p>
       <div class="r-field">
@@ -164,8 +167,8 @@
     <div class="r-hello">
       <div class="r-hello-sub"><span id="my-cell-badge"></span><span id="my-admin-badge" class="r-tag r-tag-note" style="display:none">전체 반</span></div>
       <h1>아웃팅 기록</h1>
-      <p class="o-lead">한 달에 한 번 셀 모임을 남겨요. 날짜, 사진, 짧은 이야기를 올리면 모든 선생님이 함께 봐요.</p>
     </div>
+    <p class="run-desc o-lead">한 달에 한 번 셀 모임을 남겨요. 날짜, 사진, 짧은 이야기를 올리면 모든 선생님이 함께 봐요.</p>
 
     <!-- 등록 폼 -->
     <section class="r-tile post-card" id="post-card">
@@ -223,7 +226,9 @@
   <div class="lb-count" id="lb-count"></div>
 </div>
 
-<script src="assets/runners-nav.js?v=6"></script>
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=8"></script>
 <script>
 /* ============================================================
  * 0. Supabase 헬퍼 (SDK 없이 REST) — 아웃팅 전용

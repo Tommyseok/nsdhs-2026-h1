@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="run" data-page="attendance-overview">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,7 +12,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Runners 2026 · 전체 출석현황</title>
+<meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=3">
 <style>
   /* 전체 출석현황 — 페이지 전용 (색은 runners.css 변수 사용) */
   .ov-hello .r-hello-sub { margin-top: 2px; }
@@ -21,7 +23,7 @@
   .filter-bar { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 14px; }
   .view-toggle { display: flex; gap: 6px; }
   .vm-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; font-size: 13.5px; }
-  .vm-btn.active { background: var(--r-ink); color: #fff; }
+  .vm-btn.active { background: var(--r-accent); color: #fff; }
   .filter-bar input[type=search] { -webkit-appearance: none; appearance: none; padding: 11px 14px; }
   #summary-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   #summary-controls .fsel { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -34,7 +36,7 @@
   /* 위쪽 숫자 */
   .top-stats { margin-top: 12px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .stat-card { background: var(--r-card); border-radius: 18px; padding: 14px 16px; min-width: 0; }
-  .stat-card .stat-num { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--r-ink); }
+  .stat-card .stat-num { display: block; font-size: 26px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--r-ink); }
   .stat-card .stat-num.ok { color: var(--r-accent-ink); }
   .stat-card .stat-num.low { color: var(--r-warn-ink); }
   .stat-card .stat-num.note { color: var(--r-note); }
@@ -71,19 +73,19 @@
   .legend-item i { height: 14px; }
   .att-dots i.f, .legend-item i.f { background: var(--r-accent); }
   .att-dots i.p, .legend-item i.p { background: linear-gradient(var(--r-line) 50%, var(--r-accent) 50%); }
-  .att-dots i.a, .legend-item i.a { background: var(--r-warn-soft); box-shadow: inset 0 0 0 1.5px #F3B4B6; }
+  .att-dots i.a, .legend-item i.a { background: var(--r-warn-soft); box-shadow: inset 0 0 0 1.5px #E8AFA9; }
 
   /* 대가족 · 반 카드 */
   .family-section { margin-top: 22px; }
   .family-header { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 0 4px; margin-bottom: 10px; }
-  .family-name { font-size: 18px; font-weight: 800; letter-spacing: -.03em; }
+  .family-name { font-size: 18px; font-weight: 700; letter-spacing: -.03em; }
   .family-meta { font-size: 13px; color: var(--r-muted); font-weight: 600; }
   .cell-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
   .cell-card { background: var(--r-card); border-radius: var(--r-radius); padding: 14px 16px 6px; min-width: 0; }
   .cell-head { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--r-line); }
-  .cell-name { font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
+  .cell-name { font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
   .cell-teachers { font-size: 12.5px; color: var(--r-muted); font-weight: 600; }
-  .cell-rate { margin-left: auto; font-size: 12.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; font-variant-numeric: tabular-nums; }
+  .cell-rate { margin-left: auto; font-size: 12.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; font-variant-numeric: tabular-nums; }
   .cell-rate.ok, .cum-rate.ok { background: var(--r-accent-soft); color: var(--r-accent-ink); }
   .cell-rate.mid, .cum-rate.mid { background: var(--r-note-soft); color: var(--r-note); }
   .cell-rate.low, .cum-rate.low { background: var(--r-warn-soft); color: var(--r-warn-ink); }
@@ -94,10 +96,10 @@
   .student-row .sname { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 3px 6px; font-weight: 700; font-size: 14.5px; }
   .student-row .sname img.stu-photo { width: 34px !important; height: 34px !important; border-radius: 12px !important; margin-right: 2px; }
   .gender-pill { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
-  .gender-pill.male { background: #E6EEF8; color: #3D679E; }
-  .gender-pill.female { background: #FBE9EE; color: #B0466A; }
+  .gender-pill.male { background: var(--r-sunken); color: var(--r-muted); }
+  .gender-pill.female { background: var(--r-sunken); color: var(--r-muted); }
   .grade-meta { font-size: 12px; color: var(--r-muted); font-weight: 600; white-space: nowrap; }
-  .cum-rate { flex: none; min-width: 48px; text-align: center; font-size: 12.5px; font-weight: 800; padding: 3px 8px; border-radius: 99px; font-variant-numeric: tabular-nums; }
+  .cum-rate { flex: none; min-width: 48px; text-align: center; font-size: 12.5px; font-weight: 700; padding: 3px 8px; border-radius: 99px; font-variant-numeric: tabular-nums; }
   .sp-tag { margin-left: 2px; }
 
   /* 정렬 목록 (셀 순서 외) */
@@ -115,7 +117,7 @@
   table.matrix td i { display: block; width: 10px; height: 20px; border-radius: 3px; margin: 0 auto; background: var(--r-line); }
   table.matrix td.st-full i { background: var(--r-accent); }
   table.matrix td.st-partial i { background: linear-gradient(var(--r-line) 50%, var(--r-accent) 50%); }
-  table.matrix td.st-absent i { background: var(--r-warn-soft); box-shadow: inset 0 0 0 1.5px #F3B4B6; }
+  table.matrix td.st-absent i { background: var(--r-warn-soft); box-shadow: inset 0 0 0 1.5px #E8AFA9; }
   table.matrix .col-student { position: sticky; left: 0; z-index: 2; background: var(--r-card); text-align: left; padding: 5px 10px 5px 16px; min-width: 124px; max-width: 168px;
     font-weight: 700; font-size: 13.5px; color: var(--r-ink); box-shadow: 1px 0 0 var(--r-line); }
   table.matrix td.col-student { display: table-cell; }
@@ -123,21 +125,21 @@
   table.matrix td.col-student .r-tag { font-size: 10.5px; padding: 1px 5px; margin-left: 4px; }
   table.matrix tbody tr { transition: background .15s; }
   table.matrix tbody tr:hover td { background: var(--r-sunken); }
-  table.matrix .col-cum { font-weight: 800; padding: 5px 16px 5px 10px; font-size: 12.5px; }
+  table.matrix .col-cum { font-weight: 700; padding: 5px 16px 5px 10px; font-size: 12.5px; }
   table.matrix .col-cum.ok { color: var(--r-accent-ink); } table.matrix .col-cum.mid { color: var(--r-note); }
   table.matrix .col-cum.low { color: var(--r-warn-ink); } table.matrix .col-cum.none { color: var(--r-faint); }
   table.matrix tfoot td { font-size: 11px; color: var(--r-muted); font-weight: 700; padding-top: 8px; border-top: 1px solid var(--r-line); }
   table.matrix tfoot td.col-student { font-size: 12px; color: var(--r-muted); }
 
   /* 상세 패널 */
-  .ovl { position: fixed; inset: 0; background: rgba(24,32,27,.35); z-index: 200; display: none; }
+  .ovl { position: fixed; inset: 0; background: rgba(23,23,26,.35); z-index: 200; display: none; }
   .ovl.show { display: block; }
   .rpanel { position: fixed; top: 0; right: 0; bottom: 0; width: min(540px, 100%); background: var(--r-bg); z-index: 201; transform: translateX(105%);
     transition: transform .3s var(--r-ease); overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
-  .rpanel.show { transform: none; box-shadow: -20px 0 50px -20px rgba(24,32,27,.3); }
+  .rpanel.show { transform: none; box-shadow: -20px 0 50px -20px rgba(23,23,26,.3); }
   .rpanel-head { background: var(--r-card); padding: 16px; display: flex; gap: 14px; align-items: center; position: sticky; top: 0; z-index: 5; box-shadow: 0 1px 0 var(--r-line); }
   .rpanel-head img.stu-photo { width: 60px !important; height: 60px !important; border-radius: 20px !important; }
-  .rpanel-head .nm { font-size: 20px; font-weight: 800; letter-spacing: -.03em; }
+  .rpanel-head .nm { font-size: 20px; font-weight: 700; letter-spacing: -.03em; }
   .rpanel-head .meta { font-size: 13px; color: var(--r-muted); margin-top: 3px; }
   .rpanel-head .close { margin-left: auto; width: 38px; height: 38px; border-radius: 12px; border: 0; background: var(--r-sunken); color: var(--r-ink); display: grid; place-items: center; cursor: pointer; flex: none; align-self: flex-start; font-size: 15px; font-weight: 700; }
   .rpsec { margin: 12px 12px 0; background: var(--r-card); border-radius: var(--r-radius); padding: 18px; }
@@ -149,7 +151,7 @@
   .rstrip .dot { min-width: 40px; height: 26px; padding: 0 4px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--r-line); color: var(--r-muted); }
   .rstrip .dot.p { background: var(--r-accent); color: #fff; }
   .rstrip .dot.e { background: linear-gradient(var(--r-line) 50%, var(--r-accent-soft) 50%); color: var(--r-accent-ink); }
-  .rstrip .dot.a { background: var(--r-warn-soft); color: var(--r-warn-ink); box-shadow: inset 0 0 0 1.5px #F3B4B6; }
+  .rstrip .dot.a { background: var(--r-warn-soft); color: var(--r-warn-ink); box-shadow: inset 0 0 0 1.5px #E8AFA9; }
   .rstrip .dot.n { background: var(--r-sunken); color: var(--r-faint); }
 
   .vault-lock { text-align: center; padding: 4px 0; }
@@ -168,7 +170,7 @@
   .rnote:first-child { margin-top: 0; }
   .rnote .nt { display: inline-block; font-size: 11.5px; font-weight: 700; border-radius: 7px; padding: 1px 7px; margin-right: 6px; background: var(--r-card); color: var(--r-ink2); vertical-align: 1px; white-space: nowrap; }
   .rnote.alert { border-color: var(--r-warn); background: var(--r-warn-soft); } .rnote.alert .nt { color: var(--r-warn-ink); }
-  .rnote.health { border-color: var(--r-note); } .rnote.spirit { border-color: var(--r-accent); } .rnote.family { border-color: #8DAAD3; } .rnote.attend { border-color: #E9C77E; }
+  .rnote.health { border-color: var(--r-note); } .rnote.spirit { border-color: var(--r-accent); } .rnote.family { border-color: #8DB6CC; } .rnote.attend { border-color: #B4C1C9; }
   .rnote .nm2 { font-size: 12px; color: var(--r-muted); margin-top: 4px; white-space: normal; }
   .rnote .del { float: right; background: none; border: 0; color: var(--r-faint); cursor: pointer; font-size: 12.5px; font-weight: 600; padding: 0 0 4px 8px; }
   .rnote .del:hover { color: var(--r-warn-ink); }
@@ -202,6 +204,7 @@
     table.matrix th, table.matrix td { padding-left: 4px; padding-right: 4px; }
   }
 </style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
 </head>
 <body class="r-body">
 
@@ -209,7 +212,7 @@
 <div id="gate-root">
   <div class="r-gate">
     <div class="r-gate-card">
-      <span class="r-lane" aria-hidden="true"></span>
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
       <h1>전체 출석현황</h1>
       <p class="r-gate-sub">모든 반 학생의 출석률과 최근 4주 기록을 봅니다.</p>
       <div class="r-field">
@@ -287,7 +290,9 @@
 <div id="risk-toast" role="status" aria-live="polite"></div>
 
 <script src="assets/janggyeol.js"></script>
-<script src="assets/runners-nav.js?v=6"></script>
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=8"></script>
 <script>
 /* ============================================================
  * 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -308,7 +313,7 @@ const Photos = (function () {
     return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
   }
   function avatarImg(name, gender, size) {
-    size = size || 28; const def = defaultAvatar(gender); const ver = _vers.get(slug(name));
+    size = size || 28; const def = RunFaces.by(name, gender); const ver = _vers.get(slug(name));
     const src = ver ? publicUrl(name, ver) : def; const nm = String(name).replace(/"/g, '&quot;');
     return '<img class="stu-photo" data-name="' + nm + '" data-gender="' + (gender || '') + '" src="' + src + '" data-def="' + def + '" ' +
       'onerror="this.onerror=null;this.src=this.dataset.def;" title="클릭하면 크게 보기" ' +
