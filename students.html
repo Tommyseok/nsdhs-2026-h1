@@ -128,6 +128,7 @@
     .psec { margin: 14px 16px 0; }
     .panel-head { padding: 18px 20px; }
   }
+  #count-line { word-break: keep-all; white-space: pre-line; }
 </style>
 <link rel="stylesheet" href="assets/run/pages.css?v=1">
 <style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
@@ -468,7 +469,7 @@ function renderGrid() {
     return a.localeCompare(b, 'ko');
   });
   if (!scope.length && !FULL_ACCESS.has(MY)) {
-    document.getElementById('count-line').textContent = '담당 반 정보가 없어서 볼 수 있는 학생이 없어요. 국장단에게 물어보세요.';
+    document.getElementById('count-line').textContent = '아직 담당 반이 없어요.\n맡은 반이 정해지면 우리 반 학생이 여기에 나와요.';
     document.getElementById('grid').innerHTML = '';
     return;
   }
