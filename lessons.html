@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="assets/runners-run.css?v=3">
 <style>
   /* 공과공부 전용 */
+  .qt-note { margin: 0 0 18px; padding: 16px 18px; border-radius: 16px; background: var(--run-sky, #EFF5F8); } .qt-note h2 { margin: 0 0 4px; font-size: 16px; } .qt-note p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--r-ink2); word-break: keep-all; }
   .pg-desc { margin: 6px 0 0; font-size: 14px; color: var(--r-muted); line-height: 1.55; max-width: 640px; }
   .lesson-list, .duty-list { position: relative; }
   .pg-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
@@ -121,7 +122,9 @@
       <div class="r-hello-sub" id="my-badge"></div>
       <h1>공과공부</h1>
     </div>
-    <p class="run-desc pg-desc">주별 공과 제목과 내용, 참고 자료를 봅니다. 입력·수정은 교육국을 포함한 국장단이 맡아요.</p>
+    <p class="run-desc pg-desc">주별 공과 제목과 내용, 참고 자료 · 담당 조계웅 목사님</p>
+
+    <div class="qt-note"><h2>2027년은 매일성경으로 해요</h2><p>매일성경 교재를 준비하고 있어요. 준비되면 이곳에 올릴게요.</p></div>
 
     <div class="pg-grid">
       <div id="detail-area"></div>
@@ -330,14 +333,14 @@ async function loadLessons() {
     return;
   }
   const cur = currentWeek();
-  SELECTED = LESSONS.find(l => l.week === cur) || LESSONS.find(l => l.week > cur) || LESSONS[LESSONS.length - 1] || null;
+  SELECTED = LESSONS.find(l => l.week === cur) || LESSONS.find(l => l.week > cur) || null; // 올해 공과가 끝나면 비워 두고 매일성경 안내만 보인다
   renderDetail();
   renderList();
 }
 
 function renderDetail() {
   const area = document.getElementById('detail-area');
-  if (!SELECTED) { area.innerHTML = '<div class="empty">등록된 공과 일정이 없습니다</div>'; return; }
+  if (!SELECTED) { area.innerHTML = ''; return; }
   const l = SELECTED;
   const isThisWeek = l.week === currentWeek();
   const weekNo = (l.label || '').split(' ')[1] || '';
@@ -399,7 +402,7 @@ function renderDetail() {
       videoHtml +
       bodyHtml +
       filesHtml +
-      (MY && MY.admin ? '<button class="r-btn r-btn-soft edit-btn" onclick="startEdit()">내용 입력·수정</button>' : '') +
+      (MY && /목사|총무/.test(MY.role) ? '<button class="r-btn r-btn-soft edit-btn" onclick="startEdit()">내용 입력·수정</button>' : '') +
     '</div>';
 }
 

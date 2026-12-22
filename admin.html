@@ -115,6 +115,7 @@
     button.mini-del:hover { background: #F5DAD7; }
     button.mini-edit:hover { background: var(--r-line); }
   }
+  #schedule { scroll-margin-top: 80px; } .sc-old { min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--r-accent); cursor: pointer; }
   .mcards { display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px; }
   .mcard { background: var(--r-sunken); border-radius: var(--r-radius-sm); padding: 12px 14px; min-width: 0; }
   .mcard .mform input, .mcard .mform textarea { background: var(--r-card); }
@@ -381,7 +382,7 @@ function enterApp(){
 /* ============ 렌더 ============ */
 let SEL_WEEK = ymd(sundayOf(new Date()));
 let LAST_NOTICES = [], LAST_SCHEDULE = [], LAST_PRAYERS = [], LAST_NAV = [];
-let EDIT_NOTICE = null, EDIT_PRAYER = null;
+let EDIT_NOTICE = null, EDIT_PRAYER = null, EDIT_SCHED = null, OLD_SCHED = false;
 async function renderAll(){
   const body=document.getElementById('admin-body');
   body.innerHTML='<div class="card"><span class="spin"></span><span class="loading">현황을 불러오는 중…</span></div>';
@@ -399,7 +400,9 @@ async function renderAll(){
     '<div class="a-col">' + sectionAccess(logs) + sectionNav(LAST_NAV) + '<div class="card" id="login-card"></div></div>' +
     '<div class="a-col">' + sectionAttendance(att) + sectionPhotos(photoSet) + '</div>' +
     sectionManage(LAST_NOTICES, LAST_SCHEDULE, LAST_PRAYERS);
-  renderLogin();
+  const goSched = () => document.getElementById('schedule').scrollIntoView({ behavior: 'instant' });
+  if (location.hash === '#schedule') { history.replaceState(null, '', location.pathname); goSched(); renderLogin().then(goSched); } // Home 일정에서 들어온 경우. 위쪽 카드가 다 채워지면 다시 맞춘다
+  else renderLogin();
   // 출석 주차 선택 이벤트
   const wk=document.getElementById('wk-sel');
   if(wk) wk.addEventListener('change', e=>{ SEL_WEEK=e.target.value; document.getElementById('att-body').innerHTML=attTable(window.__ATT||{}); });
@@ -501,9 +504,10 @@ function sectionPhotos(photoSet){
 /* 4) 공지 · 일정 · 전체 공유 기도 — 직접 등록/관리 */
 function sectionManage(notices, schedule, prayers){
   const studentOpts = ALL_CELLS.flatMap(c=>(CELL_STUDENTS[c]||[]).map(s=>s.name)).map(n=>`<option>${esc(n)}</option>`).join('');
-  const row = (mainHtml, date, table, id) =>
-    `<tr><td>${mainHtml}</td><td class="c" style="white-space:nowrap">${esc(date||'')}</td><td class="r"><button class="mini-del" onclick="removeItem('${table}','${escJs(id)}')">삭제</button></td></tr>`;
-  const schedList = (schedule||[]).map(s=>row(`<b>${esc(s.title||'')}</b>${s.note?` <span style="color:var(--r-muted);font-size:13px">· ${esc(s.note)}</span>`:''}`, s.date, 'schedule', s.id)).join('') || '<tr><td colspan="3" class="loading">등록된 일정이 없습니다.</td></tr>';
+  const today = ymd(new Date()), schedRow = x => x.id === EDIT_SCHED ? schedEditCard(x) : schedViewCard(x);
+  const next = (schedule||[]).filter(x => (x.date||'') >= today), old = (schedule||[]).filter(x => (x.date||'') < today).reverse();
+  const schedList = (next.map(schedRow).join('') || '<div class="loading" style="padding:10px 0">앞으로의 일정이 없습니다.</div>')
+    + (old.length ? `<details ${OLD_SCHED?'open':''} ontoggle="OLD_SCHED=this.open"><summary class="sc-old">지난 일정</summary><div class="mcards">${old.map(schedRow).join('')}</div></details>` : '');
 
   const noticeCards = (notices||[]).map(n => n.id === EDIT_NOTICE ? noticeEditCard(n) : noticeViewCard(n)).join('')
     || '<div class="loading" style="padding:10px 0">등록된 공지가 없습니다.</div>';
@@ -534,14 +538,14 @@ function sectionManage(notices, schedule, prayers){
       <div id="pu-msg" class="sub" style="margin:0"></div>
     </div>
 
-    <h3 class="mh">${ic('cal',18)}고등부 일정</h3>
+    <h3 class="mh" id="schedule">${ic('cal',18)}고등부 일정</h3>
     <div class="mform">
       <input id="sc-date" type="date">
       <input id="sc-title" placeholder="일정 제목 (예: 여름 수련회)">
       <input id="sc-note" placeholder="메모 (예: 11시 / 본당)">
       <button class="mpost" onclick="postSchedule()">일정 등록</button>
     </div>
-    <div class="tbl"><table class="mlist"><tbody>${schedList}</tbody></table></div>
+    <div class="mcards">${schedList}</div>
 
     <h3 class="mh">${ic('pray',18)}전체 공유 학생상황·기도</h3>
     <div class="mform">
@@ -580,6 +584,31 @@ function noticeEditCard(n){
       <label class="mck"><input type="checkbox" id="en-urgent" ${n.urgent?'checked':''}> 긴급(강조)</label>
       <button class="mpost" onclick="saveNoticeEdit('${escJs(n.id)}')">저장</button>
       <button class="mini-edit" onclick="cancelEditNotice()">취소</button>
+    </div>
+  </div>`;
+}
+const schedDay = d => { const [y,m,n] = (d||'').split('-').map(Number); return y ? `${y}. ${m}. ${n}. (${'일월화수목금토'[new Date(y,m-1,n).getDay()]})` : ''; };
+function schedViewCard(x){
+  return `<div class="mcard">
+    <div class="mcard-head">
+      <b>${esc(x.title||'')}</b>
+      <span class="mcard-date">${esc(schedDay(x.date))}</span>
+      <div class="mcard-actions">
+        <button class="mini-edit" aria-label="${esc(x.title||'')} 수정" onclick="editSchedule('${escJs(x.id)}')">수정</button>
+        <button class="mini-del" aria-label="${esc(x.title||'')} 삭제" onclick="removeItem('schedule','${escJs(x.id)}')">삭제</button>
+      </div>
+    </div>
+    ${x.note?`<div class="mcard-body">${esc(x.note)}</div>`:''}
+  </div>`;
+}
+function schedEditCard(x){
+  return `<div class="mcard">
+    <div class="mform" style="margin-bottom:0">
+      <input id="es-date" type="date" aria-label="날짜" value="${esc(x.date||'')}">
+      <input id="es-title" aria-label="일정 제목" value="${esc(x.title||'')}" placeholder="일정 제목">
+      <input id="es-note" aria-label="메모" value="${esc(x.note||'')}" placeholder="메모">
+      <button class="mpost" onclick="saveScheduleEdit('${escJs(x.id)}')">저장</button>
+      <button class="mini-edit" onclick="cancelEditSchedule()">취소</button>
     </div>
   </div>`;
 }
@@ -655,6 +684,13 @@ async function saveNoticeEdit(id){
 async function toggleNoticeHome(id, checked){
   try{ await Hub.update('notices', id, {show_home:checked}); renderAll(); }
   catch(e){ alert('변경 실패: '+(e.message||e)); }
+}
+function editSchedule(id){ EDIT_SCHED=id; rerenderManage(); document.getElementById('es-title').focus(); }
+function cancelEditSchedule(){ EDIT_SCHED=null; rerenderManage(); }
+async function saveScheduleEdit(id){
+  const date=_v('es-date'), title=_v('es-title'); if(!date||!title){ alert('날짜와 제목을 입력해 주세요'); return; }
+  try{ await Hub.update('schedule', id, {date, title, note:_v('es-note')}); EDIT_SCHED=null; renderAll(); }
+  catch(e){ alert('수정 실패: '+(e.message||e)); }
 }
 function editPrayer(id){ EDIT_PRAYER=id; rerenderManage(); }
 function cancelEditPrayer(){ EDIT_PRAYER=null; rerenderManage(); }

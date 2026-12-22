@@ -90,6 +90,7 @@
   .h-att .r-btn { margin-top: 14px; }
 
   .h-week { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
+  #schedule-edit[hidden] { display: none; }
   .run-it { display: flex; align-items: center; gap: 12px; min-height: 60px; min-width: 0; }
   .run-it > span:last-child { min-width: 0; }
   .run-it b { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.4; }
@@ -190,7 +191,7 @@
       </section>
 
       <section class="r-tile d-sch">
-        <h2 class="r-tile-h">다가오는 일정 <small id="schedule-count"></small></h2>
+        <h2 class="r-tile-h">다가오는 일정 <small id="schedule-count"></small><a class="r-more" id="schedule-edit" href="admin.html#schedule" hidden>고치기</a></h2>
         <div id="schedule-list"></div>
       </section>
 
@@ -672,6 +673,7 @@ function showApp() {
   document.getElementById('gate-root').style.display = 'none';
   document.getElementById('app-root').style.display = '';
   if (window.RunnersNav) { RunnersNav.setUser({ name: me.name, admin: !!me.admin }); RunnersNav.onLogout = logout; }
+  document.getElementById('schedule-edit').hidden = !me.admin;
   document.querySelectorAll('[data-run-ic]').forEach(el => { el.innerHTML = RunIcons.svg(el.getAttribute('data-run-ic'), 30); });
 
   // 인사
@@ -723,7 +725,7 @@ function renderNewcomer(me) {
       ['meeting-2027.html', 'horn', '2027 교사총회', '12월 13일 총회에서 나눈 이야기와 안건'],
       ['council.html', 'whistle', '회의록·공지', '전체 공개 회의록과 공지, 투표'],
       ['retreat-2026-summer-report.html', 'table', '여름수련회 설문 결과', '2026 여름수련회를 학생과 교사가 평가한 내용'],
-      ['meeting-2027.html#tab-camp', 'tent', '겨울수련회 준비', '준비 일정과 앞으로 정할 것'],
+      ['retreat.html', 'tent', '겨울수련회', '일정과 준비할 것, 공지'],
     ]],
     ['학생과 출석', [
       ['attendance-overview.html', 'oval', '출석 통계', '고등부 전체와 반별 출석현황'],
@@ -731,7 +733,7 @@ function renderNewcomer(me) {
       ['prayer.html', 'heart', '학생상황·기도', '선생님들이 함께 보는 학생상황과 기도제목'],
     ]],
     ['예배와 모임', [
-      ['lessons.html', 'book', '공과공부', '주차별 공과와 자료'],
+      ['lessons.html', 'book', '공과공부', '2027년은 매일성경, 교재 준비 중'],
       ['worship-duty.html', 'flag', '예배위원', '주일 예배를 섬기는 반 순서'],
       ['outings.html', 'map', '아웃팅', '반별 아웃팅 기록'],
     ]],
@@ -1000,12 +1002,12 @@ async function loadLessons() {
   let lessons = [];
   try { lessons = await Hub.select('lessons?select=*&active=eq.true&order=week.asc'); } catch (e) { console.warn(e); }
   const cur = currentLessonWeek();
-  const hit = lessons.find(l => l.week === cur) || lessons.find(l => l.week > cur) || lessons[lessons.length - 1];
+  const hit = lessons.find(l => l.week === cur) || lessons.find(l => l.week > cur);
   document.getElementById('lesson-count').textContent = hit ? fmtLessonMD(hit.week) : '';
   const mini = document.getElementById('mini-lesson');
   if (!hit) {
-    list.innerHTML = '<div class="r-empty">등록된 공과 일정이 없어요.</div>';
-    mini.textContent = '등록된 일정 없음';
+    list.innerHTML = lessons.length ? '<div class="r-empty">2027년은 매일성경으로 해요. 교재를 준비하고 있어요.</div>' : '<div class="r-empty">공과를 불러오지 못했어요.</div>';
+    mini.textContent = lessons.length ? '매일성경 교재 준비 중' : '불러오지 못했어요';
     return;
   }
   mini.textContent = `${hit.label || fmtLessonMD(hit.week)}${hit.title ? ' · ' + hit.title : ''}`;
