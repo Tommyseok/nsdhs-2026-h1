@@ -7,10 +7,10 @@
 <link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="내수동 경주자 2026">
+<meta name="apple-mobile-web-app-title" content="Runners">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Runners 2026 · 내 소개</title>
+<title>Runners · 내 소개</title>
 <meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=3">
@@ -89,7 +89,7 @@
 const $ = id => document.getElementById(id), A = window.RunnersAuth, C = window.RunnersContact;
 let ME = null, PHOTO = null;
 const ALL = new URLSearchParams(location.search).get('id') === 'all', LOGIN = 'login.html?next=' + encodeURIComponent('my-info.html' + (ALL ? '?id=all' : '')); // 총무가 관리자 화면에서 모인 소개를 볼 때. 나중에 공개할 페이지는 따로 만든다
-if (ALL) { $('h1').textContent = '선생님 소개'; document.title = 'Runners 2026 · 선생님 소개'; }
+if (ALL) { $('h1').textContent = '선생님 소개'; document.title = 'Runners · 선생님 소개'; }
 const msg = (id, t, bad) => { $(id).textContent = t; $(id).className = 'm-msg' + (bad ? ' bad' : ''); };
 const call = t => t.name + (t.pastor ? ' 목사님' : ' 선생님');
 const isPhoto = p => /^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/.test(p || '');

@@ -1,7 +1,7 @@
 {
-  "name": "내수동 경주자 2026",
-  "short_name": "내수동 경주자 2026",
-  "description": "내수동 고등부 2026 교사 운영 시스템",
+  "name": "Runners",
+  "short_name": "Runners",
+  "description": "내수동교회 고등부 교사 운영 시스템",
   "start_url": "dashboard.html",
   "scope": "./",
   "display": "standalone",
