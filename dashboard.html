@@ -180,6 +180,8 @@
 
     <section class="bn" id="banner" aria-label="주요 행사와 소식" hidden></section>
 
+    <a class="h-duty" id="apart-todo" href="keep-apart.html" hidden><span data-run-ic="key"></span><span><b>학생 반 편성 알림</b><span>목사님과 총무만 볼 수 있어요. 눌러서 확인해 주세요.</span></span></a>
+
     <section class="r-tile h-ask" id="ask-tile" hidden></section>
 
     <div class="h-grid">
@@ -705,6 +707,7 @@ function showApp() {
   renderSchedule();
   renderBirthdays(me);
   loadBanner();
+  loadApart(me);
   loadDutyPreview();
   loadLessons();
   renderPrayers();
@@ -726,6 +729,16 @@ async function loadBanner() {
   try {
     const r = await fetch(Hub.REST + '/rpc/hs_banners', { method: 'POST', headers: Hub.H, body: '{}' }); if (!r.ok) throw new Error('banner ' + r.status);
     const list = await r.json(), now = JSON.stringify(list); if (now !== old) put(list); try { localStorage.setItem(KEY, now); } catch (e) {}
+  } catch (e) { console.warn(e); }
+}
+
+/* ===== 같은 반에 넣을 수 없는 학생 알림: 목사님과 총무가 아직 확인하지 않았을 때만. 이름과 이유는 keep-apart.html에서 로그인으로만 열린다 ===== */
+async function loadApart(me) {
+  if (me.position !== '목사' && me.position !== '총무') return;
+  try {
+    if (!localStorage.getItem('nsdhs-hs-auth')) return;
+    for (const src of ['assets/vendor/supabase-js-2.121.0.js', 'assets/runners-auth.js?v=1']) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+    document.getElementById('apart-todo').hidden = !(await RunnersAuth.rpc('hs_keep_apart')).some(k => !k.seen);
   } catch (e) { console.warn(e); }
 }
 

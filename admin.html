@@ -806,6 +806,7 @@ async function renderLogin(){
   }).join('');
   el.innerHTML=head+`<div class="sub">섬기는 선생님 ${work.length}명 중 ${work.filter(t=>t.accounts.length).length}명 연결 · 안식 ${on.length-work.length}명</div>
     <div class="lg-me"><span>${esc(me.name)} 선생님으로 로그인됨</span>${link('확인','login.html?check')}</div>
+    <div class="lg-me"><span>같은 반에 넣을 수 없는 학생과 이유</span>${link('보기','keep-apart.html')}</div>
     ${LG_ERR?`<div class="tag danger" role="alert">${esc(LG_ERR)}</div>`:''}
     <h3 class="lg-h">승인 기다림 ${LG_REQ.list.length}명</h3>${reqs?'<div class="sub">별명이나 사진으로 누구인지 모르겠으면 선생님께 물어본 뒤 승인해 주세요.</div>'+reqs:'<div class="sub">새 신청이 없어요.</div>'}${lgNotiRow()}
     <h3 class="lg-h">단톡방 링크</h3><div class="sub">선생님 단톡방에만 올려 주세요. 이름 목록에는 아직 연결되지 않은 선생님만 나오고, 안식 선생님은 빠져요.</div>${join}

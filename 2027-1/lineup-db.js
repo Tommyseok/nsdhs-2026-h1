@@ -32,8 +32,9 @@ const LDB = (function () {
     const r = await fetch(SB + path, Object.assign({ headers: SBH() }, opt || {}));
     const t = await r.text();
     if (!r.ok) {
-      let m = '';
-      try { m = JSON.parse(t).message || ''; } catch (_) {}
+      let m = '', d = '';
+      try { const j = JSON.parse(t); m = j.message || ''; d = j.details || ''; } catch (_) {}
+      if (m === 'keep_apart') { const e = new Error(m); e.pair = d.split(','); throw e; }   // 같은 반에 넣을 수 없는 학생. 이름은 저장소가 알려 준다
       throw new Error(/^(owner_only|admin_only)$/.test(m) ? m : 'supabase ' + r.status);
     }
     return t ? JSON.parse(t) : null;
@@ -78,8 +79,9 @@ const LDB = (function () {
     },
     setFinal: async id => {
       const by = me(), t = now();
-      await sb(T.d + '?status=eq.final&id=neq.' + encodeURIComponent(id), { method: 'PATCH', headers: minimal(), body: JSON.stringify({ status: 'draft', updated_by: by }) });
+      // 새 발행이 막히면 지금 발행본이 그대로 남도록 새것을 먼저 올린다
       await sb(T.d + '?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: minimal(), body: JSON.stringify({ status: 'final', updated_by: by, updated_at: t }) });
+      await sb(T.d + '?status=eq.final&id=neq.' + encodeURIComponent(id), { method: 'PATCH', headers: minimal(), body: JSON.stringify({ status: 'draft', updated_by: by }) });
       return t;
     },
     getStages: () => sb(T.s + '?select=key,status'),
@@ -123,5 +125,6 @@ function ldbErrorText(e) {
     site_unreachable: '교사 사이트를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요',
     too_large: '초안이 너무 큽니다',
     not_found: '초안을 찾을 수 없습니다',
+    keep_apart: '같은 반에 넣을 수 없는 학생이 있습니다. 이유는 목사님과 총무에게 문의해 주세요',
   })[m] || m;
 }

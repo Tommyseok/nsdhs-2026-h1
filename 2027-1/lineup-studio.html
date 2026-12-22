@@ -483,13 +483,20 @@
     <div class="cf-acts"><button class="sbtn primary" onclick="closeModal('left-ovl')">확인</button></div>
   </div>
 </div>
+<div class="modal-ovl" id="apart-ovl">
+  <div class="modal cf" role="alertdialog" aria-labelledby="apart-h" aria-describedby="apart-body">
+    <h3 id="apart-h">저장할 수 없습니다</h3>
+    <div id="apart-body"></div>
+    <div class="cf-acts"><button class="sbtn primary" onclick="closeModal('apart-ovl')">확인</button></div>
+  </div>
+</div>
 <div class="ls-guide" id="ls-guide" hidden role="status"></div>
 <div id="toast"></div>
 
 <script src="../assets/run/icons.js?v=1"></script>
 <script src="faces.js?v=1"></script>
 <script src="../assets/runners-nav.js?v=8"></script>
-<script src="lineup-db.js?v=2"></script>
+<script src="lineup-db.js?v=3"></script>
 <script>
 /* ===== 상수 ===== */
 const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
@@ -927,7 +934,7 @@ function copyBoardViewUrl() {
 async function publishDraftUrl() {
   if (!DRAFT) { showToast('불러온 초안이 없습니다'); return; }
   if (DIRTY && !confirm('저장하지 않은 변경이 있습니다. 저장 후 발행할까요?')) return;
-  try { if (!(await setFinalNow())) return; } catch (e) { showToast('발행 실패 — ' + ldbErrorText(e)); return; }
+  try { if (!(await setFinalNow())) return; } catch (e) { if (!showApart(e)) showToast('발행 실패 — ' + ldbErrorText(e)); return; }
   const url = boardViewUrl() + '?d=' + encodeURIComponent(DRAFT.id);
   (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(
     () => showToast('"' + DRAFT.name + '" 링크 복사됨 — 전체 교사에게 공유하세요 (로그인 필요)'),
@@ -1456,6 +1463,15 @@ async function pickDraft(id) {
   adoptDraft(row);
   showToast('"' + DRAFT.name + '" 불러옴');
 }
+/* 같은 반에 넣을 수 없는 학생이면 저장소가 막는다(hs_private.keep_apart). 이유는 화면에 적지 않는다 */
+function showApart(e) {
+  if (!e || e.message !== 'keep_apart') return false;
+  const [a, b] = e.pair || [], nm = a && findHome(a) === findHome(b) ? findHome(a) : '';
+  document.getElementById('apart-body').innerHTML = `<p><b>${esc(a || '')}</b>, <b>${esc(b || '')}</b> 학생은 같은 반에 넣을 수 없습니다.${nm && nm !== POOL ? ` 지금 두 학생이 ${esc(nm)}에 있습니다. 한 명을 다른 반으로 옮긴 뒤 다시 저장해 주세요.` : ''}</p><p>이유는 목사님과 총무에게 문의해 주세요.</p>`;
+  closeModal('conf-ovl');
+  document.getElementById('apart-ovl').classList.add('show');
+  return true;
+}
 async function saveDraft(saveAs) {
   if (SAVING) return false;
   let id = DRAFT.id, name = DRAFT.name;
@@ -1479,7 +1495,7 @@ async function saveDraft(saveAs) {
     if (fresh) DRAFT.status = 'draft';
     BASE = cleanData(row.data); STALE = null;
     if (JSON.stringify(DRAFT.data) === sent) clearDirty();
-  } catch (e) { showToast('저장 실패 — ' + ldbErrorText(e)); return false; }
+  } catch (e) { if (!showApart(e)) showToast('저장 실패 — ' + ldbErrorText(e)); return false; }
   finally { SAVING = false; }
   await loadDraftList(id);
   showToast('저장 완료 — ' + name);
@@ -1498,7 +1514,7 @@ async function setFinalNow() {
 async function finalizeDraft() {
   if (!confirm('이 초안을 확정본으로 표시할까요?\n(다른 초안의 확정 표시는 해제됩니다)')) return;
   try { if (await setFinalNow()) showToast('확정본으로 표시했습니다'); }
-  catch (e) { showToast('실패 — ' + ldbErrorText(e)); }
+  catch (e) { if (!showApart(e)) showToast('실패 — ' + ldbErrorText(e)); }
 }
 
 /* ===== 이동 로직 ===== */
