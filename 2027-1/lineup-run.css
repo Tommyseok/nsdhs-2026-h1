@@ -199,8 +199,17 @@ html[data-theme="run"] {
 #log-body article { padding: 14px 0; border-bottom: 1px solid var(--r-line); }
 #log-body header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; font-size: 13px; color: var(--r-muted); }
 #log-body header b { font-size: 15px; font-weight: 700; color: var(--r-ink); }
-#log-body ul { list-style: none; margin: 6px 0 0; padding: 0; }
-#log-body li { display: flex; align-items: baseline; gap: 10px; padding: 4px 0; font-size: 14.5px; line-height: 1.5; color: var(--r-ink2); }
-#log-body li b { font-weight: 600; color: var(--r-ink); min-width: 4.2em; }
+:is(#log-body, .cf) ul { list-style: none; margin: 6px 0 0; padding: 0; }
+:is(#log-body, .cf) li { display: flex; align-items: baseline; gap: 10px; padding: 4px 0; font-size: 14.5px; line-height: 1.5; color: var(--r-ink2); }
+:is(#log-body, .cf) li b { font-weight: 600; color: var(--r-ink); min-width: 4.2em; }
 #log-body details ul { margin-top: 0; }
 #log-body summary { display: inline-flex; align-items: center; min-height: 44px; font-size: 13.5px; color: var(--r-muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* 다른 분이 먼저 저장했을 때 */
+.cf p { margin: 10px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--r-ink2); word-break: keep-all; }
+.cf h4 { margin: 16px 0 0; font-size: 14px; font-weight: 700; color: var(--r-ink); }
+.cf ul { max-height: 30vh; overflow-y: auto; }
+.cf-acts { display: grid; gap: 8px; margin-top: 18px; }
+.cf-acts .sbtn { min-height: 48px; font-size: 15px; }
+.cf-acts [hidden] { display: none; }
+.cf-x { min-height: 44px; border: 0; background: none; font: inherit; font-size: 14px; color: var(--r-muted); cursor: pointer; }

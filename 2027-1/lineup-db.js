@@ -65,19 +65,22 @@ const LDB = (function () {
     getFinal: async id => ((await sb(id
       ? T.d + '?id=eq.' + encodeURIComponent(id) + '&select=id,name,status,data,updated_at'
       : T.d + '?active=eq.true&status=eq.final&select=id,name,status,data,updated_at&order=updated_at.desc&limit=1')) || [])[0] || null,
-    saveDraft: async row => {
-      const id = String(row.id || '');
-      const old = ((await sb(T.d + '?id=eq.' + encodeURIComponent(id) + '&select=status')) || [])[0];
-      const t = now();
-      await sb(T.d + '?on_conflict=id', { method: 'POST', headers: minimal('resolution=merge-duplicates'), body: JSON.stringify({
-        id, name: String(row.name || '').slice(0, 60), data: row.data || {}, status: old ? old.status : 'draft', active: true, updated_by: me(), updated_at: t }) });
+    saveDraft: async (row, base) => {
+      const id = String(row.id || ''), t = now();
+      const v = { name: String(row.name || '').slice(0, 60), data: row.data || {}, updated_by: me(), updated_at: t };
+      if (base) {
+        const hit = await sb(T.d + '?id=eq.' + encodeURIComponent(id) + '&active=eq.true&updated_at=eq.' + encodeURIComponent(base) + '&select=id',
+          { method: 'PATCH', headers: Object.assign({ 'Prefer': 'return=representation' }, SBH()), body: JSON.stringify(v) });
+        return hit && hit.length ? { id, updated_at: t } : null;
+      }
+      await sb(T.d, { method: 'POST', headers: minimal(), body: JSON.stringify(Object.assign({ id, status: 'draft', active: true }, v)) });
       return { id, updated_at: t };
     },
     setFinal: async id => {
       const by = me(), t = now();
       await sb(T.d + '?status=eq.final&id=neq.' + encodeURIComponent(id), { method: 'PATCH', headers: minimal(), body: JSON.stringify({ status: 'draft', updated_by: by }) });
       await sb(T.d + '?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: minimal(), body: JSON.stringify({ status: 'final', updated_by: by, updated_at: t }) });
-      return true;
+      return t;
     },
     getStages: () => sb(T.s + '?select=key,status'),
     setStage: async (key, status) => {

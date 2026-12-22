@@ -266,7 +266,7 @@
     #toast.show { transform: translateX(-50%); }
   }
 </style>
-<link rel="stylesheet" href="lineup-run.css?v=3">
+<link rel="stylesheet" href="lineup-run.css?v=4">
 </head>
 <body class="r-body">
 
@@ -463,13 +463,33 @@
   <div class="cap"></div>
 </div>
 
+<!-- 다른 분이 먼저 저장했을 때 -->
+<div class="modal-ovl" id="conf-ovl">
+  <div class="modal cf">
+    <h3>다른 분이 먼저 저장했습니다</h3>
+    <div id="conf-body"></div>
+    <div class="cf-acts">
+      <button class="sbtn primary" id="conf-merge" onclick="mergeMine()">최신 명단에 내 변경 넣기</button>
+      <button class="sbtn" onclick="saveCopy()">내 것을 다른 이름으로 저장</button>
+      <button class="sbtn" id="conf-reload" onclick="reloadLatest()">내 변경을 버리고 새로 불러오기</button>
+      <button class="cf-x" onclick="closeModal('conf-ovl')">나중에 하기</button>
+    </div>
+  </div>
+</div>
+<div class="modal-ovl" id="left-ovl">
+  <div class="modal cf">
+    <h3>직접 확인할 것이 있습니다</h3>
+    <div id="left-body"></div>
+    <div class="cf-acts"><button class="sbtn primary" onclick="closeModal('left-ovl')">확인</button></div>
+  </div>
+</div>
 <div class="ls-guide" id="ls-guide" hidden role="status"></div>
 <div id="toast"></div>
 
 <script src="../assets/run/icons.js?v=1"></script>
 <script src="faces.js?v=1"></script>
 <script src="../assets/runners-nav.js?v=8"></script>
-<script src="lineup-db.js"></script>
+<script src="lineup-db.js?v=2"></script>
 <script>
 /* ===== 상수 ===== */
 const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
@@ -906,10 +926,8 @@ function copyBoardViewUrl() {
 }
 async function publishDraftUrl() {
   if (!DRAFT) { showToast('불러온 초안이 없습니다'); return; }
-  if (DIRTY) { if (!confirm('저장하지 않은 변경이 있습니다. 저장 후 발행할까요?')) return; await saveDraft(false); }
-  try { await LDB.setFinal(DRAFT.id); } catch (e) { showToast('발행 실패 — ' + ldbErrorText(e)); return; }
-  DRAFT.status = 'final';
-  await loadDraftList(DRAFT.id);
+  if (DIRTY && !confirm('저장하지 않은 변경이 있습니다. 저장 후 발행할까요?')) return;
+  try { if (!(await setFinalNow())) return; } catch (e) { showToast('발행 실패 — ' + ldbErrorText(e)); return; }
   const url = boardViewUrl() + '?d=' + encodeURIComponent(DRAFT.id);
   (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(
     () => showToast('"' + DRAFT.name + '" 링크 복사됨 — 전체 교사에게 공유하세요 (로그인 필요)'),
@@ -1081,12 +1099,106 @@ function renderGuide() {
     g.innerHTML = `<p><small>${small}</small><b>${big}</b></p>${label ? `<button class="sbtn${main ? ' primary' : ''}" onclick="${fn}">${label}</button>` : ''}`;
   };
   if (VIEW === 'board' && SELECTED) return show(esc(SELECTED) + ' 선택함', '옮길 반 이름을 누르세요', '취소', `tapStu('${escJs(SELECTED)}')`);
+  if (VIEW === 'board' && DIRTY && STALE) return show(esc(STALE.updated_by || '다른') + ' 선생님이 먼저 저장했습니다', '내가 바꾼 것과 합쳐 주세요', '합치기', 'openConflict(STALE)', true);
   if (VIEW === 'board' && DIRTY) return show('바꾼 내용이 있습니다', '저장을 누르세요', '저장', 'saveDraft(false)', true);
   if (!cur || VIEW === 'match' || VIEW === 'log') { g.hidden = true; return; }
   const at = `현재 ${i + 1}단계 · ${cur.t}`;
   if (cur.view !== VIEW) return show(at, VIEW === 'board' ? '이 단계는 보드에서 할 일이 없습니다' : '이 단계는 지망과 관계가 없습니다', '할 일 보기', "setView('hub')", true);
   show(at, next === 'fin' ? '끝났으면 다음 단계로 넘어가세요' : cur.hint, N.canFin ? `${i + 1}단계 마치기` : '', `confirmStage('${cur.n}')`, next === 'fin');
 }
+
+/* ===== 동시에 고칠 때 — 내가 불러온 뒤 다른 분이 저장했으면 덮어쓰지 않고 멈춘다 ===== */
+let BASE = null, SAVING = false, STALE = null;   // BASE 불러올 때의 편성, STALE 다른 분이 먼저 저장한 최신 명단
+const sortKeys = v => Array.isArray(v) ? v.map(sortKeys) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sortKeys(v[k])])) : v;
+function cleanData(d) {
+  const x = JSON.parse(JSON.stringify(d || {}));
+  if (!x.constraints) x.constraints = { sep: [], keep: [] };
+  if (!Array.isArray(x.classes)) x.classes = [];
+  x.classes.forEach(c => { if (!Array.isArray(c.teachers)) c.teachers = []; });
+  if (!Array.isArray(x.pool)) x.pool = [];
+  return x;
+}
+const sameData = (a, b) => JSON.stringify(sortKeys(cleanData(a))) === JSON.stringify(sortKeys(cleanData(b)));
+function flatData(d) {
+  const m = new Map(), x = cleanData(d), put = (t, n, v) => m.set(t + '|' + n, { t, n, v });
+  x.classes.forEach(c => { put('c', c.nm, '있음'); c.students.forEach(s => put('s', s, c.nm)); c.teachers.forEach(s => put('t', s, c.nm)); });
+  x.pool.forEach(s => put('s', s, '미배정'));
+  ['sep', 'keep'].forEach(k => (x.constraints[k] || []).forEach(p => put(k, p.join(k === 'sep' ? '↔' : '+'), '있음')));
+  return m;
+}
+function diffData(a, b) {
+  const A = flatData(a), B = flatData(b), out = [];
+  new Set([...A.keys(), ...B.keys()]).forEach(k => { const x = A.get(k), y = B.get(k); if ((x && x.v) !== (y && y.v)) out.push({ t: (x || y).t, n: (x || y).n, from: x ? x.v : null, to: y ? y.v : null }); });
+  return out;
+}
+function adoptDraft(row) {
+  DRAFT = row;
+  DRAFT.data = cleanData(row.data);
+  BASE = cleanData(row.data);
+  STALE = null; UNDO = []; SELECTED = null;
+  clearDirty();
+  render();
+}
+/* 다른 분이 저장했는지 가끔 본다. 내가 고치던 것이 없으면 바로 불러오고, 있으면 아래 안내로 알린다 */
+async function watchDraft() {
+  if (document.hidden || SAVING || !DRAFT || !DRAFT.id || document.querySelector('.modal-ovl.show')) return;
+  const id = DRAFT.id, seen = DRAFT.updated_at;
+  try {
+    const head = ((await LDB.listDrafts()) || []).find(d => d.id === id);
+    if (!head || Date.parse(head.updated_at) === Date.parse(STALE ? STALE.updated_at : seen)) return;
+    const row = await LDB.getDraft(id);
+    if (!row || SAVING || DRAFT.id !== id || DRAFT.updated_at !== seen) return;
+    if (sameData(row.data, BASE)) { DRAFT.updated_at = row.updated_at; DRAFT.status = row.status; return; }
+    if (DIRTY) { STALE = row; renderGuide(); return; }
+    if (SELECTED || document.querySelector('.dragging')) return;
+    adoptDraft(row);
+    await loadDraftList(id);
+    showToast((row.updated_by || '다른') + ' 선생님이 저장한 내용을 불러왔습니다');
+  } catch (e) { console.warn(e); }
+}
+function openConflict(row) {
+  STALE = row || null;
+  const mine = diffData(BASE, data()), box = document.getElementById('conf-body');
+  const when = row ? new Date(row.updated_at).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit' }) : '';
+  box.innerHTML = (row
+    ? `<p><b>${esc(row.updated_by || '다른')} 선생님</b>이 ${when}에 이 명단을 바꿔 저장했습니다. 그 내용이 지워지지 않도록 저장을 멈췄습니다.</p>`
+    : '<p>이 초안은 다른 분이 지웠습니다. 다른 이름으로 저장하면 내가 바꾼 것이 남습니다.</p>')
+    + (mine.length ? `<h4>내가 바꾼 것 ${mine.length}건</h4><ul class="lg-list">${mine.map(c => `<li>${logLine(c)}</li>`).join('')}</ul>` : '');
+  document.getElementById('conf-merge').hidden = document.getElementById('conf-reload').hidden = !row;
+  document.getElementById('conf-ovl').classList.add('show');
+  renderGuide();
+}
+/* 최신 명단 위에 내가 옮긴 학생·선생님을 다시 넣는다. 같은 사람을 둘 다 옮겼으면 다른 분 것을 두고 알려 준다 */
+function mergeMine() {
+  const row = STALE, base = BASE, mine = diffData(base, data()), now = flatData(row.data), left = [], put = [];
+  const next = cleanData(row.data), cls = nm => next.classes.find(c => c.nm === nm);
+  for (const c of mine) {
+    const cur = now.has(c.t + '|' + c.n) ? now.get(c.t + '|' + c.n).v : null;
+    if (cur === c.to) continue;
+    if (c.t !== 's' && c.t !== 't') { left.push(c); continue; }
+    const toPool = c.t === 's' && c.to === '미배정';
+    if (cur !== c.from || (c.to && !toPool && !cls(c.to))) { left.push(c); continue; }
+    const key = c.t === 's' ? 'students' : 'teachers';
+    next.classes.forEach(x => { x[key] = x[key].filter(n => n !== c.n); });
+    if (c.t === 's') next.pool = next.pool.filter(n => n !== c.n);
+    if (toPool) next.pool.push(c.n); else if (c.to) cls(c.to)[key].push(c.n);
+    put.push(c);
+  }
+  closeModal('conf-ovl');
+  adoptDraft(row);
+  if (put.length) { snapshot(); DRAFT.data = next; markDirty(); render(); }
+  loadDraftList(row.id);
+  if (left.length) {
+    document.getElementById('left-body').innerHTML = `<p>${put.length ? `${put.length}건은 최신 명단에 넣었습니다. ` : ''}아래는 다른 분의 변경과 겹치거나 자동으로 넣을 수 없어 그대로 두었습니다. 필요하면 보드에서 직접 바꿔 주세요.</p><ul class="lg-list">${left.map(c => `<li>${logLine(c)}</li>`).join('')}</ul>`;
+    document.getElementById('left-ovl').classList.add('show');
+  } else showToast(put.length ? '최신 명단에 내 변경을 넣었습니다. 확인하고 저장해 주세요' : '최신 명단에 이미 들어 있습니다');
+}
+function reloadLatest() {
+  if (!confirm('내가 바꾼 것을 버리고 최신 명단을 불러올까요?')) return;
+  const row = STALE;
+  closeModal('conf-ovl'); adoptDraft(row); loadDraftList(row.id); showToast('최신 명단을 불러왔습니다');
+}
+async function saveCopy() { if (await saveDraft(true)) closeModal('conf-ovl'); }
 
 /* ===== 변경 기록 — 총무만. 저장할 때 서버가 앞뒤를 비교해 남기고(hs_private.lineup_log), 총무의 카카오 로그인으로만 읽힌다 ===== */
 const LOG_OWNER = '석준원';
@@ -1340,33 +1452,52 @@ async function pickDraft(id) {
   let row = null;
   try { row = await LDB.getDraft(id); } catch (e) { showToast(ldbErrorText(e)); return; }
   if (!row) { showToast('초안을 찾을 수 없습니다'); return; }
-  DRAFT = row;
   document.getElementById('draft-sel').value = row.id;   // 목록에 보이는 이름 = 불러온 초안
-  if (!DRAFT.data.constraints) DRAFT.data.constraints = { sep: [], keep: [] };
-  DRAFT.data.classes.forEach(c => { if (!Array.isArray(c.teachers)) c.teachers = []; });
-  if (!Array.isArray(DRAFT.data.pool)) DRAFT.data.pool = [];
-  UNDO = []; SELECTED = null; clearDirty();
-  render();
+  adoptDraft(row);
   showToast('"' + DRAFT.name + '" 불러옴');
 }
 async function saveDraft(saveAs) {
+  if (SAVING) return false;
   let id = DRAFT.id, name = DRAFT.name;
-  if (saveAs || !id) {
+  const fresh = saveAs || !id;
+  if (fresh) {
     name = prompt('초안 이름', (DRAFT.name || '새 초안') + ' 사본');
-    if (!name) return;
+    if (!name) return false;
     id = 'D' + Date.now();
   }
-  const row = { id, name, data: DRAFT.data, status: 'draft', updated_by: MY, updated_at: new Date().toISOString(), active: true };
-  try { await LDB.saveDraft(row); } catch (e) { showToast('저장 실패 — ' + ldbErrorText(e)); return; }
-  DRAFT.id = id; DRAFT.name = name;
-  clearDirty();
+  const sent = JSON.stringify(DRAFT.data), row = { id, name, data: JSON.parse(sent) };
+  SAVING = true;
+  try {
+    let r = await LDB.saveDraft(row, fresh ? null : DRAFT.updated_at);
+    if (!r) {
+      const cur = await LDB.getDraft(id);
+      if (cur && sameData(cur.data, row.data)) r = cur;                                             // 같은 내용이 이미 저장됨
+      else if (cur && sameData(cur.data, BASE)) r = await LDB.saveDraft(row, cur.updated_at);        // 편성은 그대로이고 발행 표시만 바뀜
+      if (!r) { openConflict(cur || null); return false; }
+    }
+    DRAFT.id = id; DRAFT.name = name; DRAFT.updated_at = r.updated_at;
+    if (fresh) DRAFT.status = 'draft';
+    BASE = cleanData(row.data); STALE = null;
+    if (JSON.stringify(DRAFT.data) === sent) clearDirty();
+  } catch (e) { showToast('저장 실패 — ' + ldbErrorText(e)); return false; }
+  finally { SAVING = false; }
   await loadDraftList(id);
   showToast('저장 완료 — ' + name);
+  return true;
+}
+/* 발행: 저장이 끝났고 화면이 최신일 때만 */
+async function setFinalNow() {
+  if (DIRTY && !(await saveDraft(false))) return false;
+  const cur = await LDB.getDraft(DRAFT.id);
+  if (!cur || !sameData(cur.data, DRAFT.data)) { if (cur) { adoptDraft(cur); await loadDraftList(cur.id); } showToast('다른 분이 방금 바꿨습니다. 최신 명단을 확인하고 다시 눌러 주세요'); return false; }
+  const t = await LDB.setFinal(DRAFT.id);
+  DRAFT.status = 'final'; if (typeof t === 'string') DRAFT.updated_at = t;
+  await loadDraftList(DRAFT.id);
+  return true;
 }
 async function finalizeDraft() {
   if (!confirm('이 초안을 확정본으로 표시할까요?\n(다른 초안의 확정 표시는 해제됩니다)')) return;
-  if (DIRTY) await saveDraft(false);
-  try { await LDB.setFinal(DRAFT.id); DRAFT.status = 'final'; await loadDraftList(DRAFT.id); showToast('확정본으로 표시했습니다'); }
+  try { if (await setFinalNow()) showToast('확정본으로 표시했습니다'); }
   catch (e) { showToast('실패 — ' + ldbErrorText(e)); }
 }
 
@@ -1848,6 +1979,7 @@ async function showApp() {
   if (rows.length) await pickDraft(rows.find(d => d.status === 'final')?.id || rows[0].id);
   else { DRAFT = { id: null, name: '새 초안', status: 'draft', data: { classes: [{ nm: '1반', students: [], teachers: [] }], pool: Object.keys(STUDENTS).filter(n => !STUDENTS[n].ov), constraints: { sep: [], keep: [] } } }; render(); }
   setView('hub');
+  if (!showApp.on) { showApp.on = true; setInterval(watchDraft, 20000); document.addEventListener('visibilitychange', watchDraft); }
 }
 fillSelect();
 const savedPin = localStorage.getItem('access_pin');
