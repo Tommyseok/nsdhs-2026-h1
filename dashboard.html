@@ -709,7 +709,7 @@ function renderAsk(me) {
   if (mine.name !== me.name) mine = {};
   if (!login || (mine.contact && mine.intro)) return;
   const box = document.getElementById('ask-tile'); box.hidden = false;
-  box.innerHTML = `<h2 class="r-tile-h">내 소개</h2><a class="n-ask" id="n-ask" href="my-info.html"><span class="n-say"><b>${mine.intro ? '생일과 전화번호도<br>확인해 주세요!' : escapeHtml(me.name) + (me.position === '목사' ? ' 목사님' : ' 선생님') + ',<br>소개해 주세요!'}</b><span class="r-btn r-btn-accent">${mine.intro ? '확인하기' : '자기소개 쓰기'}</span></span></a>`;
+  box.innerHTML = `<h2 class="r-tile-h">내 소개</h2><a class="n-ask" id="n-ask" href="my-info.html"><span class="n-say"><b>${mine.intro ? '빠진 생일이나 번호를<br>채워 주세요!' : escapeHtml(me.name) + (me.position === '목사' ? ' 목사님' : ' 선생님') + ',<br>소개해 주세요!'}</b><span class="r-btn r-btn-accent">${mine.intro ? '채우기' : '자기소개 쓰기'}</span></span></a>`;
   const ask = document.getElementById('n-ask'); RunCrew(ask, () => ask.classList.add('on')); // Home을 열 때마다 달려온다
 }
 

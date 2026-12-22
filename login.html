@@ -168,7 +168,7 @@ async function start() {
   if (!await openOldGate(me.name)) return show(call(me.name, me.pastor), '로그인은 됐지만 사이트 명단에 아직 이름이 없어요. 총무에게 알려 주세요.', { bad: 1, on: ['again', 'out'] });
   if (bad) return show(call(me.name, me.pastor), bad, { bad: 1, on: ['home', 'out'] });
   if (check) return showCheck(me, s);
-  try { const p = await A.rpc('hs_profile'); store.set('nsdhs-hs-intro', { name: p.name, contact: !!p.checked, intro: !!(p.intro || p.heart) }); } catch (e) { console.warn(e); } // Home이 소개를 적었는지 알도록
+  try { const p = await A.rpc('hs_profile'); store.set('nsdhs-hs-intro', { name: p.name, contact: !!(p.birthday && p.calendar && p.phone), intro: !!(p.intro || p.heart) }); } catch (e) { console.warn(e); } // Home이 소개를 적었는지 알도록
   const n = okNext(fresh(NEXT)); store.del(NEXT); location.replace(n || 'dashboard.html');
 }
 const run = () => (show('선생님 로그인', '확인하고 있어요.'), start()).catch(e => { console.warn(e); show('선생님 로그인', '연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.', { bad: 1, on: ['again', 'kakao'] }); });

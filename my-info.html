@@ -30,13 +30,14 @@
   .m-dl { display: grid; grid-template-columns: 84px 1fr; margin: 0 0 14px; border-top: 1px solid var(--r-line); }
   .m-dl > * { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--r-line); font-size: 15px; }
   .m-dl dt { color: var(--r-muted); font-size: 13.5px; } .m-dl dd { font-weight: 600; }
-  .m-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .m-ph { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
   .m-ph .pic { flex: none; width: 104px; height: 104px; border-radius: 24px; background: var(--r-sunken); object-fit: cover; display: grid; place-items: center; color: var(--r-muted); font-size: 13px; }
   .m-ph .act { display: flex; flex-wrap: wrap; gap: 8px; } .m-ph label.r-btn { cursor: pointer; } .m-ph input { position: absolute; opacity: 0; width: 1px; height: 1px; } .m-ph input:focus-visible + label { outline: 2px solid var(--r-accent); outline-offset: 2px; }
   .r-textarea { min-height: 112px; resize: vertical; line-height: 1.6; } .r-input, .r-textarea { font-size: 16px !important; }
   .m-msg { margin: 10px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--r-muted); min-height: 1.6em; } .m-msg.bad { color: var(--r-danger-ink, #A33A2A); }
   .m-card { display: flex; gap: 14px; padding: 16px 0; border-top: 1px solid var(--r-line); align-items: flex-start; }
+  .r-field.m-cal { border: 0; padding: 0; min-width: 0; margin-left: 0; margin-right: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .r-field.m-cal[hidden] { display: none; } .m-cal legend { padding: 0; margin-bottom: 6px; font-size: 14px; font-weight: 600; } .m-cal label { position: relative; margin: 0; } .m-cal input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .m-cal span { display: grid; place-items: center; min-height: 48px; border: 1px solid var(--r-line); border-radius: 12px; font-size: 16px; } .m-cal input:checked + span { border-color: var(--r-accent); box-shadow: inset 0 0 0 1px var(--r-accent); color: var(--r-accent); font-weight: 700; } .m-cal input:focus-visible + span { outline: 3px solid var(--r-accent); outline-offset: 2px; }
   .m-card img, .m-card .no { flex: none; width: 64px; height: 64px; border-radius: 18px; object-fit: cover; background: var(--r-sunken); display: grid; place-items: center; font-weight: 700; color: var(--r-accent); }
   .m-card h3 { margin: 0 0 4px; font-size: 15px; } .m-card p { margin: 0 0 6px; font-size: 14px; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; } .m-card p + p { color: var(--r-muted); }
 </style>
@@ -54,10 +55,11 @@
       <h2 class="r-tile-h">생일과 전화번호</h2>
       <p class="m-sub" id="c-sub"></p>
       <div id="c-view"><dl class="m-dl"><dt>생일</dt><dd id="v-birth"></dd><dt>전화번호</dt><dd id="v-phone"></dd></dl>
-        <div class="m-two" id="c-ask"><button class="r-btn r-btn-accent" id="c-ok" type="button">맞아요</button><button class="r-btn r-btn-soft" id="c-edit" type="button">고칠게요</button></div></div>
+        <button class="r-btn r-btn-soft" id="c-edit" type="button">고치기</button></div>
       <form id="c-form" hidden novalidate>
-        <div class="r-field"><label for="birth">생일</label><input class="r-input" id="birth" autocomplete="bday" maxlength="20" placeholder="예: 1990.3.2"></div>
-        <div class="r-field"><label for="phone">전화번호</label><input class="r-input" id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000"></div>
+        <div class="r-field" id="f-birth"><label for="birth">생일</label><input class="r-input" id="birth" autocomplete="bday" maxlength="20" placeholder="예: 1990.3.2"></div>
+        <fieldset class="r-field m-cal" id="f-cal"><legend id="cal-l"></legend><label><input type="radio" name="cal" value="solar"><span>양력</span></label><label><input type="radio" name="cal" value="lunar"><span>음력</span></label></fieldset>
+        <div class="r-field" id="f-phone"><label for="phone">전화번호</label><input class="r-input" id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000"></div>
         <button class="r-btn r-btn-accent r-btn-block" type="submit">저장</button>
       </form>
       <p class="m-msg" id="c-msg" role="status"></p>
@@ -67,7 +69,7 @@
       <p class="m-sub">모아 두었다가 나중에 선생님들께 함께 공개해요. 그 전에는 총무만 볼 수 있어요.</p>
       <form id="i-form">
         <div class="m-ph"><span id="pic-box"></span><div class="act"><input type="file" id="pic" accept="image/*"><label class="r-btn r-btn-soft" for="pic" id="pic-l">사진 고르기</label><button class="r-btn r-btn-ghost" id="pic-x" type="button" hidden>사진 빼기</button></div></div>
-        <div class="r-field"><label for="intro">간단한 소개</label><textarea class="r-textarea" id="intro" maxlength="500" placeholder="하는 일, 가족, 좋아하는 것"></textarea></div>
+        <div class="r-field"><label for="intro">간단한 소개</label><textarea class="r-textarea" id="intro" maxlength="500" placeholder="예: 좋아하는 음식이나 취미, 쉬는 날 보내는 방법, 요즘 자주 듣는 노래, 고등학생 때 어떤 학생이었는지"></textarea></div>
         <div class="r-field"><label for="heart">고등부를 섬기는 마음</label><textarea class="r-textarea" id="heart" maxlength="500" placeholder="섬기게 된 이야기나 함께 하고 싶은 것"></textarea></div>
         <button class="r-btn r-btn-accent r-btn-block" type="submit" id="i-save">저장</button>
       </form>
@@ -81,7 +83,7 @@
 <script src="assets/runners-nav.js?v=9"></script>
 <script src="assets/vendor/supabase-js-2.121.0.js"></script>
 <script src="assets/runners-auth.js?v=1"></script>
-<script src="assets/runners-contact.js?v=1"></script>
+<script src="assets/runners-contact.js?v=2"></script>
 <script src="assets/run/crew.js?v=2"></script>
 <script>
 const $ = id => document.getElementById(id), A = window.RunnersAuth, C = window.RunnersContact;
@@ -93,12 +95,12 @@ const call = t => t.name + (t.pastor ? ' 목사님' : ' 선생님');
 const isPhoto = p => /^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/.test(p || '');
 const el = (t, c, ...k) => { const e = document.createElement(t); if (c) e.className = c; e.append(...k); return e; };
 const FAIL = '저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.';
-const done = () => { try { localStorage.setItem('nsdhs-hs-intro', JSON.stringify({ name: ME.name, contact: !!ME.checked, intro: !!(ME.intro || ME.heart) })); } catch (e) {} };
+const done = () => { try { localStorage.setItem('nsdhs-hs-intro', JSON.stringify({ name: ME.name, contact: !C.missing(ME).length, intro: !!(ME.intro || ME.heart) })); } catch (e) {} };
 
-/* 네 가지를 채우는 만큼 앞으로 달린다: 확인, 사진, 소개, 마음 */
+/* 네 가지를 채우는 만큼 앞으로 달린다: 생일·전화번호, 사진, 소개, 마음 */
 let STEP = -1, SAVED = false;
 function lane() {
-  const left = [[ME.checked, '생일·전화번호 확인'], [PHOTO, '사진'], [$('intro').value.trim(), '소개'], [$('heart').value.trim(), '섬기는 마음']].filter(x => !x[0]).map(x => x[1]), n = 4 - left.length, L = $('lane');
+  const left = [[!C.missing(ME).length, C.missing(ME).join('·')], [PHOTO, '사진'], [$('intro').value.trim(), '소개'], [$('heart').value.trim(), '섬기는 마음']].filter(x => !x[0]).map(x => x[1]), n = 4 - left.length, L = $('lane');
   $('run-t').textContent = left.length ? '남은 것: ' + left.join(', ') : SAVED ? '다 적었어요' : '저장을 누르면 끝나요';
   if (n === STEP) return;
   L.style.setProperty('--p', n / 4); L.classList.toggle('end', n === 4); L.classList.remove('hop');
@@ -106,35 +108,36 @@ function lane() {
   STEP = n;
 }
 ['intro', 'heart'].forEach(k => $(k).addEventListener('input', () => { SAVED = false; lane(); }));
-/* 확인과 소개가 처음으로 다 끝나면 아이들이 달려와 반긴다 */
+/* 생일·전화번호와 소개가 처음으로 다 끝나면 아이들이 달려와 반긴다 */
 let CHEERED = false;
 function cheer() {
-  if (CHEERED || !ME.checked || !(ME.intro || ME.heart)) return;
+  if (CHEERED || C.missing(ME).length || !(ME.intro || ME.heart)) return;
   CHEERED = true;
   RunCheer({ lines: ['반가워요,', call(ME) + '!'], sub: '소개는 모아 두었다가 나중에 함께 공개할게요.', go: 'Home으로', onGo: () => { location.href = 'dashboard.html'; } });
 }
 
+/* 있는 것은 보여 주기만 하고 없는 칸만 받는다. 고치기를 누르면 모두 연다 */
+const calPick = () => (document.querySelector('[name=cal]:checked') || {}).value || '';
 function showContact(edit) {
-  const full = ME.birthday && ME.phone;
-  $('c-view').hidden = edit || !full; $('c-form').hidden = !$('c-view').hidden;
-  $('v-birth').textContent = C.birthText(ME.birthday); $('v-phone').textContent = C.phoneText(ME.phone);
+  const no = C.missing(ME), b = edit || !ME.birthday, c = b || !ME.calendar, p = edit || !ME.phone;
+  $('c-view').hidden = edit || (!ME.birthday && !ME.phone); $('c-form').hidden = !edit && !no.length;
+  $('f-birth').hidden = !b; $('f-cal').hidden = !c; $('f-phone').hidden = !p; $('c-edit').hidden = !!no.length;
+  $('v-birth').textContent = C.birthText(ME.birthday, ME.calendar) || '없음'; $('v-phone').textContent = C.phoneText(ME.phone) || '없음';
+  $('cal-l').textContent = b ? '양력·음력' : '생일이 양력인가요, 음력인가요?';
   $('birth').value = (ME.birthday || '').replace(/-/g, '.'); $('phone').value = C.phoneText(ME.phone);
-  $('c-ok').hidden = !!ME.checked; $('c-edit').textContent = ME.checked ? '고치기' : '고칠게요';
-  $('c-sub').textContent = '본인과 총무만 볼 수 있어요. ' + (ME.checked ? '확인한 내용이에요.' : full ? '맞는지 확인해 주세요.' : '적어 주세요.');
+  document.querySelectorAll('[name=cal]').forEach(x => { x.checked = x.value === ME.calendar; });
+  $('c-sub').textContent = '본인과 총무만 볼 수 있어요. ' + (edit ? '' : no.length === 3 || (!ME.birthday && !ME.phone) ? '적어 주세요.' : no.length ? '빠진 것만 채워 주세요.' : ME.checked ? '' : '다르면 고쳐 주세요.');
 }
-async function saveContact(b, p) {
-  document.querySelectorAll('#c-ok,#c-form button').forEach(x => x.disabled = true);
-  try { await A.rpc('hs_contact_save', { birthday: b, phone: p }); Object.assign(ME, { birthday: b, phone: p, checked: new Date().toISOString() }); done(); showContact(false); lane(); msg('c-msg', '확인했어요.'); cheer(); }
-  catch (e) { console.warn(e); msg('c-msg', FAIL, 1); }
-  document.querySelectorAll('#c-ok,#c-form button').forEach(x => x.disabled = false);
-}
-$('c-ok').onclick = () => saveContact(ME.birthday, ME.phone);
 $('c-edit').onclick = () => { msg('c-msg', ''); showContact(true); $('birth').focus(); };
-$('c-form').onsubmit = e => {
-  e.preventDefault(); const b = C.birth($('birth').value), p = C.phone($('phone').value);
+$('c-form').onsubmit = async e => {
+  e.preventDefault(); const b = $('f-birth').hidden ? ME.birthday : C.birth($('birth').value), c = $('f-cal').hidden ? ME.calendar : calPick(), p = $('f-phone').hidden ? ME.phone : C.phone($('phone').value);
   if (!b) { $('birth').focus(); return msg('c-msg', '생일을 1990.3.2처럼 적어 주세요.', 1); }
+  if (!c) { document.querySelector('[name=cal]').focus(); return msg('c-msg', '양력인지 음력인지 골라 주세요.', 1); }
   if (!p) { $('phone').focus(); return msg('c-msg', '전화번호를 다시 확인해 주세요.', 1); }
-  saveContact(b, p);
+  const go = $('c-form').querySelector('button'); go.disabled = true;
+  try { await A.rpc('hs_contact_save', { birthday: b, phone: p, calendar: c }); Object.assign(ME, { birthday: b, phone: p, calendar: c, checked: new Date().toISOString() }); done(); showContact(false); lane(); msg('c-msg', '저장했어요.'); cheer(); }
+  catch (e) { console.warn(e); msg('c-msg', FAIL, 1); }
+  go.disabled = false;
 };
 
 /* 사진은 이 기기에서 작게 줄여 다시 그린다. 원본과 촬영 위치 정보는 보내지 않는다 */
@@ -164,7 +167,7 @@ $('i-form').onsubmit = async e => {
   e.preventDefault(); const i = $('intro').value.trim(), h = $('heart').value.trim();
   if (PHOTO && !i && !h) { $('intro').focus(); return msg('i-msg', '사진과 함께 소개도 적어 주세요.', 1); }
   $('i-save').disabled = true;
-  try { await A.rpc('hs_intro_save', { intro: i, heart: h, photo: PHOTO }); Object.assign(ME, { intro: i, heart: h }); done(); SAVED = true; lane(); msg('i-msg', !i && !h ? '소개를 지웠어요.' : ME.checked ? '저장했어요.' : '저장했어요. 위에서 생일과 전화번호도 확인해 주세요.'); cheer(); }
+  try { await A.rpc('hs_intro_save', { intro: i, heart: h, photo: PHOTO }); Object.assign(ME, { intro: i, heart: h }); done(); SAVED = true; lane(); msg('i-msg', !i && !h ? '소개를 지웠어요.' : C.missing(ME).length ? '저장했어요. 위에서 ' + C.missing(ME).join(', ') + '도 채워 주세요.' : '저장했어요.'); cheer(); }
   catch (e) { console.warn(e); msg('i-msg', FAIL, 1); }
   $('i-save').disabled = false;
 };
@@ -193,7 +196,7 @@ async function start() {
     console.warn(e); $('retry').hidden = false; return msg('load', '불러오지 못했어요. 인터넷을 확인해 주세요.', 1);
   }
   $('who').textContent = call(ME); $('load').hidden = true; $('page').hidden = false;
-  $('intro').value = ME.intro; $('heart').value = ME.heart; PHOTO = ME.photo; SAVED = !!(ME.intro || ME.heart); CHEERED = !!ME.checked && SAVED; showPhoto(); showContact(false); done();
+  $('intro').value = ME.intro; $('heart').value = ME.heart; PHOTO = ME.photo; SAVED = !!(ME.intro || ME.heart); CHEERED = !C.missing(ME).length && SAVED; showPhoto(); showContact(false); done();
 }
 $('retry').onclick = start; start();
 </script>

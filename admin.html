@@ -202,7 +202,7 @@
 <script src="assets/runners-nav.js?v=9"></script>
 <script src="assets/vendor/supabase-js-2.121.0.js"></script>
 <script src="assets/runners-auth.js?v=1"></script>
-<script src="assets/runners-contact.js?v=1"></script>
+<script src="assets/runners-contact.js?v=2"></script>
 <script>
 /* ============ Supabase Hub (접속 로그 + 출석 + 일반 조회) ============ */
 const Hub = (function () {
@@ -730,14 +730,14 @@ async function renderLogin(){
 let CT = null, CT_IN = null, CT_ERR = '';
 const ctDraw=()=>{ const e=document.getElementById('lg-ct'); if(e) e.innerHTML=ctHtml(); };
 function ctHtml(){
-  const C=RunnersContact, err=CT_ERR?`<div class="sub" role="status">${esc(CT_ERR)}</div>`:'', val=t=>`${esc(C.birthText(t.birthday))||'생일 없음'} · ${esc(C.phoneText(t.phone))||'번호 없음'}`;
+  const C=RunnersContact, err=CT_ERR?`<div class="sub" role="status">${esc(CT_ERR)}</div>`:'', val=t=>`${esc(C.birthText(t.birthday,t.calendar))||'생일 없음'}${t.birthday&&!t.calendar?' (양력·음력 모름)':''} · ${esc(C.phoneText(t.phone))||'번호 없음'}`;
   if(CT_IN) return `${err}<div class="sub">저장할 내용이에요. 다르면 시트를 고친 뒤 다시 붙여 넣어 주세요.</div>${CT_IN.map(t=>`<div class="lg-row"><span class="nm">${esc(t.name)}<small>${val(t)}</small></span>${t.many?'<span class="tag warn">어느 칸인지 모르겠어요</span>':''}</div>`).join('')}
     <div class="lg-row"><button class="r-btn r-btn-accent" onclick="ctSave()">${CT_IN.length}명 저장</button><button class="r-btn r-btn-soft" onclick="CT_IN=null;CT_ERR='';ctDraw()">취소</button></div>`;
-  if(!CT) return `${err}<div class="sub">선생님이 '내 소개'에서 본인 것을 보고 맞는지 확인해요. 총무와 본인만 볼 수 있어요.</div><button class="r-btn r-btn-soft r-btn-block" id="ct-open" onclick="ctLoad()">열기</button>`;
-  const has=CT.filter(t=>t.birthday||t.phone), ok=CT.filter(t=>t.checked);
-  return `${err}<div class="sub">확인한 선생님 ${ok.length}명 · 아직 ${has.length-ok.length}명 · 정보 없음 ${CT.length-has.length}명</div>
+  if(!CT) return `${err}<div class="sub">빠진 것은 선생님이 '내 소개'에서 직접 채워요. 총무와 본인만 볼 수 있어요.</div><button class="r-btn r-btn-soft r-btn-block" id="ct-open" onclick="ctLoad()">열기</button>`;
+  const no=CT.filter(t=>C.missing(t).length);
+  return `${err}<div class="sub">다 있는 선생님 ${CT.length-no.length}명 · 빠진 것이 있는 선생님 ${no.length}명</div>
     <div class="lg-link" style="margin:8px 0 12px"><label for="ct-text">시트에서 이름, 생일, 전화번호가 있는 줄을 제목 줄까지 복사해서 붙여 넣어 주세요.</label><textarea id="ct-text" rows="3" autocomplete="off" style="width:100%;margin:8px 0;font-size:16px;border:1px solid var(--r-line);border-radius:10px;padding:10px;background:#fff"></textarea><button class="mini-edit" onclick="ctRead()">읽어 보기</button></div>
-    ${has.map(t=>`<div class="lg-row"><span class="nm">${esc(t.name)}<small>${val(t)}</small></span>${t.checked?(t.changed?'<span class="tag warn">본인이 고침</span>':'<span class="tag ok">확인함</span>'):'<span class="tag muted">아직</span>'}${t.intro?'<span class="tag ok">소개 있음</span>':''}</div>`).join('')}
+    ${[...no,...CT.filter(t=>!no.includes(t))].map(t=>`<div class="lg-row"><span class="nm">${esc(t.name)}<small>${val(t)}</small></span>${C.missing(t).length?'<span class="tag warn">빠짐</span>':t.changed?'<span class="tag ok">본인이 고침</span>':''}${t.intro?'<span class="tag ok">소개 있음</span>':''}</div>`).join('')}
     <div class="lg-row"><button class="r-btn r-btn-soft" onclick="CT=null;CT_ERR='';ctDraw()">닫기</button><a class="r-btn r-btn-soft" href="my-info.html?id=all">모인 소개 보기</a></div>`;
 }
 async function ctLoad(){ try{ CT=await RunnersAuth.rpc('hs_contacts'); CT_ERR=''; }catch(e){ console.warn(e); CT_ERR='불러오지 못했어요. 다시 눌러 주세요.'; } ctDraw(); }
@@ -746,7 +746,7 @@ function ctRead(){
   CT_ERR=got.length?'':'명단에 있는 이름과 생일, 전화번호를 찾지 못했어요. 이름 칸까지 함께 복사해 주세요.'; CT_IN=got.length?got:null; ctDraw();
 }
 async function ctSave(){
-  try{ const r=await RunnersAuth.rpc('hs_contacts_put',{rows:CT_IN.filter(t=>t.birthday||t.phone).map(t=>({name:t.name,birthday:t.birthday||null,phone:t.phone||null}))});
+  try{ const r=await RunnersAuth.rpc('hs_contacts_put',{rows:CT_IN.filter(t=>t.birthday||t.phone).map(t=>({name:t.name,birthday:t.birthday||null,calendar:t.calendar||null,phone:t.phone||null}))});
     CT_IN=null; await ctLoad(); if(!CT_ERR) CT_ERR=`${r.saved}명 저장했어요.`+(r.kept.length?` 본인이 이미 확인한 ${r.kept.join(', ')} 선생님은 그대로 뒀어요.`:'');
   }catch(e){ console.warn(e); CT_ERR='저장하지 못했어요. 다시 눌러 주세요.'; } ctDraw();
 }
