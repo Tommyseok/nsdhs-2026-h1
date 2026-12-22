@@ -869,7 +869,19 @@ function lgInvite(id){ return lgRun(async()=>{
 async function lgCopy(id,text){ const b=document.getElementById(id); try{ await navigator.clipboard.writeText(text); b.textContent='복사했어요'; }catch(e){ b.textContent='위 글을 길게 눌러 복사해 주세요'; } }
 function lgUnlink(id){ if(!confirm(lgName(id)+' 선생님의 연결을 끊을까요? 다시 쓰려면 새 링크가 필요해요.')) return; return lgRun(async()=>{ await RunnersAuth.rpc('hs_login_unlink',{teacher:id}); }); }
 function lgActive(id){ const t=LG.find(x=>x.id===id); if(t.active&&!confirm(t.name+' 선생님의 로그인을 막을까요?')) return; LG_LINK=null; return lgRun(async()=>{ await RunnersAuth.rpc('hs_login_active',{teacher:id,on_:!t.active}); }); }
-const lgJoinText=()=>`고등부 선생님들, 사이트에 카카오로 로그인할 수 있어요.\n아래 링크에서 카카오 로그인을 하고 본인 이름을 골라 주세요. 총무가 확인하고 승인하면 들어올 수 있어요. (${new Date(LG_REQ.link.until).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})}까지)\n${location.origin+location.pathname.replace(/[^/]*$/,'')}login.html#j=${LG_REQ.link.code}`;
+const lgJoinText=()=>`고등부 선생님들, 고등부 사이트를 이제 카카오 로그인으로 사용합니다.
+
+1. 아래 링크를 누르고 카카오로 로그인해 주세요.
+2. 본인 이름을 고르고 "신청하기"를 눌러 주세요.
+3. 제가 확인하고 승인하면 화면이 저절로 열립니다.
+4. 기다리는 동안 "홈 화면에 앱 추가"를 눌러 두시면 다음부터 바로 열 수 있습니다.
+
+들어오시면 Home 맨 위에서 생일과 전화번호를 확인하고, 짧은 소개를 적어 주세요.
+카카오에서는 별명과 프로필 사진만 받습니다.
+학생 정보가 있으니 링크는 이 방에서만 써 주세요. 이미 연결하신 분은 안 하셔도 됩니다.
+
+${new Date(LG_REQ.link.until).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric'})}까지 부탁드립니다.
+${location.origin+location.pathname.replace(/[^/]*$/,'')}login.html#j=${LG_REQ.link.code}`;
 function lgJoin(on){ if(!on&&!confirm('신청을 마감할까요? 올려 둔 링크는 바로 막히고, 이미 들어온 신청은 남아요.')) return; return lgRun(async()=>{ await RunnersAuth.rpc('hs_login_join',{on_:on}); }); }
 function lgApprove(i){ const q=LG_REQ.list[i]; if(!confirm(`카카오 별명 "${q.nick||'없음'}" 계정을 ${q.name} 선생님으로 승인할까요?`)) return; return lgRun(async()=>(await RunnersAuth.rpc('hs_login_approve',{account:q.user,teacher:q.teacher}))?'':'그 사이 신청이 바뀌었어요. 목록을 다시 확인해 주세요.'); }
 function lgReject(i){ const q=LG_REQ.list[i]; if(!confirm(`${q.name} 선생님으로 온 신청을 거절할까요? 신청한 계정 정보도 지워져요.`)) return; return lgRun(async()=>{ await RunnersAuth.rpc('hs_login_reject',{account:q.user}); }); }
