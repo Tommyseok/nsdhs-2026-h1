@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-theme="run" data-page="survey-dashboard">
+<html lang="ko" class="rg-on" data-theme="run" data-page="survey-dashboard">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -129,8 +129,12 @@
   }
 </style>
 <link rel="stylesheet" href="assets/run/pages.css?v=1">
+<style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
 </head>
 <body class="r-body">
+<script src="assets/vendor/supabase-js-2.121.0.js"></script>
+<script src="assets/runners-auth.js?v=1"></script>
+<script src="assets/runners-gate.js?v=4"></script>
 <div class="r-top"><div class="r-wrap"><a class="r-brand" href="dashboard.html" aria-label="내수동 교회 고등부 경주자 RUNNERS, 홈으로"><span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span></a></div></div>
 <div class="run-head"><div class="run-head-in"><h1>26년 여름수련회 평가</h1></div></div>
 <main class="r-wrap sd-main">
@@ -649,11 +653,7 @@ function runAnalysis(withTexts, pass, btn, label) {
   var path = withTexts ? '/rpc/survey_texts' : '/rpc/survey_stats';
   var body = withTexts ? JSON.stringify({ pass: pass }) : '{}';
 
-  fetch(REST + path, {
-    method: 'POST',
-    headers: Object.assign({ 'Content-Type': 'application/json' }, H),
-    body: body
-  }).then(function (res) {
+  RunnersGate.headers(Object.assign({ 'Content-Type': 'application/json' }, H)).then(function (h) { return fetch(REST + path, { method: 'POST', headers: h, body: body }); }).then(function (res) {
     return res.json().then(function (j) {
       if (!res.ok) throw new Error((j && j.message) || ('조회 실패 (' + res.status + ')'));
       return j;

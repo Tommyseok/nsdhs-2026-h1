@@ -23,6 +23,7 @@ window.RunnersGate = (function () {
       if (got.error && got.error.name === 'AuthRetryableFetchError') throw got.error;
       if (!got.data.session) return say('승인받은 선생님만 볼 수 있어요', '이 화면은 카카오로 로그인하고 총무가 승인한 분에게만 보여요.', '카카오로 로그인');
       var me = await A.me();
+      if (me.linked && document.documentElement.dataset.need === 'staff' && !(me.admin || me.pastor || me.invite)) return say('관리자만 볼 수 있어요', '국장단·목사·총무만 들어올 수 있는 화면이에요.', '');
       if (me.linked) { clearTimeout(wait); document.documentElement.classList.remove('rg-on'); box.remove(); open(me); return; }
       if (me.pending) return say('승인을 기다리고 있어요', '총무가 승인하면 이 화면을 볼 수 있어요.', '', true);
       say('승인받은 선생님만 볼 수 있어요', '이 카카오 계정은 아직 승인되지 않았어요. 단톡방에 있는 링크로 신청해 주세요.', '로그인 화면으로');

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-theme="run" data-page="photos">
+<html lang="ko" class="rg-on" data-theme="run" data-page="photos">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -76,8 +76,12 @@
 <script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
 (function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
 <style>html.r-in #gate-root { display: none !important; }</style>
+<style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
 </head>
 <body class="r-body">
+<script src="assets/vendor/supabase-js-2.121.0.js"></script>
+<script src="assets/runners-auth.js?v=1"></script>
+<script src="assets/runners-gate.js?v=4"></script>
 
 <!-- 로그인 화면 -->
 <div id="gate-root">
@@ -136,7 +140,7 @@
 
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=11"></script>
+<script src="assets/runners-nav.js?v=12"></script>
 <script>
 /* ============================================================
  * 0. Supabase Storage 사진 헬퍼 (SDK 없이 REST)

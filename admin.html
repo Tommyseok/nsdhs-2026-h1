@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-theme="run" data-page="admin">
+<html lang="ko" class="rg-on" data-need="staff" data-theme="run" data-page="admin">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -165,8 +165,12 @@
 <script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
 (function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
 <style>html.r-in #gate-root { display: none !important; }</style>
+<style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
 </head>
 <body class="r-body">
+<script src="assets/vendor/supabase-js-2.121.0.js"></script>
+<script src="assets/runners-auth.js?v=1"></script>
+<script src="assets/runners-gate.js?v=4"></script>
 
 <div id="gate-root">
   <div class="r-gate">
@@ -207,9 +211,7 @@
 
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=11"></script>
-<script src="assets/vendor/supabase-js-2.121.0.js"></script>
-<script src="assets/runners-auth.js?v=1"></script>
+<script src="assets/runners-nav.js?v=12"></script>
 <script src="assets/runners-banner.js?v=5"></script>
 <script src="assets/runners-contact.js?v=2"></script>
 <script>
@@ -567,7 +569,7 @@ function sectionManage(notices, schedule, prayers){
     </div>
     <div class="mcards">${prayerCards}</div>
 
-    <div class="muted-note">GitHub에서 직접 고칠 수도 있습니다: <a href="${GH}/notices.json" target="_blank">공지</a> · <a href="${GH}/schedule.json" target="_blank">일정</a> · <a href="ADMIN_GUIDE.md" target="_blank">가이드</a></div>
+    <div class="muted-note">GitHub에서 직접 고칠 수도 있습니다: <a href="${GH}/notices.json" target="_blank">공지</a> · <a href="${GH}/schedule.json" target="_blank">일정</a></div>
   </div>`;
 }
 
@@ -659,13 +661,13 @@ async function postNotice(){
 }
 /* 휴대폰 알림 (Supabase 함수 push) */
 const Push = { url: 'https://hycwzggbgnimuuhporwf.supabase.co/functions/v1/push',
-  async call(body){ const r = await fetch(this.url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) }); const d = await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error||('오류 '+r.status)); return d; } };
+  async call(body){ const r = await fetch(this.url, { method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer '+((await RunnersAuth.session())||{}).access_token}, body: JSON.stringify(body) }); const d = await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error||('오류 '+r.status)); return d; } };
 async function sendPush(){
   const title=_v('pu-title'), body=_v('pu-body'), msg=document.getElementById('pu-msg');
   if(!title){ alert('알림 제목을 입력해 주세요'); return; }
   if(!confirm('알림을 켠 모든 선생님에게 보낼까요?\n\n'+title+(body?'\n'+body:''))) return;
   msg.textContent='보내는 중…';
-  try{ const r=await Push.call({action:'manual', title, body, sender:MY.name}); msg.textContent=r.sent+'명에게 보냈어요'+(r.failed?' · '+r.failed+'건 실패':'')+'.'; document.getElementById('pu-title').value=''; document.getElementById('pu-body').value=''; }
+  try{ const r=await Push.call({action:'manual', title, body}); msg.textContent=r.sent+'명에게 보냈어요'+(r.failed?' · '+r.failed+'건 실패':'')+'.'; document.getElementById('pu-title').value=''; document.getElementById('pu-body').value=''; }
   catch(e){ msg.textContent='보내지 못했어요: '+(e.message||e); }
 }
 async function postSchedule(){

@@ -169,6 +169,17 @@
     if (s.access_token && s.expires_at * 1000 > Date.now() + 60000) return Promise.resolve(s.access_token);
     return auth().then(function (A) { return A.session(); }).then(function (x) { return x ? x.access_token : ''; });
   }
+  /* 화면들이 공개 키로 보내던 요청을, 로그인한 선생님이면 그 로그인으로 보낸다. 27년 라인업(lineup27_)과 중등부는 그대로 */
+  var DB = 'https://hycwzggbgnimuuhporwf.supabase.co/', send = window.fetch,
+    MINE = /^(rest\/v1\/(notices|schedule|nav_settings|access_log|prayers|attendance|outings|lessons|council_[a-z_]+|lineup_[a-z]+|term3_[a-z_]+)\b|storage\/v1\/object\/(list\/)?(student-photos|outing-photos|lesson-files)\b)/;
+  window.fetch = function (u, o) {
+    var h = o && o.headers;
+    if (typeof u !== 'string' || u.indexOf(DB) !== 0 || !MINE.test(u.slice(DB.length)) || !h || h.Authorization !== 'Bearer ' + h.apikey) return send.apply(window, arguments);
+    return token().catch(function () { return ''; }).then(function (t) {
+      if (!t) return send.call(window, u, o);
+      return send.call(window, u, Object.assign({}, o, { headers: Object.assign({}, h, { Authorization: 'Bearer ' + t }) })).then(function (r) { return r.status === 401 ? send.call(window, u, o) : r; });
+    });
+  };
   function alarmCall(fn, body) {
     return token().then(function (t) {
       if (!t) return 0;
@@ -342,8 +353,8 @@
   var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
   state.push = PUSH_OK ? 'off' : (IOS && !STANDALONE ? 'ios' : 'na');
   state.pushMsg = '';
-  function pushCall(body) {
-    return fetch(PUSH_FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  function pushCall(body, t) {
+    return fetch(PUSH_FN, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: 'Bearer ' + t } : {}), body: JSON.stringify(body) })
       .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || r.status); return d; }); });
   }
   function b64key(s) {
@@ -359,7 +370,7 @@
   function saveSub(sub) {
     var cell = myCell();
     try { if (cell) localStorage.setItem('push_cell', cell); if (cell || typeof TEACHERS !== 'undefined') localStorage.setItem('push_sync', new Date().toDateString()); } catch (e) {} // 반을 모르는 화면이면 Home에서 다시 맞춘다
-    return pushCall({ action: 'subscribe', subscription: sub.toJSON(), teacher: state.user ? state.user.name : null, cell: cell });
+    return token().then(function (t) { return pushCall({ action: 'subscribe', subscription: sub.toJSON(), cell: cell }, t); });
   }
   function pushState() {
     if (!PUSH_OK) return;
@@ -373,6 +384,7 @@
   }
   function togglePush() {
     if (!PUSH_OK || state.push === 'busy') return;
+    if (state.push !== 'on' && !stored()) { state.pushMsg = '카카오로 로그인하면 알림을 켤 수 있어요.'; render(); return; }
     var was = state.push; state.push = 'busy'; state.pushMsg = ''; render();
     navigator.serviceWorker.register(BASE + 'sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
       return reg.pushManager.getSubscription().then(function (sub) {
