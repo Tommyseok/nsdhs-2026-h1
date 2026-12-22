@@ -55,6 +55,8 @@ h1{font-size:30px;line-height:1.28;margin:.35em 0 .3em;letter-spacing:-.035em;fo
   background:var(--accent);color:#fff;text-decoration:none;font-size:13.5px;font-weight:700;
   border:none;transition:filter .15s,transform .15s}
 .pdfbtn:hover{filter:brightness(1.05)}
+.homebtn{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:var(--accent-ink);text-decoration:none}
+@media print{.homebtn{display:none}}
 .pdfbtn:active{transform:scale(.97)}
 .pdfbtn:focus-visible{outline:2.5px solid var(--accent-ink);outline-offset:2px}
 .pdfbtn svg{width:15px;height:15px;fill:currentColor}
@@ -438,6 +440,7 @@ ul.b li{margin:.3em 0}
 <body>
 <div class="wrap">
 
+<a class="homebtn" href="dashboard.html">Home으로</a>
 <header>
   <div class="kicker">내수동교회 고등부 · 설문 분석 리포트</div>
   <h1>2026 여름수련회 평가<br>학생 · 교사 교차 분석</h1>

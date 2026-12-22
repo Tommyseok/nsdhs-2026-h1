@@ -653,7 +653,7 @@ async function showApp() {
     document.getElementById('student-list').innerHTML = `
       <div class="no-class">
         <b>담당 반이 없어요</b>
-        관리자·헬퍼 역할은 출석 입력 대상이 아니에요.<br>
+        맡은 반이 정해지면 여기서 출석을 입력해요.<br>
         <a class="r-btn" href="attendance-overview.html">전체 출석현황 보기</a>
       </div>
     `;
@@ -685,8 +685,8 @@ function checkAutoLogin() {
   const pin = localStorage.getItem('access_pin');
   const name = localStorage.getItem('mock_teacher');
   if (pin === PRIVATE_KEY && name) {
-    const me = TEACHERS.find(t => t.name === name);
-    if (me) { MY = me; showApp(); return; }
+    MY = TEACHERS.find(t => t.name === name) || { name: name, cell: null }; // 명단에 없으면 맡은 반이 없는 선생님
+    showApp(); return;
   }
   fillSelect();
   document.getElementById('pin-input').addEventListener('keydown', e => {
