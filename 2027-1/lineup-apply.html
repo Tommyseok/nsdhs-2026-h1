@@ -461,6 +461,8 @@ function openPhoto(name) {
   ovl.classList.add('show');
 }
 
+// onclick='...' 안에 넣는 값은 escJs를 쓴다 (&#39;는 브라우저가 다시 따옴표로 풀어 버린다)
+function escJs(s) { return String(s == null ? '' : s).replace(/[^0-9A-Za-z가-힣 ._\-·]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
 function logAccess(teacher, page) {
@@ -492,7 +494,7 @@ function renderClasses() {
       const s = STUDENTS[n] || {};
       const rtCls = (s.rt || 0) >= 80 ? 'hi' : (s.rt || 0) >= 50 ? 'mid' : 'lo';
       return `<div class="schip ${s.la ? 'la' : ''}">
-        <img src="${Photos.bigSrc(n)}" alt="" loading="lazy" onclick="openPhoto('${esc(n)}')"
+        <img src="${Photos.bigSrc(n)}" alt="" loading="lazy" onclick="openPhoto('${escJs(n)}')"
           onerror="this.onerror=null;this.src='${Photos.defaultAvatar(n)}'">
         <span class="sn">${esc(n)}</span>
         <span class="sm">고${s.g || '?'} · ${s.s || ''}${s.la ? ' · 장결' : ''}</span>
@@ -504,7 +506,7 @@ function renderClasses() {
       <div class="stats">실출석 그룹 <b>${att}명</b> · 장결 케어 <b>${c.students.length - att}명</b> · 출석 80%+ <b>${hi}명</b></div>
       <div class="roster-chips">${chips}</div>
       <div class="pick">
-        ${[1,2,3].map(k => `<button id="pk-${esc(c.nm)}-${k}" onclick="pickClass('${esc(c.nm)}',${k})">${k}지망</button>`).join('')}
+        ${[1,2,3].map(k => `<button id="pk-${esc(c.nm)}-${k}" onclick="pickClass('${escJs(c.nm)}',${k})">${k}지망</button>`).join('')}
       </div>
     </div>`;
   }).join('');

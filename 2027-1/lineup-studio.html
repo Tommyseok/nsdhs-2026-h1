@@ -604,7 +604,7 @@ const Photos = (() => {
   function img(name) {
     const s = STUDENTS[name] || {};
     return `<img class="av" src="${bigSrc(name)}" alt="" loading="lazy" title="클릭하면 크게 보기"
-      onclick="event.stopPropagation();openPhoto('${name}')" ondragstart="event.preventDefault();event.stopPropagation()"
+      onclick="event.stopPropagation();openPhoto('${escJs(name)}')" ondragstart="event.preventDefault();event.stopPropagation()"
       onerror="this.onerror=null;this.src='${defaultAvatar(name)}'">`;
   }
   return { load, img, bigSrc, defaultAvatar };
@@ -618,6 +618,8 @@ function openPhoto(name) {
   ovl.classList.add('show');
 }
 
+// onclick='...' 안에 넣는 값은 esc가 아니라 escJs를 쓴다 (esc의 &#39;는 브라우저가 다시 따옴표로 풀어 버린다)
+function escJs(s) { return String(s == null ? '' : s).replace(/[^0-9A-Za-z가-힣 ._\-·]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function josaEul(word) {
   if (!word) return '를';
@@ -868,7 +870,7 @@ function showTeacherReport(appMap, failedUnits) {
       <td>${a ? esc(traitNames(a.strengths)) : ''}</td>
       <td>${a ? esc(traitNames(a.needs)) : ''}</td>
       <td>${a ? esc(traitNames(a.partner_traits)) : ''}</td></tr>`; }).join('')}</tbody></table></div>
-    ${failedUnits && failedUnits.length ? `<div class="warn-banner show" style="margin-top:10px">자리가 부족해 배치 실패: ${failedUnits.map(u => u.join('+')).join(' · ')} — 반 추가 또는 정원 조정이 필요합니다.</div>` : ''}`;
+    ${failedUnits && failedUnits.length ? `<div class="warn-banner show" style="margin-top:10px">자리가 부족해 배치 실패: ${esc(failedUnits.map(u => u.join('+')).join(' · '))} — 반 추가 또는 정원 조정이 필요합니다.</div>` : ''}`;
   document.getElementById('tchreport-ovl').classList.add('show');
 }
 
@@ -1055,9 +1057,9 @@ function renderMatch() {
     return `<div class="match-card">
       <div class="match-head">
         <b>${esc(a.teacher)}</b>
-        ${a.strengths ? `<span class="match-want">강점: ${traitNames(a.strengths)}</span>` : ''}
-        ${a.needs ? `<span class="match-want">도움받고 싶어요: ${traitNames(a.needs)}</span>` : ''}
-        ${a.partner_traits ? `<span class="match-want">함께하고 싶은 동역자: ${traitNames(a.partner_traits)}</span>` : ''}
+        ${a.strengths ? `<span class="match-want">강점: ${esc(traitNames(a.strengths))}</span>` : ''}
+        ${a.needs ? `<span class="match-want">도움받고 싶어요: ${esc(traitNames(a.needs))}</span>` : ''}
+        ${a.partner_traits ? `<span class="match-want">함께하고 싶은 동역자: ${esc(traitNames(a.partner_traits))}</span>` : ''}
       </div>
       ${matches.length ? `<div class="match-list">${rowsHtml}</div>` : `<div class="match-empty">강점·도움이 맞아떨어지는 선생님 없음(현재 제출 기준)</div>`}
     </div>`;
@@ -1102,10 +1104,10 @@ function renderApps() {
   const rows = APPS.slice().sort((a, b) => a.teacher.localeCompare(b.teacher, 'ko')).map(a => `
     <tr><td style="font-weight:800;color:var(--ink);white-space:nowrap">${esc(a.teacher)}</td>
     <td style="white-space:nowrap">${esc(a.choice1 || '')}${a.choice2 ? ' → ' + esc(a.choice2) : ''}${a.choice3 ? ' → ' + esc(a.choice3) : ''}</td>
-    <td>${traitNames(a.strengths)}</td>
-    <td>${traitNames(a.needs)}</td>
-    <td>${esc(a.partner || '')}${a.partner_traits ? '<br><span style="color:var(--muted)">함께하고 싶은 동역자: ' + traitNames(a.partner_traits) + '</span>' : ''}${a.collab_types ? '<br><span style="color:var(--muted)">운영 방식: ' + traitNames(a.collab_types) + '</span>' : ''}${a.collab ? '<br><span style="color:var(--muted)">' + esc(a.collab) + '</span>' : ''}</td>
-    <td>${a.visit_avail ? traitNames(a.visit_avail) : ''}${a.visit_types ? '<br><span style="color:var(--muted)">' + traitNames(a.visit_types) + '</span>' : ''}${a.visit_etc ? '<br><span style="color:var(--muted)">기타: ' + esc(a.visit_etc) + '</span>' : ''}</td>
+    <td>${esc(traitNames(a.strengths))}</td>
+    <td>${esc(traitNames(a.needs))}</td>
+    <td>${esc(a.partner || '')}${a.partner_traits ? '<br><span style="color:var(--muted)">함께하고 싶은 동역자: ' + esc(traitNames(a.partner_traits)) + '</span>' : ''}${a.collab_types ? '<br><span style="color:var(--muted)">운영 방식: ' + esc(traitNames(a.collab_types)) + '</span>' : ''}${a.collab ? '<br><span style="color:var(--muted)">' + esc(a.collab) + '</span>' : ''}</td>
+    <td>${a.visit_avail ? esc(traitNames(a.visit_avail)) : ''}${a.visit_types ? '<br><span style="color:var(--muted)">' + esc(traitNames(a.visit_types)) + '</span>' : ''}${a.visit_etc ? '<br><span style="color:var(--muted)">기타: ' + esc(a.visit_etc) + '</span>' : ''}</td>
     <td>${esc(a.wish || '')}${a.wish && a.comment ? '<br>' : ''}${esc(a.comment || '')}</td></tr>`).join('');
   body.innerHTML = `
     <div style="font-size:12.5px;color:var(--muted)">제출 ${APPS.length} / ${TEACHER_POOL.length}명</div>
@@ -1161,8 +1163,8 @@ function openTeacherPick(clsNm) {
     const home = teacherHome(n);
     const sep = TEACHER_SEP.find(([tt, ss]) => tt === n && stuSet.has(ss));
     const star = first.includes(n) ? '★ 1지망' : rest.includes(n) ? '☆ 지망' : '';
-    return `<div class="trow ${home && home !== clsNm ? 'off' : ''}" onclick="assignTeacher('${n}','${esc(clsNm)}');closeModal('tch-ovl')">
-      <span class="tn">${n}</span><span class="tt2">${t}${home ? ' · ' + (home === clsNm ? '이 반에 배치됨' : home + ' 배치됨') : ''}${sep ? ' · ' + sep[1] + ' 분리 필요' : ''}</span>
+    return `<div class="trow ${home && home !== clsNm ? 'off' : ''}" onclick="assignTeacher('${escJs(n)}','${escJs(clsNm)}');closeModal('tch-ovl')">
+      <span class="tn">${esc(n)}</span><span class="tt2">${esc(t)}${home ? ' · ' + (home === clsNm ? '이 반에 배치됨' : esc(home) + ' 배치됨') : ''}${sep ? ' · ' + esc(sep[1]) + ' 분리 필요' : ''}</span>
       ${star ? `<span class="star">${star}</span>` : ''}
     </div>`;
   }).join('');
@@ -1190,7 +1192,7 @@ async function loadDraftList(selectId) {
   let rows = [];
   try { rows = (await LDB.listDrafts()) || []; } catch (e) { showToast('초안 목록을 불러오지 못했습니다 — ' + ldbErrorText(e)); }
   const sel = document.getElementById('draft-sel');
-  sel.innerHTML = rows.map(d => `<option value="${d.id}">${d.status === 'final' ? '[확정] ' : ''}${esc(d.name)} (${(d.updated_at || '').substring(5, 10)})</option>`).join('');
+  sel.innerHTML = rows.map(d => `<option value="${esc(d.id)}">${d.status === 'final' ? '[확정] ' : ''}${esc(d.name)} (${esc((d.updated_at || '').substring(5, 10))})</option>`).join('');
   if (selectId) sel.value = selectId;
   return rows;
 }
@@ -1333,7 +1335,7 @@ function stuCard(name, violNames) {
   const rtCls = (s.rt || 0) >= 80 ? 'hi' : (s.rt || 0) >= 50 ? 'mid' : 'lo';
   return `<div class="stu ${s.la ? 'la' : ''} ${SELECTED === name ? 'sel' : ''} ${violNames.has(name) ? 'violstu' : ''}"
     draggable="true" data-name="${esc(name)}"
-    ondragstart="dragStart(event)" ondragend="dragEnd(event)" onclick="tapStu('${esc(name)}')">
+    ondragstart="dragStart(event)" ondragend="dragEnd(event)" onclick="tapStu('${escJs(name)}')">
     ${Photos.img(name)}
     <span class="n">${esc(name)}</span>
     <span class="m">${s.g}${s.s}${s.la ? ' <i class="la-mk">장결</i>' : ''}</span>
@@ -1370,7 +1372,7 @@ function render() {
     const stuSet = new Set(c.students);
     const tchHtml = (c.teachers || []).map(t => {
       const warn = TEACHER_SEP.some(([tt, ss]) => tt === t && stuSet.has(ss));
-      return `<span class="tch ${warn ? 'warn' : ''}" title="${warn ? '분리 필요 학생과 같은 반' : ''}">${esc(t)}<button class="x" onclick="event.stopPropagation();unassignTeacher('${esc(t)}')">✕</button></span>`;
+      return `<span class="tch ${warn ? 'warn' : ''}" title="${warn ? '분리 필요 학생과 같은 반' : ''}">${esc(t)}<button class="x" onclick="event.stopPropagation();unassignTeacher('${escJs(t)}')">✕</button></span>`;
     }).join('');
     const tViol = (c.teachers || []).some(t => TEACHER_SEP.some(([tt, ss]) => tt === t && stuSet.has(ss)));
     const tchExpanded = TCH_EXPANDED.has(c.nm);
@@ -1393,13 +1395,13 @@ function render() {
     }).join('');
     const fam = FAMILIES[c.nm];
     return { fam, html: `<div class="col ${viols.length || tViol ? 'viol' : ''}" data-target="${esc(c.nm)}"
-      ondragover="event.preventDefault();this.classList.add('droptarget')" ondragleave="this.classList.remove('droptarget')" ondrop="dropOn(event,'${esc(c.nm)}')">
-      <div class="col-head" onclick="tapCol('${esc(c.nm)}')">
-        <button class="col-del" onclick="event.stopPropagation();removeClass('${esc(c.nm)}')" title="빈 반 삭제">✕</button>
+      ondragover="event.preventDefault();this.classList.add('droptarget')" ondragleave="this.classList.remove('droptarget')" ondrop="dropOn(event,'${escJs(c.nm)}')">
+      <div class="col-head" onclick="tapCol('${escJs(c.nm)}')">
+        <button class="col-del" onclick="event.stopPropagation();removeClass('${escJs(c.nm)}')" title="빈 반 삭제">✕</button>
         <div class="nm">${esc(c.nm)} ${c.note ? `<span class="cls-note">${esc(c.note)}</span> ` : ''}<span style="font-size:11px;color:var(--muted);font-weight:600">${st.total}명</span><span class="move-here">여기로</span></div>
         <div class="stats">출석 <b>${st.att}</b> · 장결 <b>${st.la}</b> · 80%+ <b>${st.hi}</b> · 남 <b>${st.boys}</b> · 학년 <b>${st.g[1] || 0}/${st.g[2] || 0}/${st.g[3] || 0}</b></div>
-        <div class="tch-row">${tchHtml}<button class="tch-add" onclick="event.stopPropagation();openTeacherPick('${esc(c.nm)}')">+ 교사</button></div>
-        ${tchCards ? `<div class="tch-toggle" onclick="event.stopPropagation();toggleTchDetails('${esc(c.nm)}')">${tchExpanded ? '▾ 교사 상세 접기' : '▸ 교사 상세 보기'}</div>${tchExpanded ? `<div class="tch-details">${tchCards}</div>` : ''}` : ''}
+        <div class="tch-row">${tchHtml}<button class="tch-add" onclick="event.stopPropagation();openTeacherPick('${escJs(c.nm)}')">+ 교사</button></div>
+        ${tchCards ? `<div class="tch-toggle" onclick="event.stopPropagation();toggleTchDetails('${escJs(c.nm)}')">${tchExpanded ? '▾ 교사 상세 접기' : '▸ 교사 상세 보기'}</div>${tchExpanded ? `<div class="tch-details">${tchCards}</div>` : ''}` : ''}
         ${viols.length ? `<span class="viol-tag">분리 위반 ${viols.length}건</span>` : ''}
       </div>
       <div class="col-body">${sortStudents(c.students).map(n => stuCard(n, violNameSet)).join('') || '<div class="col-empty">비어 있음</div>'}</div>
@@ -1556,9 +1558,9 @@ function openConstraints() {
   if (dl && !dl.children.length) dl.innerHTML = Object.keys(STUDENTS).sort((a, b) => a.localeCompare(b, 'ko')).map(n => `<option value="${n}">`).join('');
   const sep = data().constraints.sep || [], keep = data().constraints.keep || [];
   document.getElementById('sep-list').innerHTML = sep.map((p, i) =>
-    `<span class="pair sepp">${p.join('↔')}<button onclick="delCons('sep',${i})">✕</button></span>`).join('') || '<span style="font-size:12px;color:var(--muted)">없음</span>';
+    `<span class="pair sepp">${esc(p.join('↔'))}<button onclick="delCons('sep',${i})">✕</button></span>`).join('') || '<span style="font-size:12px;color:var(--muted)">없음</span>';
   document.getElementById('keep-list').innerHTML = keep.map((p, i) =>
-    `<span class="pair keepp">${p.join('+')}<button onclick="delCons('keep',${i})">✕</button></span>`).join('') || '<span style="font-size:12px;color:var(--muted)">없음</span>';
+    `<span class="pair keepp">${esc(p.join('+'))}<button onclick="delCons('keep',${i})">✕</button></span>`).join('') || '<span style="font-size:12px;color:var(--muted)">없음</span>';
   document.getElementById('cons-ovl').classList.add('show');
 }
 function delCons(kind, i) {

@@ -658,8 +658,8 @@ function renderWeekChecklist() {
               <label class="wc-chip urgent ${entry && entry.urgent ? 'on' : ''}" onclick="event.stopPropagation()"><input type="checkbox" id="wc-urgent-${name}" ${entry && entry.urgent ? 'checked' : ''}> 긴급</label>
             </div>
             <div class="wc-actions">
-              <button class="wc-save" onclick="saveWcEntry('${name}','${entry ? entry.id : ''}')">저장</button>
-              ${entry ? `<button class="wc-del" onclick="deleteWcEntry('${entry.id}')">삭제</button>` : ''}
+              <button class="wc-save" onclick="saveWcEntry('${name}','${entry ? escJs(entry.id) : ''}')">저장</button>
+              ${entry ? `<button class="wc-del" onclick="deleteWcEntry('${escJs(entry.id)}')">삭제</button>` : ''}
               <button class="wc-cancel" onclick="toggleWcTile('${name}')">닫기</button>
             </div>
           </div>` : ''}
@@ -827,9 +827,9 @@ function prayerCardHtml(p, opts={}) {
         <span class="prayer-source">${escapeHtml(p.cell || '')}${p.author ? ` · ${escapeHtml(p.author)}T` : ''}</span>
         <span class="prayer-date">${escapeHtml((p.date||'').substring(5))}</span>
       </div>
-      <textarea class="r-textarea prayer-edit-area" id="edit-text-${p.id}">${escapeHtml(p.content)}</textarea>
+      <textarea class="r-textarea prayer-edit-area" id="edit-text-${escapeHtml(p.id)}">${escapeHtml(p.content)}</textarea>
       <div class="prayer-actions">
-        <button class="save" onclick="saveEditCard('${p.id}')">저장</button>
+        <button class="save" onclick="saveEditCard('${escJs(p.id)}')">저장</button>
         <button onclick="cancelEditCard()">취소</button>
       </div>
     </div>
@@ -848,9 +848,9 @@ ${isTeacherPrayer ? '<span class="r-tag r-tag-note">선생님 본인</span>' : '
       </div>
       ${isMine ? `
         <div class="prayer-actions">
-          <button class="edit" onclick="startEditCard('${p.id}')">수정</button>
-          <button class="toggle-share ${p.share ? 'on' : ''}" onclick="toggleShare('${p.id}')">${p.share ? '전체 공유 중' : '전체 공유하기'}</button>
-          <button class="delete" onclick="deletePrayer('${p.id}')">삭제</button>
+          <button class="edit" onclick="startEditCard('${escJs(p.id)}')">수정</button>
+          <button class="toggle-share ${p.share ? 'on' : ''}" onclick="toggleShare('${escJs(p.id)}')">${p.share ? '전체 공유 중' : '전체 공유하기'}</button>
+          <button class="delete" onclick="deletePrayer('${escJs(p.id)}')">삭제</button>
         </div>
       ` : ''}
     </div>
@@ -1018,6 +1018,8 @@ function showToast(msg, type='') {
   setTimeout(() => t.classList.remove('show'), 2500);
 }
 
+// onclick='...' 안에 넣는 값은 escJs를 쓴다 (&#39;는 브라우저가 다시 따옴표로 풀어 버린다)
+function escJs(s) { return String(s == null ? '' : s).replace(/[^0-9A-Za-z가-힣 ._\-·]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
 function escapeHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }

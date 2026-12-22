@@ -594,6 +594,8 @@ function logout() {
 
 /* ===== 렌더 ===== */
 function ic(n, s) { return window.RunnersNav ? RunnersNav.icon(n, s || 16) : ''; }
+// onclick='...' 안에 넣는 값은 escJs를 쓴다 (&#39;는 브라우저가 다시 따옴표로 풀어 버린다)
+function escJs(s) { return String(s == null ? '' : s).replace(/[^0-9A-Za-z가-힣 ._\-·]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function rateHtml(n) {
   const r = RATES[n];
@@ -773,9 +775,9 @@ let REPLYING_CMT = null; // 답글 작성 중인 대상 id (자동 갱신으로�
 
 function cmtCardHtml(c, isReply) {
   const btns = `
-    <button class="reply-btn" onclick="startReply('${esc(c.id)}', ${c.option})">답글</button>
-    ${c.teacher === MY ? `<button class="edit" onclick="startEditCmt('${esc(c.id)}')">수정</button><button class="del" onclick="delComment('${esc(c.id)}')">삭제</button>` : ''}`;
-  const replyBtns = c.teacher === MY ? `<button class="edit" onclick="startEditCmt('${esc(c.id)}')">수정</button><button class="del" onclick="delComment('${esc(c.id)}')">삭제</button>` : '';
+    <button class="reply-btn" onclick="startReply('${escJs(c.id)}', ${c.option})">답글</button>
+    ${c.teacher === MY ? `<button class="edit" onclick="startEditCmt('${escJs(c.id)}')">수정</button><button class="del" onclick="delComment('${escJs(c.id)}')">삭제</button>` : ''}`;
+  const replyBtns = c.teacher === MY ? `<button class="edit" onclick="startEditCmt('${escJs(c.id)}')">수정</button><button class="del" onclick="delComment('${escJs(c.id)}')">삭제</button>` : '';
   return `
     <div class="cmt ${isReply ? 'reply' : ''}">
       <div class="ch"><span class="nm">${esc(c.teacher)}</span><span>${esc((c.created_at || '').substring(5, 16).replace('T', ' '))}</span>
@@ -813,7 +815,7 @@ function startReply(id, option) {
   box.innerHTML = `
     <textarea id="reply-input-${esc(id)}" class="r-textarea cmt-edit-ta" maxlength="500" placeholder="답글을 입력해 주세요" style="margin-top:8px;min-height:48px"></textarea>
     <div class="cmt-acts">
-      <button class="r-btn r-btn-accent" onclick="saveReply('${esc(id)}', ${option})">답글 등록</button>
+      <button class="r-btn r-btn-accent" onclick="saveReply('${escJs(id)}', ${option})">답글 등록</button>
       <button class="r-btn r-btn-soft" onclick="cancelReply()">취소</button>
     </div>`;
   document.getElementById('reply-input-' + id).focus();
@@ -845,7 +847,7 @@ function startEditCmt(id) {
   tx.innerHTML = `
     <textarea id="cmt-edit-${esc(id)}" class="r-textarea cmt-edit-ta" maxlength="500"></textarea>
     <div class="cmt-acts">
-      <button class="r-btn r-btn-accent" onclick="saveEditCmt('${esc(id)}')">저장</button>
+      <button class="r-btn r-btn-accent" onclick="saveEditCmt('${escJs(id)}')">저장</button>
       <button class="r-btn r-btn-soft" onclick="cancelEditCmt()">취소</button>
     </div>`;
   const ta = document.getElementById('cmt-edit-' + id);

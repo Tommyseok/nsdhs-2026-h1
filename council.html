@@ -425,6 +425,8 @@ let NOTICES = [];
 let POLLS = [];
 let VOTES = [];   // council_votes 전체 { poll_id, teacher, choice, voted_at }
 
+// onclick='...' 안에 넣는 값은 escJs를 쓴다 (&#39;는 브라우저가 다시 따옴표로 풀어 버린다)
+function escJs(s) { return String(s == null ? '' : s).replace(/[^0-9A-Za-z가-힣 ._\-·]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
 function escapeHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
@@ -562,20 +564,20 @@ function meetingViewCard(m) {
   const edited = m.updated_at && m.created_at && (new Date(m.updated_at).getTime() - new Date(m.created_at).getTime() > 60000);
   const isOpen = OPEN_MEETINGS.has(m.id);
   return '<div class="item-card">' +
-    '<div class="ic-head toggle" onclick="toggleMeetingOpen(\'' + escapeHtml(m.id) + '\')">' +
+    '<div class="ic-head toggle" onclick="toggleMeetingOpen(\'' + escJs(m.id) + '\')">' +
       '<span class="ic-title"><span class="ic-caret' + (isOpen ? ' open' : '') + '" aria-hidden="true"></span>' + escapeHtml(m.title) + '</span>' +
       '<span class="ic-date">' + fmtDate(m.date) + '</span>' +
       badge +
       (MY.admin ? '<span class="ic-actions">' +
-        '<button class="ic-del" onclick="event.stopPropagation();editMeeting(\'' + escapeHtml(m.id) + '\')">수정</button>' +
-        '<button class="ic-del danger" onclick="event.stopPropagation();deleteMeeting(\'' + escapeHtml(m.id) + '\')">삭제</button>' +
+        '<button class="ic-del" onclick="event.stopPropagation();editMeeting(\'' + escJs(m.id) + '\')">수정</button>' +
+        '<button class="ic-del danger" onclick="event.stopPropagation();deleteMeeting(\'' + escJs(m.id) + '\')">삭제</button>' +
       '</span>' : '') +
     '</div>' +
     (m.author ? '<div class="ic-author">작성: ' + escapeHtml(m.author) + (edited ? ' · 수정됨' : '') + '</div>' : '') +
     (isOpen ? '<div class="ic-open">' + (
       (attendees.length ? '<div class="ic-attendees">' + attendees.map(a => '<span>' + escapeHtml(a) + escapeHtml(roleTag(a)) + '</span>').join('') + '</div>' : '') +
       (m.body ? '<div class="ic-body">' + escapeHtml(m.body) + '</div>' : '') +
-      '<div style="margin-top:8px"><button class="ic-link" onclick="toggleHistory(\'' + escapeHtml(m.id) + '\')">수정 이력 ' + (OPEN_HISTORY.has(m.id) ? '숨기기' : '보기') + '</button></div>' +
+      '<div style="margin-top:8px"><button class="ic-link" onclick="toggleHistory(\'' + escJs(m.id) + '\')">수정 이력 ' + (OPEN_HISTORY.has(m.id) ? '숨기기' : '보기') + '</button></div>' +
       (OPEN_HISTORY.has(m.id) ? historyPanel(m.id) : '')
     ) + '</div>' : '') +
   '</div>';
@@ -617,7 +619,7 @@ function meetingEditCard(m) {
       '<option value="all"' + (m.visibility === 'all' ? ' selected' : '') + '>전체 공개</option>' +
     '</select></div>' +
     '<div class="save-row">' +
-      '<button class="save-btn" onclick="saveMeetingEdit(\'' + escapeHtml(m.id) + '\')">저장</button>' +
+      '<button class="save-btn" onclick="saveMeetingEdit(\'' + escJs(m.id) + '\')">저장</button>' +
       '<button class="ic-del" onclick="cancelEditMeeting()">취소</button>' +
       '<span class="save-state" id="em-state"></span>' +
     '</div>' +
@@ -714,9 +716,9 @@ function noticeViewCard(n) {
         '<span class="ic-date">' + fmtDate(n.date) + '</span>' +
         (n.urgent ? '<span class="ic-badge badge-urgent">긴급</span>' : '') +
         (MY.admin ? '<span class="ic-actions">' +
-          '<label class="ic-home-toggle"><input type="checkbox" ' + (n.show_home !== false ? 'checked' : '') + ' onchange="toggleNoticeHome(\'' + escapeHtml(n.id) + '\',this.checked)"> 홈에 표시</label>' +
-          '<button class="ic-del" onclick="editNotice(\'' + escapeHtml(n.id) + '\')">수정</button>' +
-          '<button class="ic-del danger" onclick="deleteNotice(\'' + escapeHtml(n.id) + '\')">삭제</button>' +
+          '<label class="ic-home-toggle"><input type="checkbox" ' + (n.show_home !== false ? 'checked' : '') + ' onchange="toggleNoticeHome(\'' + escJs(n.id) + '\',this.checked)"> 홈에 표시</label>' +
+          '<button class="ic-del" onclick="editNotice(\'' + escJs(n.id) + '\')">수정</button>' +
+          '<button class="ic-del danger" onclick="deleteNotice(\'' + escJs(n.id) + '\')">삭제</button>' +
         '</span>' : '') +
       '</div>' +
       (n.author ? '<div class="ic-author">' + escapeHtml(n.author) + '</div>' : '') +
@@ -732,7 +734,7 @@ function noticeEditCard(n) {
       '<div class="field"><label>내용</label><textarea id="en-body" maxlength="2000">' + escapeHtml(n.body || '') + '</textarea></div>' +
       '<div class="checkline"><input type="checkbox" id="en-urgent" ' + (n.urgent ? 'checked' : '') + '> <label for="en-urgent">긴급 공지로 표시</label></div>' +
       '<div class="save-row">' +
-        '<button class="save-btn" onclick="saveNoticeEdit(\'' + escapeHtml(n.id) + '\')">저장</button>' +
+        '<button class="save-btn" onclick="saveNoticeEdit(\'' + escJs(n.id) + '\')">저장</button>' +
         '<button class="ic-del" onclick="cancelEditNotice()">취소</button>' +
       '</div>' +
     '</div>'
@@ -876,10 +878,10 @@ function renderPolls() {
       // 마감 전: 투표 UI만. 결과/집계는 비공개, 내 참여여부만 표시
       const opts = (p.options || []).map((opt, i) => {
         const checked = mine && mine.choice === opt ? ' checked' : '';
-        return '<label class="poll-opt' + (checked ? ' mine' : '') + '"><input type="radio" name="poll-' + p.id + '" value="' + escapeHtml(opt) + '"' + checked + ' onclick="castVote(\'' + p.id + '\',this.value)"> ' + escapeHtml(opt) + '</label>';
+        return '<label class="poll-opt' + (checked ? ' mine' : '') + '"><input type="radio" name="poll-' + escapeHtml(p.id) + '" value="' + escapeHtml(opt) + '"' + checked + ' onclick="castVote(\'' + escJs(p.id) + '\',this.value)"> ' + escapeHtml(opt) + '</label>';
       }).join('');
       body = '<div class="poll-meta">마감: ' + fmtDateTime(p.deadline) + (mine ? ' · 참여했어요' : ' · 아직 참여하지 않았어요') + '</div>' +
-        opts + '<div class="save-state" id="poll-vote-state-' + p.id + '"></div>';
+        opts + '<div class="save-state" id="poll-vote-state-' + escapeHtml(p.id) + '"></div>';
     } else {
       // 마감 후: 집계 공개 (+기명이면 응답자 명단)
       const total = pv.length || 0;
@@ -897,8 +899,8 @@ function renderPolls() {
         '<span class="ic-title">' + escapeHtml(p.title) + '</span>' +
         statusBadge + anonBadge +
         (MY.admin ? '<span class="ic-actions">' +
-          (!closed ? '<button class="ic-del" onclick="closePollNow(\'' + p.id + '\')">지금 마감</button>' : '') +
-          '<button class="ic-del danger" onclick="deletePoll(\'' + p.id + '\')">삭제</button>' +
+          (!closed ? '<button class="ic-del" onclick="closePollNow(\'' + escJs(p.id) + '\')">지금 마감</button>' : '') +
+          '<button class="ic-del danger" onclick="deletePoll(\'' + escJs(p.id) + '\')">삭제</button>' +
         '</span>' : '') +
       '</div>' +
       (p.author ? '<div class="ic-author">개설: ' + escapeHtml(p.author) + '</div>' : '') +

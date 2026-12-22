@@ -612,6 +612,8 @@ async function loadGallery() {
   renderGallery();
 }
 
+// onclick='...' 안에 넣는 값은 escJs를 쓴다 (&#39;는 브라우저가 다시 따옴표로 풀어 버린다)
+function escJs(s) { return String(s == null ? '' : s).replace(/[^0-9A-Za-z가-힣 ._\-·]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
 function escapeHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
@@ -648,7 +650,7 @@ function renderGallery() {
     const photos = Array.isArray(o.photos) ? o.photos : [];
     const photosJson = encodeURIComponent(JSON.stringify(photos));
     const thumbs = photos.map((k, i) =>
-      '<div class="thumb" onclick="openLb(\'' + photosJson + '\',' + i + ',\'' + escapeHtml(o.cell) + ' · ' + fmtDate(o.date) + '\')">' +
+      '<div class="thumb" onclick="openLb(\'' + escJs(photosJson) + '\',' + i + ',\'' + escJs(o.cell + ' · ' + fmtDate(o.date)) + '\')">' +
         '<img src="' + OutingPhotos.url(k) + '" loading="lazy" alt=""></div>'
     ).join('');
     return '<div class="outing-card">' +
@@ -656,7 +658,7 @@ function renderGallery() {
         '<span class="oc-cell">' + escapeHtml(o.cell) + '</span>' +
         '<span class="oc-date">' + fmtDate(o.date) + '</span>' +
         (o.teacher ? '<span class="oc-author">' + escapeHtml(o.teacher) + ' 선생님</span>' : '') +
-        (canDelete(o) ? '<button class="oc-del" onclick="deleteOuting(\'' + escapeHtml(o.id) + '\')">삭제</button>' : '') +
+        (canDelete(o) ? '<button class="oc-del" onclick="deleteOuting(\'' + escJs(o.id) + '\')">삭제</button>' : '') +
       '</div>' +
       (o.text ? '<div class="oc-text">' + escapeHtml(o.text) + '</div>' : '') +
       (photos.length ? '<div class="oc-photos">' + thumbs + '</div>' : '') +

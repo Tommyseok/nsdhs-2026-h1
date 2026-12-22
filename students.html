@@ -326,6 +326,8 @@ const STUDENTS = {
 // 장결 표시는 assets/janggyeol.js 한 곳에서 관리
 (window.RUNNERS_JANGGYEOL || []).forEach(n => { if (STUDENTS[n]) STUDENTS[n].la = 1; });
 
+// onclick='...' 안에 넣는 값은 escJs를 쓴다 (&#39;는 브라우저가 다시 따옴표로 풀어 버린다)
+function escJs(s) { return String(s == null ? '' : s).replace(/[^0-9A-Za-z가-힣 ._\-·]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
 
@@ -482,7 +484,7 @@ function openPanel(name) {
   const p = document.getElementById('panel');
   p.innerHTML = `
     <div class="panel-head">
-      <span onclick="openPhoto('${esc(name)}')" title="누르면 크게 보기">${Photos.img(name)}</span>
+      <span onclick="openPhoto('${escJs(name)}')" title="누르면 크게 보기">${Photos.img(name)}</span>
       <div style="min-width:0">
         <div class="nm">${esc(name)}</div>
         <div class="meta"><span>고${s.g} · ${s.s} · 현재 ${esc(s.c || '-')}</span>${s.la ? '<span class="r-tag r-tag-note">장결</span>' : ''}${s.ov ? '<span class="r-tag">해외</span>' : ''}</div>
@@ -527,7 +529,7 @@ async function loadAttendance(name) {
     el.innerHTML = rows.map(x => {
       const d = x.week.substring(5).replace('-', '/');
       const cls = x.status === 'full' ? 'p' : x.status === 'absent' ? 'a' : 'e';
-      return `<div class="att-dot ${cls}" title="${x.week} ${x.status}${x.note ? ' · ' + esc(x.note) : ''}">${d}</div>`;
+      return `<div class="att-dot ${cls}" title="${esc(x.week)} ${esc(x.status)}${x.note ? ' · ' + esc(x.note) : ''}">${esc(d)}</div>`;
     }).join('');
   } catch (e) { console.warn(e); }
 }
@@ -564,7 +566,7 @@ async function renderVaultSection() {
       return `<div class="k">${label}</div><div class="v">${v}</div>`;
     }).join('') + `</div>`;
     const slot = document.getElementById('ct-edit-slot');
-    if (slot && ADMINS.includes(MY)) slot.innerHTML = `<button class="mini-btn" onclick='editContact(${JSON.stringify(JSON.stringify(o))})'>수정</button>`;
+    if (slot && ADMINS.includes(MY)) slot.innerHTML = `<button class="mini-btn" onclick='editContact(${esc(JSON.stringify(JSON.stringify(o)))})'>수정</button>`;
   } catch (e) { console.error(e); body.innerHTML = '<div class="vault-err">열지 못했어요. 코드를 다시 확인해 주세요.</div>'; Vault.lock(); }
 }
 async function tryUnlock() {
@@ -577,7 +579,7 @@ async function tryUnlock() {
 }
 function editBtnHtml(o) {
   if (!ADMINS.includes(MY)) return '';
-  return `<div style="margin-top:10px"><button class="mini-btn" onclick='editContact(${JSON.stringify(JSON.stringify(o))})'>입력</button></div>`;
+  return `<div style="margin-top:10px"><button class="mini-btn" onclick='editContact(${esc(JSON.stringify(JSON.stringify(o)))})'>입력</button></div>`;
 }
 function editContact(json) {
   const o = JSON.parse(json);
@@ -620,8 +622,8 @@ async function loadNotes(name) {
     }
     const listHtml = items.length ? items.map(it => `
       <div class="note ${esc(it.t)}">
-        ${(it.author === MY || ADMINS.includes(MY)) ? `<button class="del" onclick="delNote('${it.id}')">삭제</button>` : ''}
-        <span class="nt">${NOTE_TYPES[it.t] || it.t}</span>${esc(it.m)}
+        ${(it.author === MY || ADMINS.includes(MY)) ? `<button class="del" onclick="delNote('${escJs(it.id)}')">삭제</button>` : ''}
+        <span class="nt">${esc(NOTE_TYPES[it.t] || it.t)}</span>${esc(it.m)}
         <div class="nm2">${it.author === 'migration' ? '기존 교적부' : esc(it.author || '')} · ${(it.created_at || '').substring(0, 10)}</div>
       </div>`).join('') : '<div class="s-muted">기록이 없어요.</div>';
     body.innerHTML = listHtml + `

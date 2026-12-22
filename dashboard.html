@@ -950,8 +950,8 @@ async function loadLessons() {
     ? `<div class="d-lesson-body">${escapeHtml(hit.body.length > 120 ? hit.body.slice(0, 120) + '…' : hit.body)}</div>`
     : '<div class="d-lesson-body" style="color:var(--r-muted)">아직 상세 내용이 등록되지 않았어요.</div>';
   const videoBtns = [
-    hit.preview_video_url ? `<a class="r-btn r-btn-soft" href="${escapeHtml(hit.preview_video_url)}" target="_blank" rel="noopener">선행학습 영상</a>` : '',
-    hit.lecture_video_url ? `<a class="r-btn r-btn-soft" href="${escapeHtml(hit.lecture_video_url)}" target="_blank" rel="noopener">강의 영상</a>` : '',
+    hit.preview_video_url ? `<a class="r-btn r-btn-soft" href="${escapeHtml(safeUrl(hit.preview_video_url))}" target="_blank" rel="noopener">선행학습 영상</a>` : '',
+    hit.lecture_video_url ? `<a class="r-btn r-btn-soft" href="${escapeHtml(safeUrl(hit.lecture_video_url))}" target="_blank" rel="noopener">강의 영상</a>` : '',
   ].filter(Boolean).join('');
   list.innerHTML = `
     <a href="lessons.html" style="display:block">
@@ -1190,6 +1190,8 @@ function renderMyClass(me) {
 
 
 /* ===== 유틸 ===== */
+// 저장소에서 온 링크는 http(s)만 허용
+function safeUrl(u) { u = String(u == null ? '' : u).trim(); return /^https?:\/\//i.test(u) ? u : /^[a-z][a-z0-9+.\-]*:/i.test(u) ? '#' : 'https://' + u; }
 function escapeHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }

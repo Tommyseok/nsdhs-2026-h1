@@ -252,6 +252,10 @@ function logout() {
   document.getElementById('gate-root').style.display = '';
 }
 
+// onclick='...' 안에 넣는 값은 escJs를 쓴다 (&#39;는 브라우저가 다시 따옴표로 풀어 버린다)
+function escJs(s) { return String(s == null ? '' : s).replace(/[^0-9A-Za-z가-힣 ._\-·]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
+// 저장소에서 온 링크는 http(s)만 허용
+function safeUrl(u) { u = String(u == null ? '' : u).trim(); return /^https?:\/\//i.test(u) ? u : /^[a-z][a-z0-9+.\-]*:/i.test(u) ? '#' : 'https://' + u; }
 function escapeHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
@@ -343,7 +347,7 @@ function renderDetail() {
   if (EDIT_MODE) {
     const files = Array.isArray(l.attachments) ? l.attachments : [];
     const filesHtml = files.length
-      ? '<div class="detail-files">' + files.map(f => '<span class="file-chip">' + IC_CLIP + '<span>' + escapeHtml(f.name || '첨부파일') + '</span><button class="file-remove" aria-label="첨부 제거" onclick="removeFile(\'' + escapeHtml(f.key).replace(/'/g,"\\'") + '\')">' + ic('close', 13) + '</button></span>').join('') + '</div>'
+      ? '<div class="detail-files">' + files.map(f => '<span class="file-chip">' + IC_CLIP + '<span>' + escapeHtml(f.name || '첨부파일') + '</span><button class="file-remove" aria-label="첨부 제거" onclick="removeFile(\'' + escJs(f.key) + '\')">' + ic('close', 13) + '</button></span>').join('') + '</div>'
       : '';
     area.innerHTML =
       '<div class="detail-card' + (isThisWeek ? ' now' : '') + '">' +
@@ -380,8 +384,8 @@ function renderDetail() {
     ? '<div class="detail-body-text">' + escapeHtml(l.body) + '</div>'
     : '<div class="detail-body-empty">아직 등록된 상세 내용이 없어요.</div>';
   const videoButtons =
-    (l.preview_video_url ? '<a class="r-btn r-btn-soft video-btn video-btn-preview" href="' + escapeHtml(l.preview_video_url) + '" target="_blank" rel="noopener">' + ic('book', 18) + '선행학습</a>' : '') +
-    (l.lecture_video_url ? '<a class="r-btn r-btn-soft video-btn" href="' + escapeHtml(l.lecture_video_url) + '" target="_blank" rel="noopener">' + IC_PLAY + '강의보기</a>' : '');
+    (l.preview_video_url ? '<a class="r-btn r-btn-soft video-btn video-btn-preview" href="' + escapeHtml(safeUrl(l.preview_video_url)) + '" target="_blank" rel="noopener">' + ic('book', 18) + '선행학습</a>' : '') +
+    (l.lecture_video_url ? '<a class="r-btn r-btn-soft video-btn" href="' + escapeHtml(safeUrl(l.lecture_video_url)) + '" target="_blank" rel="noopener">' + IC_PLAY + '강의보기</a>' : '');
   const videoHtml = videoButtons ? '<div class="video-btns">' + videoButtons + '</div>' : '';
   area.innerHTML =
     '<div class="detail-card' + (isThisWeek ? ' now' : '') + '">' +
@@ -416,7 +420,7 @@ function renderList() {
       (l.lecture_video_url ? '<span class="r-tag lr-has-body" title="강의 영상 있음">강의</span>' : '') +
       (l.body ? '<span class="r-tag lr-has-body" title="상세 내용 있음">내용</span>' : '');
     return monthHtml +
-      '<div class="lesson-row' + (isSelected ? ' selected' : '') + (isNow ? ' now' : '') + '" onclick="selectLesson(\'' + l.id + '\')">' +
+      '<div class="lesson-row' + (isSelected ? ' selected' : '') + (isNow ? ' now' : '') + '" onclick="selectLesson(\'' + escJs(l.id) + '\')">' +
         calHtml(l.week).replace('class="r-cal"', 'class="r-cal lr-week"') +
         '<span class="lr-main">' +
           '<span class="lr-title">' + escapeHtml(l.title || '') + '</span>' +
