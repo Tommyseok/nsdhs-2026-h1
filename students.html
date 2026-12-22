@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-theme="run" data-page="students">
+<html lang="ko" class="rg-on" data-theme="run" data-page="students">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -130,8 +130,12 @@
   }
 </style>
 <link rel="stylesheet" href="assets/run/pages.css?v=1">
+<style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
 </head>
 <body class="r-body">
+<script src="assets/vendor/supabase-js-2.121.0.js"></script>
+<script src="assets/runners-auth.js?v=1"></script>
+<script src="assets/runners-gate.js?v=1"></script>
 
 <div id="gate-root">
   <div class="r-gate">
@@ -389,7 +393,7 @@ const Vault = (() => {
   }
   async function unlock(code) {
     const k = await derive(code);
-    const r = await fetch(REST + '/student_vault?name=eq.__check__&select=cipher,iv', { headers: H });
+    const r = await fetch(REST + '/student_vault?name=eq.__check__&select=cipher,iv', { headers: await RunnersGate.headers(H) });
     const rows = r.ok ? await r.json() : [];
     if (!rows.length) throw new Error('vault 미설정');
     await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(rows[0].iv) }, k, unb64(rows[0].cipher)); // 오답 시 throw
@@ -563,7 +567,7 @@ async function renderVaultSection() {
   }
   body.innerHTML = '<div class="s-muted">불러오는 중...</div>';
   try {
-    const r = await fetch(REST + `/student_vault?name=eq.${encodeURIComponent(CUR)}&select=*`, { headers: H });
+    const r = await fetch(REST + `/student_vault?name=eq.${encodeURIComponent(CUR)}&select=*`, { headers: await RunnersGate.headers(H) });
     const rows = r.ok ? await r.json() : [];
     if (!rows.length) { body.innerHTML = '<div class="s-muted">교적부 정보가 없어요.</div>' + editBtnHtml({}); return; }
     const o = await Vault.dec(rows[0].cipher, rows[0].iv);
@@ -605,7 +609,7 @@ async function saveContact() {
   try {
     const { cipher, iv } = await Vault.encObj(o);
     const r = await fetch(REST + '/student_vault?on_conflict=name', {
-      method: 'POST', headers: Object.assign({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }, H),
+      method: 'POST', headers: Object.assign({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }, await RunnersGate.headers(H)),
       body: JSON.stringify({ name: CUR, cipher, iv, updated_by: MY, updated_at: new Date().toISOString() }) });
     if (!r.ok) throw new Error(r.status);
     showToast('교적부를 저장했어요');
@@ -620,7 +624,7 @@ async function loadNotes(name) {
   if (!Vault.unlocked()) { body.innerHTML = '<div class="s-muted">위 연락처 칸에서 교적부 코드를 넣으면 보고 쓸 수 있어요.</div>'; return; }
   body.innerHTML = '<div class="s-muted">불러오는 중...</div>';
   try {
-    const r = await fetch(REST + `/student_notes?name=eq.${encodeURIComponent(name)}&active=eq.true&select=*&order=created_at.desc`, { headers: H });
+    const r = await fetch(REST + `/student_notes?name=eq.${encodeURIComponent(name)}&active=eq.true&select=*&order=created_at.desc`, { headers: await RunnersGate.headers(H) });
     const rows = r.ok ? await r.json() : [];
     if (CUR !== name) return;
     const items = [];
@@ -648,7 +652,7 @@ async function addNote() {
   try {
     const { cipher, iv } = await Vault.encObj({ t, m });
     const r = await fetch(REST + '/student_notes', {
-      method: 'POST', headers: Object.assign({ 'Prefer': 'return=minimal' }, H),
+      method: 'POST', headers: Object.assign({ 'Prefer': 'return=minimal' }, await RunnersGate.headers(H)),
       body: JSON.stringify({ id: 'N' + Date.now(), name: CUR, cipher, iv, author: MY }) });
     if (!r.ok) throw new Error(r.status);
     showToast('메모를 기록했어요');
@@ -658,8 +662,9 @@ async function addNote() {
 async function delNote(id) {
   if (!confirm('이 메모를 삭제할까요?')) return;
   try {
-    await fetch(REST + '/student_notes?id=eq.' + encodeURIComponent(id), {
-      method: 'PATCH', headers: Object.assign({ 'Prefer': 'return=minimal' }, H), body: JSON.stringify({ active: false }) });
+    const r = await fetch(REST + '/student_notes?id=eq.' + encodeURIComponent(id), {
+      method: 'PATCH', headers: Object.assign({ 'Prefer': 'return=minimal' }, await RunnersGate.headers(H)), body: JSON.stringify({ active: false }) });
+    if (!r.ok) throw new Error(r.status);
     showToast('삭제했어요');
     loadNotes(CUR);
   } catch (e) { showToast('삭제하지 못했어요'); }

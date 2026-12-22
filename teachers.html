@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-theme="run" data-page="teachers">
+<html lang="ko" class="rg-on" data-theme="run" data-page="teachers">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -208,8 +208,12 @@
   }
 </style>
 <link rel="stylesheet" href="assets/run/pages.css?v=1">
+<style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
 </head>
 <body class="r-body">
+<script src="assets/vendor/supabase-js-2.121.0.js"></script>
+<script src="assets/runners-auth.js?v=1"></script>
+<script src="assets/runners-gate.js?v=1"></script>
 
 <div id="gate-root"></div>
 <div id="app-root" style="display:none">
@@ -382,7 +386,7 @@ function showAppChrome() {
 function authorize() {
   const params = new URLSearchParams(location.search);
   const urlKey = params.get('key');
-  const saved = localStorage.getItem('teacher_key');
+  const saved = localStorage.getItem('teacher_key') || localStorage.getItem('access_pin'); // 승인받고 로그인한 기기는 다시 묻지 않는다
   if (urlKey === PRIVATE_KEY) {
     localStorage.setItem('teacher_key', urlKey);
     document.getElementById('app-root').style.display = 'block';
@@ -643,7 +647,6 @@ const Vault = (() => {
   const SALT = 'nsdhs-vault-2026', ITER = 150000;
   const API = 'https://hycwzggbgnimuuhporwf.supabase.co/rest/v1';
   const AKEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg';
-  const AH = { apikey: AKEY, Authorization: 'Bearer ' + AKEY };
   const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   async function derive(code) {
     const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
@@ -654,7 +657,7 @@ const Vault = (() => {
     return JSON.parse(new TextDecoder().decode(pt));
   }
   async function unlock(code) {
-    const k = await derive(code);
+    const k = await derive(code), AH = await RunnersGate.headers({ apikey: AKEY });
     const chk = await (await fetch(API + '/student_vault?name=eq.__check__&select=cipher,iv', { headers: AH })).json();
     if (!chk.length) throw new Error('vault 미설정');
     await dec(k, chk[0].cipher, chk[0].iv); // 오답 시 예외
