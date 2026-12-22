@@ -31,26 +31,7 @@
   /* ===== 프로세스 허브 ===== */
   .hub-title { margin-top: 16px; }
   .hub-title h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.03em; color: var(--r-ink); }
-  .hub-when { font-size: 13px; color: var(--r-accent-ink); font-weight: 700; margin: 4px 0 2px; }
   .hub-sub { font-size: 13.5px; color: var(--r-muted); margin-top: 4px; }
-  .step-card { margin-top: 10px; background: var(--r-card); border-radius: 18px; padding: 16px 18px; display: flex; gap: 14px; align-items: flex-start; }
-  .step-card.now { box-shadow: inset 0 0 0 2px var(--r-accent), var(--r-shadow); }
-  .step-card.future { background: rgba(255,255,255,.55); }
-  .step-num { flex-shrink: 0; width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; background: var(--r-sunken); color: var(--r-ink2); }
-  .step-card.now .step-num { background: var(--r-accent); color: #fff; }
-  .step-card.done .step-num { background: var(--r-accent-soft); color: var(--r-accent-ink); }
-  .step-card.future .step-num { background: var(--r-sunken); color: var(--r-faint); }
-  .step-body { flex: 1; min-width: 0; }
-  .step-body .st { font-size: 15.5px; font-weight: 800; color: var(--r-ink); display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
-  .step-badge { font-size: 11px; font-weight: 700; border-radius: 7px; padding: 2px 8px; }
-  .step-badge.done { background: var(--r-accent-soft); color: var(--r-accent-ink); }
-  .step-badge.now { background: var(--r-ink); color: #fff; }
-  .step-badge.future { background: var(--r-sunken); color: var(--r-faint); }
-  .step-when { display: inline-block; padding: 2px 8px; border-radius: 7px; background: var(--r-sunken); color: var(--r-ink2); font-size: 11.5px; font-weight: 700; }
-  .step-body .sd { font-size: 13px; color: var(--r-muted); margin-top: 5px; line-height: 1.65; }
-  .step-body .sd b { color: var(--r-ink); }
-  .step-actions { margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
-
   /* ===== 버튼 ===== */
   .sbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; background: var(--r-sunken); color: var(--r-ink); border-radius: 12px; padding: 8px 13px; font-size: 13px; font-weight: 700; line-height: 1.3; cursor: pointer; font-family: inherit; white-space: nowrap; text-decoration: none; }
   .sbtn:hover { background: #E7EBE6; }
@@ -276,8 +257,6 @@
     .fam-cards { grid-template-columns: 1fr 1fr; }
     .stu { font-size: 14px; }
     .cmd-bar input { font-size: 15px; }
-    .step-card { padding: 14px; gap: 12px; }
-    .step-num { width: 34px; height: 34px; font-size: 14px; }
     .stat-row { grid-template-columns: 110px 1fr 36px; }
   }
   @media (max-width: 420px) { .fam-cards { grid-template-columns: 1fr; } .pool-section { max-width: none; } }
@@ -287,7 +266,7 @@
     #toast.show { transform: translateX(-50%); }
   }
 </style>
-<link rel="stylesheet" href="lineup-run.css?v=1">
+<link rel="stylesheet" href="lineup-run.css?v=2">
 </head>
 <body class="r-body">
 
@@ -317,7 +296,7 @@
   <div class="run-head"><div class="run-head-in"><h1>라인업 편성</h1><span>2027년 1학기</span><span id="my-badge" hidden></span></div></div>
   <main class="r-wrap">
   <div class="r-seg ls-views">
-    <button class="r-chip" onclick="setView('hub')" id="view-hub-btn">프로세스</button>
+    <button class="r-chip" onclick="setView('hub')" id="view-hub-btn">진행 단계</button>
     <button class="r-chip" onclick="setView('board')" id="view-board-btn">편성 보드</button>
     <button class="r-chip" onclick="setView('apps')" id="view-apps-btn">지망 현황</button>
     <button class="r-chip" onclick="setView('match')" id="view-match-btn">성향 매칭</button>
@@ -325,11 +304,6 @@
 
   <!-- ===== 프로세스 허브 ===== -->
   <div class="container" id="hub-root">
-    <div class="hub-title">
-      <h2>라인업 구성 프로세스 — 2027년 1학기</h2>
-      <div class="hub-when">최종 결정 12/27(주일) · 발표 2027년 1/3(주일)</div>
-      <div class="hub-sub">텀마다 이 순서로 라인업을 완성합니다. 단계를 눌러 진행하세요.</div>
-    </div>
     <div id="hub-steps"></div>
   </div>
 
@@ -479,6 +453,7 @@
   <div class="cap"></div>
 </div>
 
+<div class="ls-guide" id="ls-guide" hidden role="status"></div>
 <div id="toast"></div>
 
 <script src="../assets/run/icons.js?v=1"></script>
@@ -891,7 +866,8 @@ function setView(v) {
   document.getElementById('board-root').style.display = v === 'board' ? '' : 'none';
   document.getElementById('apps-root').style.display = v === 'apps' ? '' : 'none';
   document.getElementById('match-root').style.display = v === 'match' ? '' : 'none';
-  if (v === 'hub') renderHub();
+  document.body.dataset.view = v;
+  renderGuide();
   if (v === 'board') renderSpecialRoles();
   if (v === 'apps') renderApps();
   if (v === 'match') renderMatch();
@@ -929,7 +905,7 @@ async function publishDraftUrl() {
 }
 /* ===== 단계 진행 상태 (Supabase lineup_stages) ===== */
 let STAGE_STATUS = {};
-const STAGE_BADGE = { done: ['done', '완료'], now: ['now', '진행 가능'], future: ['future', '예정'] };
+let DRAFT_ROWS = [];
 /* 2027 순서: 1 교사 현황 → 2 초기 학생 라인업 → 3 학생 세밀 조정(키 '6') → 4 교사 지망(키 '3·4') → 5 교사 배치 → 6 최종 배포(키 '7')
    저장소 키는 그대로 두고 화면 번호만 바꾼다 */
 const STAGE_NEXT = { '1': ['2'], '2': ['6'], '6': ['3·4'], '3·4': ['5'], '5': ['7'] };
@@ -947,7 +923,9 @@ async function loadStageStatus() {
   } catch (e) { console.warn(e); }
 }
 async function confirmStage(key) {
-  if (!confirm('"' + (STAGE_LABEL[key] || key) + '단계"를 확정하시겠습니까?\n다음 단계가 자동으로 열립니다 (필요하면 나중에 되돌릴 수 있어요).')) return;
+  const steps = hubSteps(), i = steps.findIndex(s => s.n === key), nx = steps[i + 1];
+  if (DIRTY) { showToast('보드에서 바꾼 내용을 먼저 저장해 주세요'); return; }
+  if (!confirm((i + 1) + '단계 "' + steps[i].t + '"을 마칠까요?\n' + (nx ? (i + 2) + '단계 "' + nx.t + '"로 넘어갑니다. ' : '') + '나중에 되돌릴 수 있습니다.')) return;
   try {
     await LDB.setStage(key, 'done');
     STAGE_STATUS[key] = 'done';
@@ -959,50 +937,143 @@ async function confirmStage(key) {
         STAGE_STATUS[next] = 'now';
       }
     }
-    renderHub();
-  } catch (e) { alert('확정 실패: ' + ldbErrorText(e)); }
+    setView('hub');
+    showToast(nx ? (i + 2) + '단계 "' + nx.t + '"를 시작합니다' : '라인업을 모두 마쳤습니다');
+  } catch (e) { alert('단계를 마치지 못했습니다: ' + ldbErrorText(e)); }
 }
 async function revertStage(key) {
-  if (!confirm('"' + (STAGE_LABEL[key] || key) + '단계" 확정을 취소하고 "진행 가능" 상태로 되돌리시겠습니까?\n(이미 자동으로 열린 다음 단계는 그대로 유지됩니다)')) return;
+  const steps = hubSteps(), i = steps.findIndex(s => s.n === key);
+  if (!confirm((i + 1) + '단계 "' + steps[i].t + '"로 되돌아갈까요?\n그 뒤에 이미 시작한 단계는 그대로 둡니다.')) return;
   try {
     await LDB.setStage(key, 'now');
     STAGE_STATUS[key] = 'now';
-    renderHub();
+    setView('hub');
   } catch (e) { alert('되돌리기 실패: ' + ldbErrorText(e)); }
+}
+/* 단계마다: a~b 기간, todo 할 일(ok: true 됨 / false 아직 / 없음 = 화면이 알 수 없음), hint 보드·지망 화면 아래 안내, view 일하는 화면 */
+function hubSteps() {
+  const cls = DRAFT ? data().classes.filter(c => c.nm !== '장결반') : [];
+  const withT = cls.filter(c => (c.teachers || []).length).length;
+  const fin = DRAFT_ROWS.find(d => d.status === 'final');
+  const finTxt = fin ? `지금 발행된 명단: ${esc(fin.name)}` : '아직 발행한 명단이 없습니다';
+  const board = "setView('board')", apps = "setView('apps')";
+  return [
+    { n: '1', s: '명단', a: '2026-12-14', b: '2026-12-20', w: '12/20(주일)까지', t: '선생님 명단 확인', view: 'hub',
+      d: '2027 교사 명단 기준입니다. 담임은 5단계에서 정합니다.',
+      todo: [{ t: '활동·안식, New·복귀가 맞는지 확인합니다', act: ['명단 확인', 'openRoster()'] }] },
+    { n: '2', s: '초안', a: '2026-12-20', b: '2026-12-20', w: '12/20(주일)', t: '학생 라인업 초안', view: 'board',
+      hint: '초안을 확인하세요',
+      d: '2027 진급 명단으로 만든 학년 혼합 초안입니다. 출석률은 2026년 9~11월 기준이고 20% 이하는 장결입니다. 중3에서 올라온 학생은 출석률이 없습니다.',
+      todo: [{ t: '편성 보드에서 초안을 확인합니다', sub: cls.length && DRAFT.id ? `초안 있음: ${esc(DRAFT.name)}` : '저장된 초안이 없습니다', ok: !!(cls.length && DRAFT.id), act: ['편성 보드 열기', board] }],
+      more: [['자동 편성 다시 하기', "setView('board');setTimeout(openAuto,100)"]] },
+    { n: '6', s: '조정', a: '2026-12-21', b: '2026-12-25', w: '12/21(월)~12/25(금)', t: '학생 세밀 조정', view: 'board',
+      hint: '옮길 학생을 누르세요',
+      d: '같은 반이 되면 안 되는 학생이 한 반에 들어가면 보드에 경고가 뜹니다. 선생님들은 여기서 발행한 명단을 보고 지망합니다.',
+      todo: [{ t: '보드에서 학생을 누르고, 옮길 반을 누릅니다', act: ['편성 보드 열기', board] },
+        { t: '보드 위쪽의 [저장], [URL 발행]을 차례로 누릅니다', sub: finTxt, ok: !!fin, act: ['편성 보드 열기', board] }] },
+    { n: '3·4', s: '지망', a: '2026-12-26', b: '2026-12-26', w: '12/26(토) 밤까지', t: '선생님 지망 접수', view: 'apps',
+      hint: `제출 ${APPS.length}명 / 대상 ${TEACHER_POOL.length}명`,
+      d: '선생님들이 1~3지망 반과 강점, 도움받고 싶은 점, 맡고 싶은 학생을 냅니다. 제출한 내용은 국장단만 봅니다.',
+      todo: [{ t: '지망 페이지 링크를 선생님들께 보냅니다', act: ['지망 링크 복사', 'copyApplyUrl()'] },
+        { t: '들어온 지망을 확인합니다', sub: `제출 ${APPS.length}명 / 대상 ${TEACHER_POOL.length}명`, ok: APPS.length >= TEACHER_POOL.length, act: ['지망 현황 보기', apps] }],
+      more: [['지망 페이지 열기', "window.open('lineup-apply.html')"]] },
+    { n: '5', s: '배치', a: '2026-12-27', b: '2026-12-27', w: '12/27(주일)', t: '선생님 반 배치', view: 'board',
+      hint: `[+ 교사]를 누르세요 · ${withT}/${cls.length}반 배치`,
+      d: '지망을 참고해 반마다 선생님을 정합니다. 12/27(주일)에 최종 결정합니다.',
+      todo: [{ t: '반마다 [+ 교사]를 눌러 선생님을 넣습니다', sub: `선생님이 있는 반 ${withT} / ${cls.length}`, ok: !!cls.length && withT === cls.length, act: ['편성 보드 열기', board] },
+        { t: '보드 위쪽의 [저장], [URL 발행]을 차례로 누릅니다', sub: finTxt, ok: !!fin && !!DRAFT && fin.id === DRAFT.id && !!cls.length && withT === cls.length, act: ['편성 보드 열기', board] }],
+      more: [['지망 현황 보기', apps], ['선생님 명단 보기', 'openRoster()']] },
+    { n: '7', s: '발표', a: '2026-12-28', b: '2027-01-03', w: '12/28(월)~1/3(주일)', t: '발표와 새 학기 시작', view: 'hub',
+      d: '1/3(주일)에 발표합니다. 출석 입력과 학생 정보도 이 명단으로 바꿉니다.',
+      todo: [{ t: '반 편성표 링크를 전체 선생님께 보냅니다', sub: finTxt, act: ['편성표 링크 복사', 'copyBoardViewUrl()'] },
+        { t: '출석과 학생 정보를 새 학기 명단으로 바꿉니다', sub: '총무가 진행합니다' }] },
+  ];
+}
+const hubToday = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
+/* 지금 단계와 다음에 누를 곳. next: 할 일 번호 | 'fin' 단계 마치기 | 'save' 저장 */
+function hubNow() {
+  const steps = hubSteps();
+  if (!Object.keys(STAGE_STATUS).length) return { steps, i: -1, fail: true };
+  let i = steps.findIndex(s => STAGE_STATUS[s.n] === 'now');
+  if (i < 0) i = steps.findIndex(s => STAGE_STATUS[s.n] !== 'done');
+  if (i < 0) return { steps, i, end: true };
+  const cur = steps[i], today = hubToday();
+  const days = Math.round((Date.parse(cur.b) - Date.parse(today)) / 864e5);
+  const byDate = steps.findIndex(s => today >= s.a && today <= s.b && s.b !== cur.b);
+  const late = days < 0, canFin = canSetStage(cur.n);
+  let next = cur.todo.findIndex(x => x.ok !== true && x.act);
+  if (canFin && !cur.todo.some(x => x.ok === false) && (late || next < 0)) next = 'fin';
+  if (DIRTY) next = 'save';
+  return { steps, i, cur, days, late, canFin, next, ahead: late && byDate > i ? byDate : -1 };
 }
 function renderHub() {
   const el = document.getElementById('hub-steps');
   if (!el) return;
-  const appCnt = APPS.length;
-  const steps = [
-    { n: '1', w: '~12/20(주일)', t: '선생님 현황 파악', d: '2027 교사 명단 기준입니다. 담임은 교사 배치 단계에서 정합니다. [명단 확인]으로 이름과 활동/안식, New·복귀 여부를 볼 수 있습니다.',
-      acts: `<button class="sbtn" onclick="openRoster()">명단 확인</button>` },
-    { n: '2', w: '12/20(주일)', t: '초기 학생 라인업 구성', d: '2027 진급 명단 79명(중3에서 올라오는 25명 포함)으로 학년 혼합 16반 + 특별반 초안을 만들었습니다. 특별반 학생은 보드에서 직접 옮겨 주세요. 출석률은 2026 9~11월 기준이고(20% 이하는 장결), 중3 출신은 출석률이 없습니다.',
-      acts: `<button class="sbtn primary" onclick="setView('board')">편성 보드 열기</button> <button class="sbtn" onclick="setView('board');setTimeout(openAuto,100)">자동 편성 다시 실행</button>` },
-    { n: '6', w: '12/21(월) ~ 12/22(화)', t: '학생 세밀 조정', d: '초안을 보고 학생을 미세 조정합니다. 편성 보드에서 학생 카드를 끌어 다른 반에 놓거나(모바일: 학생 탭 → 반 이름 탭), 명령 칸에 "이름 N반으로" · "이름1 이름2 교환"을 입력하세요. 같은 반이 되면 안 되는 학생이 한 반에 들어가면 보드에 경고가 뜹니다. 조정이 끝나면 확정해 주세요. 선생님들은 이 명단을 보고 지망합니다.',
-      acts: `<button class="sbtn primary" onclick="setView('board')">편성 보드 열기</button>` },
-    { n: '3·4', w: '12/23(수) ~ 12/25(금) 밤', t: '교사 지망 + 지원 정보 접수', d: `학생 세밀 조정이 끝난 명단을 보고 선생님들이 1~3지망 반과 강점·도움·동역자·맡고 싶은 학생·코멘트를 제출했습니다. <b>비공개(국장단만 열람)</b>.<br>최종 제출: <b>${appCnt}명</b> / 대상 ${TEACHER_POOL.length}명`,
-      acts: `<a class="sbtn" href="lineup-apply.html" target="_blank">↗ 지망 페이지 열기</a> <button class="sbtn primary" onclick="setView('apps')">지망 현황 보기</button>` },
-    { n: '5', w: '12/26(토) ~ 12/27(주일) 최종 결정', t: '교사 배치', d: '지망·지원 정보를 참고해 반마다 교사를 배치합니다 (반 카드의 [+ 교사] 또는 명령 "이름 N반 배치"). 배치가 끝나 보드에서 [확정]하면 아래 링크로 전체 교사가 확정본을 볼 수 있습니다.',
-      acts: `<button class="sbtn primary" onclick="setView('board')">보드에서 배치하기</button> <button class="sbtn" onclick="setView('apps')">지망 참고</button> <button class="sbtn" onclick="copyBoardViewUrl()">반 편성표 링크 복사 (전체 교사용)</button>` },
-    { n: '7', w: '12/28(월) ~ 1/3(주일) 발표', t: '최종 배포 · 새 텀 시작', d: '확정본을 기준으로 출석 입력·학생 정보 등 전체 시스템이 새 텀으로 전환됩니다. (원클릭 배포 기능 예정 — 확정 후 총무와 함께 반영)',
-      acts: `` },
-  ];
-  el.innerHTML = steps.map(s => {
-    const status = STAGE_STATUS[s.n] || 'future';
-    const badge = STAGE_BADGE[status];
-    const stageBtn = !canSetStage(s.n) ? '' : status === 'now' ? `<button class="sbtn ok" onclick="confirmStage('${s.n}')">이 단계 확정</button>`
-      : status === 'done' ? `<button class="sbtn" onclick="revertStage('${s.n}')">확정 취소</button>` : '';
-    return `
-    <div class="step-card ${status}">
-      <div class="step-num">${STAGE_LABEL[s.n] || s.n}</div>
-      <div class="step-body">
-        <div class="st">${s.t} <span class="step-badge ${badge[0]}">${badge[1]}</span>${s.w ? ` <span class="step-when">${s.w}</span>` : ''}</div>
-        <div class="sd">${s.d}</div>
-        ${(s.acts || stageBtn) ? `<div class="step-actions">${s.acts}${stageBtn}</div>` : ''}
-      </div>
-    </div>`;
-  }).join('');
+  const N = hubNow(), { steps, i, cur, next } = N;
+  if (N.fail) {
+    el.innerHTML = `<div class="hb-now"><h2>단계를 불러오지 못했습니다</h2><p class="hb-late">인터넷 연결을 확인하고 다시 눌러 주세요.</p><button class="sbtn primary hb-big" onclick="loadStageStatus().then(()=>setView('hub'))">다시 불러오기</button></div>`;
+    return;
+  }
+  const here = '<span class="hb-here">여기를 누르세요</span>';
+  const btn = (on, label, fn) => `<div class="hb-press${on ? ' on' : ''}">${on ? here : ''}<button class="sbtn hb-big${on ? ' primary' : ''}" onclick="${fn}">${label}</button></div>`;
+  const track = `<ol class="hb-track">${steps.map((s, k) => {
+    const me = k === i, done = !me && STAGE_STATUS[s.n] === 'done';
+    const in_ = `<i>${done ? '✓' : k + 1}</i><span>${s.s}</span>`;
+    return me ? `<li class="now" aria-current="step"><em class="${k === 0 ? 'l' : k === steps.length - 1 ? 'r' : ''}">현재 진행 단계</em><svg class="hb-arrow" viewBox="0 0 24 26" aria-hidden="true"><path d="M8 1h8v11h7L12 25 1 12h7z"/></svg><button onclick="goStep()">${in_}</button></li>`
+      : `<li class="${done ? 'done' : ''}"><div>${in_}</div></li>`;
+  }).join('')}</ol>`;
+  let now;
+  if (N.end) {
+    now = `<div class="hb-now"><h2>라인업을 모두 마쳤습니다</h2><div class="hb-press"><button class="sbtn primary hb-big" onclick="copyBoardViewUrl()">편성표 링크 복사</button></div><div class="hb-more"><button onclick="revertStage('7')">6단계로 되돌아가기</button></div></div>`;
+  } else {
+    const dd = N.days > 0 ? N.days + '일 남음' : N.days === 0 ? '오늘까지' : -N.days + '일 지남';
+    const nx = steps[i + 1], pv = steps[i - 1];
+    const more = (cur.more || []).concat(pv && canSetStage(pv.n) ? [[`${i}단계로 되돌아가기`, `revertStage('${pv.n}')`]] : []);
+    now = `<section class="hb-now">
+      <div class="hb-top"><b>현재 ${i + 1}단계</b><span>${cur.w}</span><em class="${N.late ? 'late' : ''}">${dd}</em></div>
+      <h2>${cur.t}</h2>
+      <p class="hb-d">${cur.d}</p>
+      ${N.ahead > 0 ? `<p class="hb-late">일정으로는 오늘 ${N.ahead + 1}단계(${steps[N.ahead].t})를 할 차례입니다. ${i + 1}단계가 끝났으면 아래 버튼으로 넘어가 주세요.</p>` : ''}
+      ${DIRTY ? `<div class="hb-save"><p>보드에서 바꾼 내용이 아직 저장되지 않았습니다.</p>${btn(true, '저장', 'saveDraft(false)')}</div>` : ''}
+      <ol class="hb-todo">${cur.todo.map((x, k) => `<li class="${x.ok ? 'ok' : ''}"><i>${x.ok ? '✓' : k + 1}</i><div><p>${x.t}</p>${x.sub ? `<small>${x.sub}</small>` : ''}${x.act && (k === next || !cur.todo.slice(0, k).some(y => y.act && y.act[1] === x.act[1])) ? btn(k === next, x.act[0], x.act[1]) : ''}</div></li>`).join('')}
+        <li class="fin"><i>${cur.todo.length + 1}</i><div><p>${nx ? `다 됐으면 ${i + 2}단계로 넘어갑니다` : '다 됐으면 마칩니다'}</p>${N.canFin
+          ? btn(next === 'fin', nx ? `${i + 1}단계 마치고 ${i + 2}단계로` : '라인업 마치기', `confirmStage('${cur.n}')`)
+          : `<small>이 단계는 ${STAGE_OWNERS[cur.n].join(', ')} 선생님이 마칩니다</small>`}</div></li>
+      </ol>
+      ${more.length ? `<div class="hb-more">${more.map(m => `<button onclick="${m[1]}">${m[0]}</button>`).join('')}</div>` : ''}
+    </section>`;
+  }
+  const list = `<section class="hb-all"><h3>전체 순서</h3><ol>${steps.map((s, k) => {
+    const me = k === i, done = !me && STAGE_STATUS[s.n] === 'done';
+    const in_ = `<i>${done ? '✓' : k + 1}</i><b>${s.t}</b><span>${me ? '현재 진행 단계' : done ? '마침' : s.w}</span>`;
+    return `<li class="${me ? 'now' : done ? 'done' : ''}">${me ? `<button onclick="goStep()">${in_}</button>` : `<div>${in_}</div>`}</li>`;
+  }).join('')}</ol></section>`;
+  el.innerHTML = track + `<div class="hb-cols">${now}${list}</div>`;
+}
+/* 현재 단계를 누르면 일하는 화면으로 간다. 이 화면에서 할 일이면 할 일로 내려간다 */
+function goStep() {
+  const { cur } = hubNow();
+  if (cur && cur.view !== 'hub') return setView(cur.view);
+  const n = document.querySelector('.hb-now');
+  if (n) n.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+/* 보드·지망 화면 아래에 붙는 한 줄 안내: 지금 할 일 하나, 버튼 하나 */
+function renderGuide() {
+  const g = document.getElementById('ls-guide');
+  if (!g) return;
+  const N = hubNow(), { i, cur, next } = N;
+  ['hub', 'board', 'apps'].forEach(k => { const b = document.getElementById('view-' + k + '-btn'); if (b) b.classList.toggle('todo', !!cur && cur.view === k && VIEW !== k); });
+  if (VIEW === 'hub') { g.hidden = true; if (Object.keys(STAGE_STATUS).length || DRAFT) renderHub(); return; }
+  const show = (small, big, label, fn, main) => {
+    g.hidden = false;
+    g.innerHTML = `<p><small>${small}</small><b>${big}</b></p>${label ? `<button class="sbtn${main ? ' primary' : ''}" onclick="${fn}">${label}</button>` : ''}`;
+  };
+  if (VIEW === 'board' && SELECTED) return show(esc(SELECTED) + ' 선택함', '옮길 반 이름을 누르세요', '취소', `tapStu('${escJs(SELECTED)}')`);
+  if (VIEW === 'board' && DIRTY) return show('바꾼 내용이 있습니다', '저장을 누르세요', '저장', 'saveDraft(false)', true);
+  if (!cur || VIEW === 'match') { g.hidden = true; return; }
+  const at = `현재 ${i + 1}단계 · ${cur.t}`;
+  if (cur.view !== VIEW) return show(at, VIEW === 'board' ? '이 단계는 보드에서 할 일이 없습니다' : '이 단계는 지망과 관계가 없습니다', '할 일 보기', "setView('hub')", true);
+  show(at, next === 'fin' ? '끝났으면 다음 단계로 넘어가세요' : cur.hint, N.canFin ? `${i + 1}단계 마치기` : '', `confirmStage('${cur.n}')`, next === 'fin');
 }
 
 /* ===== 지망 데이터 ===== */
@@ -1183,14 +1254,15 @@ function teacherViols() {
 
 function data() { return DRAFT.data; }
 function snapshot() { UNDO.push(JSON.stringify(DRAFT.data)); if (UNDO.length > 80) UNDO.shift(); }
-function markDirty() { DIRTY = true; document.getElementById('studio-bar').classList.add('dirty'); }
-function clearDirty() { DIRTY = false; document.getElementById('studio-bar').classList.remove('dirty'); }
+function markDirty() { DIRTY = true; document.getElementById('studio-bar').classList.add('dirty'); renderGuide(); }
+function clearDirty() { DIRTY = false; document.getElementById('studio-bar').classList.remove('dirty'); renderGuide(); }
 window.addEventListener('beforeunload', e => { if (DIRTY) { e.preventDefault(); e.returnValue = ''; } });
 
 /* ===== 드래프트 IO ===== */
 async function loadDraftList(selectId) {
   let rows = [];
   try { rows = (await LDB.listDrafts()) || []; } catch (e) { showToast('초안 목록을 불러오지 못했습니다 — ' + ldbErrorText(e)); }
+  DRAFT_ROWS = rows;
   const sel = document.getElementById('draft-sel');
   sel.innerHTML = rows.map(d => `<option value="${esc(d.id)}">${d.status === 'final' ? '[확정] ' : ''}${esc(d.name)} (${esc((d.updated_at || '').substring(5, 10))})</option>`).join('');
   if (selectId) sel.value = selectId;
@@ -1447,6 +1519,7 @@ function render() {
   else ib.classList.remove('show');
   document.getElementById('undo-btn').disabled = !UNDO.length;
   document.body.classList.toggle('selecting', !!SELECTED);
+  renderGuide();
 }
 
 /* ===== 인터랙션 ===== */
