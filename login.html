@@ -58,6 +58,7 @@
 <script>
 const $ = id => document.getElementById(id), A = window.RunnersAuth, INV = 'nsdhs-hs-invite', JOIN = 'nsdhs-hs-join', NEXT = 'nsdhs-hs-next';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+const call = (n, pastor) => n + (pastor ? ' 목사님' : ' 선생님');
 let WAITING = '', SINCE = 0, TIMER = 0;
 function show(title, msg, o) {
   o = o || {};
@@ -85,9 +86,9 @@ async function showPick(bad) {
   show('본인 이름 고르기', bad || '총무가 카카오 별명과 사진을 보고 확인해요. 이름이 없으면 총무에게 알려 주세요.', { bad, on: ['pick', 'out'] });
 }
 /* 승인 전에는 이 화면만 보인다 (학생 정보 없음). 승인되면 저절로 들어간다 */
-function showWait(n) {
+function showWait(n, pastor) {
   show('', '총무가 확인하면 전체 화면이 저절로 열려요. 이 화면을 닫았다가 나중에 다시 열어도 돼요.', { wait: n, on: ['hi', 'out'].concat(fresh(JOIN) ? ['repick'] : []) });
-  $('title').replaceChildren('안녕하세요!', document.createElement('br'), n + ' 선생님');
+  $('title').replaceChildren('안녕하세요!', document.createElement('br'), call(n, pastor));
   SINCE = Date.now(); showPlan(); next();
 }
 const next = () => { clearTimeout(TIMER); TIMER = setTimeout(look, Date.now() - SINCE < 600000 ? 5000 : 30000); };
@@ -98,7 +99,7 @@ async function look() {
     const me = await A.me();
     if (WAITING !== n) return;
     if (me.pending === n) return next();
-    if (me.pending) return showWait(me.pending);
+    if (me.pending) return showWait(me.pending, me.pastor);
     if (me.linked || me.blocked) return run();
     return again();
   } catch (e) { console.warn(e); if (WAITING === n) next(); }
@@ -133,7 +134,7 @@ async function showCheck(me, s) {
   const app = isApp();
   $('info').tBodies[0].replaceChildren(...[['연 곳', app ? '설치한 앱' : '브라우저'], ['처음 로그인', time(u.data.user.last_sign_in_at)], ['다음 자동 갱신', time(s.expires_at * 1000)], ['방금 확인', time(Date.now()) + ' 정상']].map(r => {
     const tr = document.createElement('tr'); r.forEach(x => { const td = document.createElement('td'); td.textContent = x; tr.append(td); }); return tr; }));
-  show(me.name + ' 선생님', '이 기기에서 로그인되어 있어요.', { on: ['info', 'again', 'home', 'out'] });
+  show(call(me.name, me.pastor), '이 기기에서 로그인되어 있어요.', { on: ['info', 'again', 'home', 'out'] });
 }
 async function start() {
   const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1)), check = q.has('check');
@@ -160,12 +161,12 @@ async function start() {
   }
   const me = await A.me();
   if (me.blocked) return show('로그인할 수 없어요', '지금은 사용이 멈춰 있어요. 총무에게 문의해 주세요.', { bad: 1, on: ['out'] });
-  if (me.pending && !bad) return showWait(me.pending);
+  if (me.pending && !bad) return showWait(me.pending, me.pastor);
   if (!me.linked && !bad && fresh(JOIN)) return showPick();
   if (!me.linked) return show('연결되지 않은 계정', bad || '등록된 선생님이 아니에요. 총무에게 초대 링크를 요청해 주세요.', { bad: 1, on: ['out'] });
   store.del(JOIN);
-  if (!await openOldGate(me.name)) return show(me.name + ' 선생님', '로그인은 됐지만 사이트 명단에 아직 이름이 없어요. 총무에게 알려 주세요.', { bad: 1, on: ['again', 'out'] });
-  if (bad) return show(me.name + ' 선생님', bad, { bad: 1, on: ['home', 'out'] });
+  if (!await openOldGate(me.name)) return show(call(me.name, me.pastor), '로그인은 됐지만 사이트 명단에 아직 이름이 없어요. 총무에게 알려 주세요.', { bad: 1, on: ['again', 'out'] });
+  if (bad) return show(call(me.name, me.pastor), bad, { bad: 1, on: ['home', 'out'] });
   if (check) return showCheck(me, s);
   try { const p = await A.rpc('hs_profile'); store.set('nsdhs-hs-intro', { name: p.name, contact: !!p.checked, intro: !!(p.intro || p.heart) }); } catch (e) { console.warn(e); } // Home이 소개를 적었는지 알도록
   const n = okNext(fresh(NEXT)); store.del(NEXT); location.replace(n || 'dashboard.html');
@@ -179,7 +180,7 @@ $('ask').onclick = async () => {
   $('ask').disabled = true;
   try {
     const r = await A.rpc('hs_join_request', { code: fresh(JOIN), teacher: Number($('who').value) });
-    if (r.ok) showWait(r.name); else if (r.reason === 'linked') run(); else await showPick(r.reason === 'taken' ? '방금 다른 분과 연결된 이름이에요. 본인 이름이 맞으면 총무에게 알려 주세요.' : '');
+    if (r.ok) { const me = await A.me(); if (me.pending) showWait(me.pending, me.pastor); else run(); } else if (r.reason === 'linked') run(); else await showPick(r.reason === 'taken' ? '방금 다른 분과 연결된 이름이에요. 본인 이름이 맞으면 총무에게 알려 주세요.' : '');
   } catch (e) { if (e.code === '23503') again(); else oops(e); } // 23503: 거절되어 지워진 계정
 };
 $('repick').onclick = () => showPick().catch(oops);

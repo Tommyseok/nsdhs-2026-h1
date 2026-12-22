@@ -101,6 +101,7 @@
   .is-new .h-hero { height: 262px; } .is-new .h-hero p { font-size: 15px; color: var(--r-ink2); margin-top: 7px; }
   .h-new h3 { font-size: 13px; font-weight: 600; color: var(--r-muted); margin: 18px 0 2px; } .h-new h2 + h3 { margin-top: 4px; }
   .h-new .run-it { min-height: 64px; border-top: 1px solid var(--r-line); color: inherit; text-decoration: none; } .h-new h3 + .run-it { border-top: 0; }
+  .h-ask { max-width: 1120px; margin-left: auto; margin-right: auto; } .h-ask[hidden] { display: none; }
   .n-ask { display: block; margin: 0 0 26px; padding: 18px 14px 0; background: var(--run-sky); border-radius: 22px; color: inherit; text-decoration: none; overflow: hidden; }
   .n-say { display: block; max-width: 330px; margin: 0 auto 10px; padding: 15px 16px 16px; background: #fff; border: 2px solid var(--r-ink); border-radius: 20px; text-align: center; }
   .n-say b { display: block; margin-bottom: 12px; font-size: 20px; line-height: 1.4; letter-spacing: -.035em; } .n-say .r-btn { width: 100%; }
@@ -167,6 +168,8 @@
 
     <div class="d-notices" id="notices-area"></div>
 
+    <section class="r-tile h-ask" id="ask-tile" hidden></section>
+
     <div class="h-grid">
       <section class="r-tile h-att" id="hero"></section>
       <section class="r-tile h-new" id="new-tile"></section>
@@ -215,7 +218,7 @@
 <script src="assets/janggyeol.js"></script>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/runners-nav.js?v=9"></script>
-<script src="assets/run/crew.js?v=1"></script>
+<script src="assets/run/crew.js?v=2"></script>
 <script>
 /* ============================================================
  * 0. 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -678,6 +681,7 @@ function showApp() {
   document.getElementById('hello-title').innerHTML = `오늘도 ${escapeHtml(me.cell || '고등부')}<br>달려 볼까요`;
   const isNew = !!me.join && !me.cell;
   document.getElementById('app-root').classList.toggle('is-new', isNew);
+  renderAsk(me);
   if (isNew) renderNewcomer(me);
   const myCount = me.cell ? (CELL_STUDENTS[me.cell] || []).length : Object.values(CELL_STUDENTS).reduce((n, a) => n + a.length, 0);
   document.getElementById('mini-stu').textContent = me.cell ? `${me.cell} ${myCount}명` : `전체 ${myCount}명`;
@@ -696,6 +700,17 @@ function showApp() {
 
   // 시트에서 최신 데이터 가져와 다시 렌더 (성공 시)
   refreshFromSheet();
+}
+
+/* ===== 자기소개 부탁: 목사님과 모든 선생님에게 보이고, 확인과 소개를 다 적으면 없어진다 =====
+   카카오로 로그인해야 적을 수 있으므로 로그인한 기기에만 보인다 (적었는지는 login.html과 my-info.html이 이 기기에 적어 둔다) */
+function renderAsk(me) {
+  let mine = {}, login = false; try { login = !!localStorage.getItem('nsdhs-hs-auth'); mine = JSON.parse(localStorage.getItem('nsdhs-hs-intro')) || {}; } catch (e) {}
+  if (mine.name !== me.name) mine = {};
+  if (!login || (mine.contact && mine.intro)) return;
+  const box = document.getElementById('ask-tile'); box.hidden = false;
+  box.innerHTML = `<h2 class="r-tile-h">내 소개</h2><a class="n-ask" id="n-ask" href="my-info.html"><span class="n-say"><b>${mine.intro ? '생일과 전화번호도<br>확인해 주세요!' : escapeHtml(me.name) + (me.position === '목사' ? ' 목사님' : ' 선생님') + ',<br>소개해 주세요!'}</b><span class="r-btn r-btn-accent">${mine.intro ? '확인하기' : '자기소개 쓰기'}</span></span></a>`;
+  const ask = document.getElementById('n-ask'); RunCrew(ask, () => ask.classList.add('on')); // Home을 열 때마다 달려온다
 }
 
 /* ===== 새로 오신 선생님: 환영 인사와 고등부 자료 ===== */
@@ -721,14 +736,8 @@ function renderNewcomer(me) {
       ['outings.html', 'map', '아웃팅', '반별 아웃팅 기록'],
     ]],
   ];
-  let mine = {}; try { mine = JSON.parse(localStorage.getItem('nsdhs-hs-intro')) || {}; } catch (e) {}
-  if (mine.name !== me.name) mine = {};
-  const wrote = mine.contact && mine.intro;
-  const card = '<h2 class="r-tile-h">내 소개</h2>' + (wrote ? `<a class="run-it" href="my-info.html" style="border-top:0;margin-bottom:22px"><span>${RunIcons.svg('bib', 30)}</span><span><b>내 소개 보기</b><span class="sub">적은 내용을 고치거나 다른 선생님 소개를 볼 수 있어요</span></span></a>`
-    : `<a class="n-ask" id="n-ask" href="my-info.html"><span class="n-say"><b>${mine.intro ? '생일과 전화번호도<br>확인해 주세요!' : escapeHtml(me.name) + ' 선생님,<br>소개해 주세요!'}</b><span class="r-btn r-btn-accent">${mine.intro ? '확인하기' : '자기소개 쓰기'}</span></span></a>`);
-  document.getElementById('new-tile').innerHTML = card + `<h2 class="r-tile-h">고등부 살펴보기</h2>` + groups.map(([g, items]) => `<h3>${g}</h3>` + items.map(([href, ic, t, d]) =>
+  document.getElementById('new-tile').innerHTML = `<h2 class="r-tile-h">고등부 살펴보기</h2>` + groups.map(([g, items]) => `<h3>${g}</h3>` + items.map(([href, ic, t, d]) =>
     `<a class="run-it" href="${escapeHtml(href)}"><span>${RunIcons.svg(ic, 30)}</span><span><b>${t}</b><span class="sub">${d}</span></span></a>`).join('')).join('');
-  const ask = document.getElementById('n-ask'); if (ask) RunCrew(ask, () => ask.classList.add('on')); // 적을 때까지 Home을 열 때마다 달려온다
 }
 
 /* ===== 주일 출석 입력 (달리는 학생이 입력한 만큼 앞으로 간다) ===== */

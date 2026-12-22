@@ -45,7 +45,7 @@
 <body class="r-body">
 <div data-r-nav></div>
 <main class="r-wrap">
-  <div class="r-hello"><h1>내 소개</h1><div class="r-hello-sub" id="who"></div></div>
+  <div class="r-hello"><h1 id="h1">내 소개</h1><div class="r-hello-sub" id="who"></div></div>
   <p class="m-msg" id="load" role="status">불러오고 있어요.</p>
   <button class="r-btn r-btn-soft" id="retry" type="button" hidden>다시 불러오기</button>
   <div id="page" hidden>
@@ -64,7 +64,7 @@
     </section>
     <section class="r-tile m-body">
       <h2 class="r-tile-h">자기소개</h2>
-      <p class="m-sub">로그인한 선생님들이 볼 수 있어요. 언제든 고칠 수 있어요.</p>
+      <p class="m-sub">모아 두었다가 나중에 선생님들께 함께 공개해요. 그 전에는 총무만 볼 수 있어요.</p>
       <form id="i-form">
         <div class="m-ph"><span id="pic-box"></span><div class="act"><input type="file" id="pic" accept="image/*"><label class="r-btn r-btn-soft" for="pic" id="pic-l">사진 고르기</label><button class="r-btn r-btn-ghost" id="pic-x" type="button" hidden>사진 빼기</button></div></div>
         <div class="r-field"><label for="intro">간단한 소개</label><textarea class="r-textarea" id="intro" maxlength="500" placeholder="하는 일, 가족, 좋아하는 것"></textarea></div>
@@ -73,7 +73,7 @@
       </form>
       <p class="m-msg" id="i-msg" role="status"></p>
     </section>
-    <section class="r-tile m-body" id="all" hidden><h2 class="r-tile-h">선생님 소개</h2><div id="list"></div></section>
+    <section class="r-tile m-body" id="all" hidden><h2 class="r-tile-h" id="all-h">선생님 소개</h2><div id="list"></div></section>
   </div>
 </main>
 <script src="assets/run/icons.js?v=1"></script>
@@ -82,11 +82,14 @@
 <script src="assets/vendor/supabase-js-2.121.0.js"></script>
 <script src="assets/runners-auth.js?v=1"></script>
 <script src="assets/runners-contact.js?v=1"></script>
-<script src="assets/run/crew.js?v=1"></script>
+<script src="assets/run/crew.js?v=2"></script>
 <script>
 const $ = id => document.getElementById(id), A = window.RunnersAuth, C = window.RunnersContact;
 let ME = null, PHOTO = null;
+const ALL = new URLSearchParams(location.search).get('id') === 'all', LOGIN = 'login.html?next=' + encodeURIComponent('my-info.html' + (ALL ? '?id=all' : '')); // 총무가 관리자 화면에서 모인 소개를 볼 때. 나중에 공개할 페이지는 따로 만든다
+if (ALL) { $('h1').textContent = '선생님 소개'; document.title = 'Runners 2026 · 선생님 소개'; }
 const msg = (id, t, bad) => { $(id).textContent = t; $(id).className = 'm-msg' + (bad ? ' bad' : ''); };
+const call = t => t.name + (t.pastor ? ' 목사님' : ' 선생님');
 const isPhoto = p => /^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/.test(p || '');
 const el = (t, c, ...k) => { const e = document.createElement(t); if (c) e.className = c; e.append(...k); return e; };
 const FAIL = '저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.';
@@ -108,7 +111,7 @@ let CHEERED = false;
 function cheer() {
   if (CHEERED || !ME.checked || !(ME.intro || ME.heart)) return;
   CHEERED = true;
-  RunCheer({ lines: ['반가워요,', ME.name + ' 선생님!'], sub: '적어 주신 소개를 선생님들이 볼 수 있어요.', go: '선생님 소개 보기', onGo: () => $('all').scrollIntoView({ behavior: 'smooth' }), later: 'Home으로', onLater: () => { location.href = 'dashboard.html'; } });
+  RunCheer({ lines: ['반가워요,', call(ME) + '!'], sub: '소개는 모아 두었다가 나중에 함께 공개할게요.', go: 'Home으로', onGo: () => { location.href = 'dashboard.html'; } });
 }
 
 function showContact(edit) {
@@ -161,31 +164,36 @@ $('i-form').onsubmit = async e => {
   e.preventDefault(); const i = $('intro').value.trim(), h = $('heart').value.trim();
   if (PHOTO && !i && !h) { $('intro').focus(); return msg('i-msg', '사진과 함께 소개도 적어 주세요.', 1); }
   $('i-save').disabled = true;
-  try { await A.rpc('hs_intro_save', { intro: i, heart: h, photo: PHOTO }); Object.assign(ME, { intro: i, heart: h }); done(); SAVED = true; lane(); msg('i-msg', !i && !h ? '소개를 지웠어요.' : ME.checked ? '저장했어요.' : '저장했어요. 위에서 생일과 전화번호도 확인해 주세요.'); await loadAll(); cheer(); }
+  try { await A.rpc('hs_intro_save', { intro: i, heart: h, photo: PHOTO }); Object.assign(ME, { intro: i, heart: h }); done(); SAVED = true; lane(); msg('i-msg', !i && !h ? '소개를 지웠어요.' : ME.checked ? '저장했어요.' : '저장했어요. 위에서 생일과 전화번호도 확인해 주세요.'); cheer(); }
   catch (e) { console.warn(e); msg('i-msg', FAIL, 1); }
   $('i-save').disabled = false;
 };
 async function loadAll() {
-  try {
     const a = await A.rpc('hs_intros');
     $('list').replaceChildren(...a.map(t => {
-      const ok = isPhoto(t.photo), pic = ok ? el('img') : el('span', 'no', t.name.slice(-2)); if (ok) { pic.src = t.photo; pic.alt = t.name + ' 선생님'; }
-      return el('article', 'm-card', pic, el('div', '', el('h3', '', t.name + ' 선생님'), ...[t.intro, t.heart].filter(Boolean).map(x => el('p', '', x))));
+      const ok = isPhoto(t.photo), pic = ok ? el('img') : el('span', 'no', t.name.slice(-2)); if (ok) { pic.src = t.photo; pic.alt = call(t); }
+      return el('article', 'm-card', pic, el('div', '', el('h3', '', call(t)), ...[t.intro, t.heart].filter(Boolean).map(x => el('p', '', x))));
     }));
-    $('all').hidden = !a.length;
-  } catch (e) { console.warn(e); }
+    if (!a.length) $('list').replaceChildren(el('p', 'm-sub', '아직 올라온 소개가 없어요.'));
+    $('all').hidden = false;
 }
 async function start() {
   $('retry').hidden = true; msg('load', '불러오고 있어요.');
   try {
-    if (!await A.session()) return location.replace('login.html?next=my-info.html');
+    if (!await A.session()) return location.replace(LOGIN);
+    if (ALL) {
+      const me = await A.me(); if (!me.linked) return location.replace(LOGIN);
+      if (!me.invite) return msg('load', '선생님 소개는 모아서 나중에 함께 공개해요.');
+      document.querySelectorAll('.m-run, #page > section:not(#all)').forEach(x => { x.hidden = true; }); $('all-h').hidden = true;
+      await loadAll(); $('all').style.marginTop = 0; $('load').hidden = true; $('page').hidden = false; return;
+    }
     ME = await A.rpc('hs_profile');
   } catch (e) {
-    if (e.code === '42501') return location.replace('login.html?next=my-info.html');
+    if (e.code === '42501') return location.replace(LOGIN);
     console.warn(e); $('retry').hidden = false; return msg('load', '불러오지 못했어요. 인터넷을 확인해 주세요.', 1);
   }
-  $('who').textContent = ME.name + ' 선생님'; $('load').hidden = true; $('page').hidden = false;
-  $('intro').value = ME.intro; $('heart').value = ME.heart; PHOTO = ME.photo; SAVED = !!(ME.intro || ME.heart); CHEERED = !!ME.checked && SAVED; showPhoto(); showContact(false); done(); loadAll();
+  $('who').textContent = call(ME); $('load').hidden = true; $('page').hidden = false;
+  $('intro').value = ME.intro; $('heart').value = ME.heart; PHOTO = ME.photo; SAVED = !!(ME.intro || ME.heart); CHEERED = !!ME.checked && SAVED; showPhoto(); showContact(false); done();
 }
 $('retry').onclick = start; start();
 </script>

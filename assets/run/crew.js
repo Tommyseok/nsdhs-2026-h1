@@ -1,6 +1,6 @@
 /* 아이들 넷이 우르르 달려와 멈추고, 위에 있는 것을 손가락으로 가리킨다. 그림은 ask/*.webp (만드는 법: teacher-login/art/ask.js)
    RunCrew(칸)            칸 안에 아이들을 넣는다. 보이면 달리기 시작
-   RunCheer({ lines, sub, go, onGo, later, onLater })   다 적었을 때 큰 화면 */
+   RunCheer({ lines, sub, go, onGo })   다 적었을 때 큰 화면 */
 (function () {
   // 선 그림, 달리는 그림, 왼쪽 자리·너비(%), 출발 순서. 오른쪽 자리부터 먼저 도착한다
   var KIDS = [['glasses', 'run-boy', 1, 25, 3], ['bun', 'run-bob', 74, 24.5, 0], ['point-boy', 'run-boy', 19.5, 33.2, 2, 1], ['point-girl', 'run-girl', 51.5, 26.5, 1, 1]];
@@ -19,7 +19,7 @@
     '.rc-say{position:relative;z-index:1;margin:0 20px 12px;padding:18px 28px 19px;max-width:calc(100% - 40px);background:#fff;border:2px solid #17171A;border-radius:24px;text-align:center;animation:rc-pop .5s 1.35s cubic-bezier(.3,1.7,.5,1) both}' +
     '.rc-say h2{margin:0;font-size:clamp(23px,7vw,30px);line-height:1.35;font-weight:700;letter-spacing:-.04em;color:#17171A}.rc-say h2 span{display:block}.rc-say p{margin:7px 0 0;font-size:14.5px;line-height:1.55;color:#33383D;word-break:keep-all}' +
     '.rc-act{position:relative;z-index:2;width:100%;background:#fff;border-top:2px solid #17171A;padding:18px 20px calc(16px + env(safe-area-inset-bottom));display:grid;gap:4px;justify-items:center}.rc-act .r-btn{width:100%;max-width:440px}' +
-    '.rc-later{border:0;background:none;font:inherit;font-size:14px;color:var(--r-muted,#5B6269);padding:12px 20px;cursor:pointer}.rc-bit{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;animation:rc-fall 2.6s linear both}' +
+    '.rc-bit{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;animation:rc-fall 2.6s linear both}' +
     '@keyframes rc-pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}@keyframes rc-fall{to{transform:translate(var(--dx),105vh) rotate(var(--r))}}' +
     '@media (prefers-reduced-motion:reduce){.cw *,.rc *{animation:none!important}.cw-s{visibility:visible}}';
   var open = null;
@@ -56,9 +56,9 @@
       var f = box.querySelectorAll('button'), a = f[0], z = f[f.length - 1]; // 뒤에 가려진 화면으로 넘어가지 않게
       if (!box.contains(document.activeElement) || document.activeElement === (e.shiftKey ? a : z)) { e.preventDefault(); (e.shiftKey ? z : a).focus(); }
     }
-    var go = el('button', 'r-btn r-btn-accent r-btn-block', o.go), l = el('button', 'rc-later', o.later); go.type = l.type = 'button';
-    go.onclick = function () { close(); o.onGo(); }; l.onclick = function () { close(); o.onLater(); };
-    act.append(go, l); window.RunCrew(box); box.append(act);
+    var go = el('button', 'r-btn r-btn-accent r-btn-block', o.go); go.type = 'button';
+    go.onclick = function () { close(); o.onGo(); };
+    act.append(go); window.RunCrew(box); box.append(act);
     if (!calm) for (var i = 0; i < 36; i++) {
       var b = el('i', 'rc-bit'); b.style.cssText = 'left:' + (i * 2.8 + Math.random() * 2) + '%;background:' + ['#1F719F', '#E0483E', '#F2C14E', '#8DB6CC'][i % 4] + ';animation-delay:' + (1.3 + Math.random() * 1.6) + 's;--dx:' + (Math.random() * 120 - 60) + 'px;--r:' + (Math.random() * 1400 - 700) + 'deg'; box.append(b);
     }

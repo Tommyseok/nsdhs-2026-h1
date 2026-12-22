@@ -738,7 +738,7 @@ function ctHtml(){
   return `${err}<div class="sub">확인한 선생님 ${ok.length}명 · 아직 ${has.length-ok.length}명 · 정보 없음 ${CT.length-has.length}명</div>
     <div class="lg-link" style="margin:8px 0 12px"><label for="ct-text">시트에서 이름, 생일, 전화번호가 있는 줄을 제목 줄까지 복사해서 붙여 넣어 주세요.</label><textarea id="ct-text" rows="3" autocomplete="off" style="width:100%;margin:8px 0;font-size:16px;border:1px solid var(--r-line);border-radius:10px;padding:10px;background:#fff"></textarea><button class="mini-edit" onclick="ctRead()">읽어 보기</button></div>
     ${has.map(t=>`<div class="lg-row"><span class="nm">${esc(t.name)}<small>${val(t)}</small></span>${t.checked?(t.changed?'<span class="tag warn">본인이 고침</span>':'<span class="tag ok">확인함</span>'):'<span class="tag muted">아직</span>'}${t.intro?'<span class="tag ok">소개 있음</span>':''}</div>`).join('')}
-    <div class="lg-row"><button class="r-btn r-btn-soft" onclick="CT=null;CT_ERR='';ctDraw()">닫기</button><a class="r-btn r-btn-soft" href="my-info.html">선생님 소개 보기</a></div>`;
+    <div class="lg-row"><button class="r-btn r-btn-soft" onclick="CT=null;CT_ERR='';ctDraw()">닫기</button><a class="r-btn r-btn-soft" href="my-info.html?id=all">모인 소개 보기</a></div>`;
 }
 async function ctLoad(){ try{ CT=await RunnersAuth.rpc('hs_contacts'); CT_ERR=''; }catch(e){ console.warn(e); CT_ERR='불러오지 못했어요. 다시 눌러 주세요.'; } ctDraw(); }
 function ctRead(){
