@@ -3,11 +3,12 @@
    - 디자인 파일·그림·아이콘·글꼴: 저장본을 바로 쓰고 뒤에서 새로 받아 둔다
    - 장결 명단(assets/janggyeol.js): 고치면 바로 보이도록 인터넷 먼저
    - 데이터 요청(Supabase·Apps Script 등 다른 주소, GET 아닌 요청)은 건드리지 않는다 */
-var VERSION = 'runners-v9';
+var VERSION = 'runners-v10';
 var SHELL = [
   'offline.html',
   'assets/runners.css?v=4',
   'assets/runners-nav.js?v=8',
+  'assets/runners-nav.js?v=9',
   'assets/runners-run.css?v=2',
   'assets/runners-run.css?v=3',
   'assets/run/pages.css?v=1',

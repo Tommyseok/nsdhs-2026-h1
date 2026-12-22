@@ -200,6 +200,19 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
+  /* ---- 입장 화면: 코드 아래에 카카오 로그인 (연결된 선생님용). 로그인 뒤 보던 화면으로 돌아온다 ---- */
+  function gateKakao() {
+    var b = document.querySelector('.r-gate-card > button.r-btn-accent[onclick]'); if (!b || document.getElementById('gate-kakao')) return;
+    var id = /[?&](id=[A-Za-z0-9_-]{1,40})(&|$)/.exec(location.search), box = document.createElement('div');
+    box.id = 'gate-kakao'; box.style.cssText = 'margin-top:18px;padding-top:18px;border-top:1px solid var(--r-line)';
+    box.innerHTML = '<a style="display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:12px;background:#FEE500;color:rgba(0,0,0,.85);font-size:16px;font-weight:700;text-decoration:none">' +
+      '<svg width="19" height="18" viewBox="0 0 24 22" aria-hidden="true"><path fill="#000" d="M12 1C5.6 1 .5 5 .5 10c0 3.2 2.1 6 5.3 7.6l-1 3.7c-.1.4.3.7.6.5l4.4-2.9c.7.1 1.5.2 2.2.2 6.4 0 11.5-4 11.5-9S18.4 1 12 1z"/></svg>카카오 로그인</a>' +
+      '<p style="margin:10px 0 0;font-size:12.5px;line-height:1.6;color:var(--r-muted);text-align:center">총무가 연결해 준 선생님만 쓸 수 있어요.<br>아직이면 위에 접근 코드를 넣어 주세요.</p>';
+    box.firstChild.href = BASE + 'login.html?next=' + encodeURIComponent(CUR + (id ? '?' + id[1] : ''));
+    var e = document.getElementById('gate-err'); (e && e.parentNode === b.parentNode ? e : b).insertAdjacentElement('afterend', box);
+  }
+  gateKakao(); document.addEventListener('DOMContentLoaded', gateKakao);
+
   /* ---- 누름 반응: 물결 + 통통 ---- */
   var REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var RIPPLE = '.r-btn, .r-chip, .r-tabs a, .r-tabs button, .r-sheet-grid a, a.r-tile, .d-hero-btn';

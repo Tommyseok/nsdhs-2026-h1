@@ -83,6 +83,12 @@
   .lg-row .nm { flex: 1; min-width: 130px; } @media (max-width: 559px) { .lg-row .nm { flex-basis: 100%; } .lg-row .tag { margin-right: auto; } } .lg-link .mini-edit { background: var(--r-card) !important; } .lg-row .nm small { color: var(--r-muted); font-size: 12.5px; margin-left: 4px; }
   .lg-link { flex-basis: 100%; background: var(--r-sunken); border-radius: 12px; padding: 12px; font-size: 13px; line-height: 1.6; }
   .lg-link p { margin: 0 0 10px; white-space: pre-line; overflow-wrap: anywhere; }
+  .lg-req { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--r-line); font-size: 14px; }
+  .lg-req img, .lg-req .no { width: 52px; height: 52px; border-radius: 14px; object-fit: cover; background: var(--r-sunken); flex: none; }
+  .lg-req .who { flex: 1; min-width: 150px; line-height: 1.5; } .lg-req .who b { display: block; font-size: 15px; } .lg-req .who small { color: var(--r-muted); font-size: 12.5px; }
+  .lg-h { margin: 18px 0 8px; font-size: 15px; font-weight: 700; }
+  .lg-form { flex-basis: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: var(--r-sunken); border-radius: 12px; padding: 12px; } .lg-form input[type=text] { width: 100%; min-width: 0; font-size: 16px; background: #fff; }
+  .lg-form label { display: flex; align-items: center; gap: 8px; font-size: 14px; } .lg-form .act { grid-column: 1 / -1; display: flex; gap: 8px; } .lg-form .mini-edit { background: var(--r-card) !important; }
   .lg-me { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; font-size: 14px; }
   .lg-me a { white-space: nowrap; }
   .card h3.mh { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 700; margin: 22px 0 10px; padding-top: 18px; border-top: 1px solid var(--r-line); }
@@ -192,7 +198,7 @@
 
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=8"></script>
+<script src="assets/runners-nav.js?v=9"></script>
 <script src="assets/vendor/supabase-js-2.121.0.js"></script>
 <script src="assets/runners-auth.js?v=1"></script>
 <script>
@@ -686,7 +692,7 @@ async function toggleNav(key, checked){
 }
 
 /* 6) 선생님 로그인: 초대, 연결 끊기, 막기. 권한은 저장소가 카카오 로그인으로 확인한다 */
-let LG = [], LG_LINK = null, LG_ERR = '';
+let LG = [], LG_REQ = { link: null, list: [] }, LG_LINK = null, LG_EDIT = null, LG_ERR = '';
 async function renderLogin(){
   const el=document.getElementById('login-card'); if(!el) return;
   const head=`<h2><span class="h-ic">${ic('key',18)}</span>선생님 로그인</h2>`, link=(t,h)=>`<a class="r-btn r-btn-soft" href="${h}">${t}</a>`;
@@ -695,29 +701,41 @@ async function renderLogin(){
     if(!(await RunnersAuth.session())){ el.innerHTML=head+`<div class="lg-me"><span>카카오로 로그인하면 선생님을 초대할 수 있어요.</span>${link('로그인','login.html?next=admin.html')}</div>`; return; }
     me=await RunnersAuth.me();
     if(!me.invite){ el.innerHTML=head+`<div class="lg-me"><span>${me.linked?esc(me.name)+' 선생님으로 로그인되어 있어요. 초대는 총무만 할 수 있어요.':'연결되지 않은 카카오 계정이에요.'}</span>${link('확인','login.html?check')}</div>`; return; }
-    LG=await RunnersAuth.rpc('hs_login_list');
+    [LG,LG_REQ]=await Promise.all([RunnersAuth.rpc('hs_login_list'),RunnersAuth.rpc('hs_login_requests')]);
   }catch(e){ console.warn('login card',e); el.innerHTML=head+'<div class="sub">불러오지 못했어요. 화면을 새로 고쳐 주세요.</div>'; return; }
-  const has=new Set(LG.map(t=>t.name)), add=TEACHERS.filter(t=>!has.has(t.name)), on=LG.filter(t=>t.active);
+  const on=LG.filter(t=>t.active), work=on.filter(t=>!t.rest), site=new Set(TEACHERS.map(t=>t.name)), hm=d=>new Date(d).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
+  const reqs=LG_REQ.list.map((q,i)=>{ const pic=/^https?:\/\/[a-z0-9.-]+\.kakaocdn\.net\//i.test(q.pic)?q.pic.replace(/^http:/i,'https:'):'';
+    return `<div class="lg-req">${pic?`<img src="${esc(pic)}" alt="카카오 프로필 사진" referrerpolicy="no-referrer">`:'<span class="no"></span>'}<span class="who"><b>${esc(q.name)} 선생님으로 신청</b>카카오 별명 ${q.nick?esc(q.nick):'없음'}<br><small>${hm(q.at)}</small></span>${q.taken?'<span class="tag warn">이미 연결된 이름</span>':`<button class="mini-edit" onclick="lgApprove(${i})">승인</button>`}<button class="mini-del" onclick="lgReject(${i})">거절</button></div>`; }).join('');
+  const jn=LG_REQ.link, join=!jn?`<button class="r-btn r-btn-soft r-btn-block" onclick="lgJoin(true)">단톡방 링크 만들기</button>`:`<div class="lg-link"><p>${esc(lgJoinText())}</p><button class="mini-edit" id="lg-copy-join" onclick="lgCopy('lg-copy-join',lgJoinText())">복사</button> <button class="mini-del" onclick="lgJoin(false)">신청 마감</button></div>`;
+  const form=t=>`<form class="lg-form" onsubmit="lgSave(event,${t?Number(t.id):'null'})"><input type="text" class="r-input" name="nm" aria-label="이름" placeholder="이름" maxlength="20" required value="${esc(t?t.name:'')}"><input type="text" class="r-input" name="ro" aria-label="직책" placeholder="직책" maxlength="30" value="${esc(t?t.role:'담임')}"><label><input type="checkbox" name="rest"${t&&t.rest?' checked':''}> 안식</label><label><input type="checkbox" name="staff"${t&&t.staff?' checked':''}> 국장단</label><div class="act"><button class="mini-edit" type="submit">저장</button><button class="mini-edit" type="button" onclick="lgEdit(null)">닫기</button></div></form>`;
   const rows=LG.map(t=>{
     const c=t.accounts.length, day=d=>new Date(d).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}), self=t.name===me.name;
     const st=!t.active?'<span class="tag danger">막음</span>':c?`<span class="tag ok">연결됨 ${day(t.accounts[0].at)}${t.accounts.map(a=>a.nick?' · '+esc(a.nick):'').join('')}</span>`:t.invited?`<span class="tag warn">초대함 · ${day(t.invited)}까지</span>`:'<span class="tag muted">초대 전</span>';
     const b=(cls,fn,txt)=>`<button class="${cls}" onclick="${fn}(${Number(t.id)})">${txt}</button>`;
-    return `<div class="lg-row"><span class="nm">${esc(t.name)}<small>${esc(t.role)}</small></span>${st}${self?'':(!t.active?b('mini-edit','lgActive','풀기'):(c?b('mini-del','lgUnlink','끊기'):b('mini-edit','lgInvite',t.invited?'새 링크':'초대 링크'))+b('mini-del','lgActive','막기'))}${LG_LINK&&LG_LINK.id===t.id?`<div class="lg-link"><p>${esc(LG_LINK.text)}</p><button class="mini-edit" id="lg-copy" onclick="lgCopy()">복사</button></div>`:''}</div>`;
+    return `<div class="lg-row"><span class="nm">${esc(t.name)}<small>${esc(t.role)}</small>${t.staff?' <span class="tag ok">국장단</span>':''}${t.rest?' <span class="tag muted">안식</span>':''}${site.has(t.name)?'':' <span class="tag warn">사이트 명단에 없음</span>'}</span>${st}${b('mini-edit','lgEdit','수정')}${self?'':(!t.active?b('mini-edit','lgActive','풀기'):(c?b('mini-del','lgUnlink','끊기'):b('mini-edit','lgInvite',t.invited?'새 링크':'초대 링크'))+b('mini-del','lgActive','막기'))}${LG_LINK&&LG_LINK.id===t.id?`<div class="lg-link"><p>${esc(LG_LINK.text)}</p><button class="mini-edit" id="lg-copy" onclick="lgCopy('lg-copy',LG_LINK.text)">복사</button></div>`:''}${LG_EDIT===t.id?form(t):''}</div>`;
   }).join('');
-  el.innerHTML=head+`<div class="sub">연결 ${on.filter(t=>t.accounts.length).length}명 · 초대함 ${on.filter(t=>!t.accounts.length&&t.invited).length}명 · 전체 ${on.length}명. 링크는 받는 분에게만 1:1로 보내 주세요. 먼저 누른 사람이 연결됩니다.</div>
+  el.innerHTML=head+`<div class="sub">섬기는 선생님 ${work.length}명 중 ${work.filter(t=>t.accounts.length).length}명 연결 · 안식 ${on.length-work.length}명</div>
     <div class="lg-me"><span>${esc(me.name)} 선생님으로 로그인됨</span>${link('확인','login.html?check')}</div>
-    ${LG_ERR?`<div class="tag danger" role="alert">${esc(LG_ERR)}</div>`:''}${add.length?`<button class="r-btn r-btn-soft r-btn-block" onclick="lgAdd()">명단에 없는 선생님 ${add.length}명 추가</button>`:''}${rows}`;
+    ${LG_ERR?`<div class="tag danger" role="alert">${esc(LG_ERR)}</div>`:''}
+    <h3 class="lg-h">승인 기다림 ${LG_REQ.list.length}명</h3>${reqs?'<div class="sub">별명이나 사진으로 누구인지 모르겠으면 선생님께 물어본 뒤 승인해 주세요.</div>'+reqs:'<div class="sub">새 신청이 없어요.</div>'}
+    <h3 class="lg-h">단톡방 링크</h3><div class="sub">선생님 단톡방에만 올려 주세요. 이름 목록에는 아직 연결되지 않은 선생님만 나오고, 안식 선생님은 빠져요.</div>${join}
+    <h3 class="lg-h">명단</h3>${rows}<div class="lg-row">${LG_EDIT===0?form(null):'<button class="r-btn r-btn-soft r-btn-block" onclick="lgEdit(0)">선생님 추가</button>'}</div>`;
 }
-async function lgRun(fn){ LG_ERR=''; try{ await fn(); }catch(e){ console.warn(e); LG_ERR='저장하지 못했어요. 다시 눌러 주세요.'; } await renderLogin(); }
+async function lgRun(fn){ LG_ERR=''; try{ LG_ERR=(await fn())||''; }catch(e){ console.warn(e); LG_ERR='저장하지 못했어요. 다시 눌러 주세요.'; } await renderLogin(); }
 const lgName=id=>(LG.find(t=>t.id===id)||{}).name||'';
 function lgInvite(id){ return lgRun(async()=>{
   LG_LINK=null; const k=await RunnersAuth.rpc('hs_login_invite',{teacher:id}), u=location.origin+location.pathname.replace(/[^/]*$/,'')+'login.html#i='+k;
   LG_LINK={id,text:`${lgName(id)} 선생님, 고등부 사이트 로그인 링크예요.\n본인 휴대폰에서 열고 카카오 로그인을 눌러 주세요. 14일 안에 한 번만 쓸 수 있어요.\n${u}`};
 }); }
-async function lgCopy(){ const b=document.getElementById('lg-copy'); try{ await navigator.clipboard.writeText(LG_LINK.text); b.textContent='복사했어요'; }catch(e){ b.textContent='위 글을 길게 눌러 복사해 주세요'; } }
-function lgUnlink(id){ if(!confirm(lgName(id)+' 선생님의 연결을 끊을까요? 다시 쓰려면 새 링크가 필요해요.')) return; return lgRun(()=>RunnersAuth.rpc('hs_login_unlink',{teacher:id})); }
-function lgActive(id){ const t=LG.find(x=>x.id===id); if(t.active&&!confirm(t.name+' 선생님의 로그인을 막을까요?')) return; LG_LINK=null; return lgRun(()=>RunnersAuth.rpc('hs_login_active',{teacher:id,on_:!t.active})); }
-function lgAdd(){ const has=new Set(LG.map(t=>t.name)); return lgRun(()=>RunnersAuth.rpc('hs_login_add',{list:TEACHERS.filter(t=>!has.has(t.name)).map(t=>({name:t.name,role:t.role||'',admin:!!t.admin}))})); }
+async function lgCopy(id,text){ const b=document.getElementById(id); try{ await navigator.clipboard.writeText(text); b.textContent='복사했어요'; }catch(e){ b.textContent='위 글을 길게 눌러 복사해 주세요'; } }
+function lgUnlink(id){ if(!confirm(lgName(id)+' 선생님의 연결을 끊을까요? 다시 쓰려면 새 링크가 필요해요.')) return; return lgRun(async()=>{ await RunnersAuth.rpc('hs_login_unlink',{teacher:id}); }); }
+function lgActive(id){ const t=LG.find(x=>x.id===id); if(t.active&&!confirm(t.name+' 선생님의 로그인을 막을까요?')) return; LG_LINK=null; return lgRun(async()=>{ await RunnersAuth.rpc('hs_login_active',{teacher:id,on_:!t.active}); }); }
+const lgJoinText=()=>`고등부 선생님들, 사이트에 카카오로 로그인할 수 있어요.\n아래 링크에서 카카오 로그인을 하고 본인 이름을 골라 주세요. 총무가 확인하고 승인하면 들어올 수 있어요. (${new Date(LG_REQ.link.until).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})}까지)\n${location.origin+location.pathname.replace(/[^/]*$/,'')}login.html#j=${LG_REQ.link.code}`;
+function lgJoin(on){ if(!on&&!confirm('신청을 마감할까요? 올려 둔 링크는 바로 막히고, 이미 들어온 신청은 남아요.')) return; return lgRun(async()=>{ await RunnersAuth.rpc('hs_login_join',{on_:on}); }); }
+function lgApprove(i){ const q=LG_REQ.list[i]; if(!confirm(`카카오 별명 "${q.nick||'없음'}" 계정을 ${q.name} 선생님으로 승인할까요?`)) return; return lgRun(async()=>(await RunnersAuth.rpc('hs_login_approve',{account:q.user,teacher:q.teacher}))?'':'그 사이 신청이 바뀌었어요. 목록을 다시 확인해 주세요.'); }
+function lgReject(i){ const q=LG_REQ.list[i]; if(!confirm(`${q.name} 선생님으로 온 신청을 거절할까요? 신청한 계정 정보도 지워져요.`)) return; return lgRun(async()=>{ await RunnersAuth.rpc('hs_login_reject',{account:q.user}); }); }
+function lgEdit(id){ LG_EDIT=id; return renderLogin(); }
+function lgSave(e,id){ e.preventDefault(); const f=e.target.elements; return lgRun(async()=>{ const ok=await RunnersAuth.rpc('hs_login_save',{teacher:id,name:f.nm.value,role:f.ro.value,rest:f.rest.checked,staff:f.staff.checked}); if(!ok) return '같은 이름이 이미 있어요.'; LG_EDIT=null; }); }
 
 /* ============ 초기화 ============ */
 fillSelect();

@@ -38,8 +38,13 @@
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.2 4.700 6.600l-1 3.700c-.1.400.300.700.600.500l4.400-2.900c.400 0 .900.100 1.300.100 5.500 0 10-3.500 10-7.900S17.500 3 12 3z"/></svg>
       <span>카카오 로그인</span>
     </button>
+    <div id="pick" hidden>
+      <div class="r-field"><label for="who">본인 이름</label><select id="who" class="r-select"></select></div>
+      <button class="r-btn r-btn-accent r-btn-block" id="ask" type="button">신청하기</button>
+    </div>
     <button class="r-btn r-btn-accent r-btn-block" id="again" type="button" hidden>다시 확인</button>
     <a class="r-btn r-btn-soft l-more" id="home" href="dashboard.html" hidden>Home으로</a>
+    <button class="r-btn r-btn-soft l-more" id="repick" type="button" hidden>이름 다시 고르기</button>
     <button class="r-btn r-btn-ghost l-more" id="out" type="button" hidden>로그아웃</button>
     <div class="r-gate-note" id="note" hidden>카카오에서 별명과 프로필 사진만 받아요. 이메일, 전화번호, 친구 목록은 받지 않아요.</div>
   </div>
@@ -47,13 +52,14 @@
 <script src="assets/vendor/supabase-js-2.121.0.js"></script>
 <script src="assets/runners-auth.js?v=1"></script>
 <script>
-const $ = id => document.getElementById(id), A = window.RunnersAuth, INV = 'nsdhs-hs-invite', NEXT = 'nsdhs-hs-next';
+const $ = id => document.getElementById(id), A = window.RunnersAuth, INV = 'nsdhs-hs-invite', JOIN = 'nsdhs-hs-join', NEXT = 'nsdhs-hs-next';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+let WAITING = false;
 function show(title, msg, o) {
   o = o || {};
   $('title').textContent = title; $('msg').textContent = msg; $('msg').className = 'l-msg' + (o.bad ? ' bad' : '');
-  ['kakao', 'again', 'home', 'out', 'note', 'info'].forEach(k => { $(k).hidden = !(o.on || []).includes(k); });
-  $('kakao').disabled = false;
+  ['kakao', 'again', 'home', 'out', 'note', 'info', 'pick', 'repick'].forEach(k => { $(k).hidden = !(o.on || []).includes(k); });
+  $('kakao').disabled = $('ask').disabled = false; WAITING = !!o.wait;
 }
 /* 초대 링크 값과 돌아갈 화면은 카카오에 다녀오는 동안만 이 기기에 둔다 (1시간) */
 const fresh = k => { const v = store.get(k); if (v && Date.now() - v.t < 3600000) return v.v; store.del(k); return ''; };
@@ -64,8 +70,17 @@ const time = d => new Date(d).toLocaleString('ko-KR', { month: 'long', day: 'num
 async function openOldGate(name) {
   const t = await (await fetch('dashboard.html', { cache: 'no-cache' })).text(), m = t.match(/const PRIVATE_KEY = '([^']+)'/);
   if (!m) throw new Error('gate');
-  localStorage.setItem('access_pin', m[1]); localStorage.setItem('mock_teacher', name);
+  if (!t.includes("{name:'" + name + "'")) return false; // 새로 추가했지만 화면들의 명단에는 아직 없는 선생님
+  localStorage.setItem('access_pin', m[1]); localStorage.setItem('mock_teacher', name); return true;
 }
+/* 단톡방 링크: 이름을 골라 신청하고 총무 승인을 기다린다 */
+async function showPick(bad) {
+  const list = await A.rpc('hs_join_names', { code: fresh(JOIN) });
+  if (!list) { store.del(JOIN); return show('신청 링크', '기간이 지났거나 바뀐 링크예요. 총무에게 새 링크를 요청해 주세요.', { bad: 1, on: ['out'] }); }
+  $('who').replaceChildren(new Option('이름을 고르세요', ''), ...list.map(t => new Option(t.name, t.id)));
+  show('본인 이름 고르기', bad || '총무가 카카오 별명과 사진을 보고 확인해요. 이름이 없으면 총무에게 알려 주세요.', { bad, on: ['pick', 'out'] });
+}
+const showWait = n => show('승인을 기다리고 있어요', n + ' 선생님으로 신청했어요. 총무가 승인하면 들어올 수 있어요.', { wait: 1, on: ['again', 'out'].concat(fresh(JOIN) ? ['repick'] : []) });
 async function showCheck(me, s) {
   const u = await A.client.auth.getUser();
   if (u.error) throw u.error;
@@ -78,6 +93,7 @@ async function start() {
   const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1)), check = q.has('check');
   const code = q.get('code'), denied = q.get('error') || h.get('error');
   if (/^[A-Za-z0-9_-]{43}$/.test(h.get('i') || '')) store.set(INV, { v: h.get('i'), t: Date.now() });
+  if (/^[A-Za-z0-9_-]{43}$/.test(h.get('j') || '')) store.set(JOIN, { v: h.get('j'), t: Date.now() });
   if (okNext(q.get('next'))) store.set(NEXT, { v: q.get('next'), t: Date.now() });
   history.replaceState(null, '', 'login.html' + (check ? '?check' : ''));
   let retry = '';
@@ -87,7 +103,7 @@ async function start() {
   if (!s) {
     const name = inv ? await A.rpc('hs_invite_name', { token: inv }) : '';
     if (inv && !name) { store.del(INV); return show('초대 링크', '이미 썼거나 기간이 지난 링크예요. 총무에게 새 링크를 요청해 주세요. 전에 연결했다면 아래 버튼으로 로그인하면 돼요.', { bad: 1, on: ['kakao', 'note'] }); }
-    return show(name ? name + ' 선생님, 맞으신가요?' : '선생님 로그인', retry || (name ? '맞으면 카카오로 로그인해 주세요. 다음부터는 바로 열려요.' : '처음이면 총무가 보낸 초대 링크로 들어와 주세요.'), { bad: retry, on: ['kakao', 'note'] });
+    return show(name ? name + ' 선생님, 맞으신가요?' : '선생님 로그인', retry || (name ? '맞으면 카카오로 로그인해 주세요. 다음부터는 바로 열려요.' : fresh(JOIN) ? '카카오로 로그인하고 본인 이름을 골라 주세요. 총무가 승인하면 들어올 수 있어요.' : '처음이면 총무가 보낸 초대 링크로 들어와 주세요.'), { bad: retry, on: ['kakao', 'note'] });
   }
   let bad = '';
   if (inv) {
@@ -96,8 +112,11 @@ async function start() {
   }
   const me = await A.me();
   if (me.blocked) return show('로그인할 수 없어요', '지금은 사용이 멈춰 있어요. 총무에게 문의해 주세요.', { bad: 1, on: ['out'] });
+  if (me.pending && !bad) return showWait(me.pending);
+  if (!me.linked && !bad && fresh(JOIN)) return showPick();
   if (!me.linked) return show('연결되지 않은 계정', bad || '등록된 선생님이 아니에요. 총무에게 초대 링크를 요청해 주세요.', { bad: 1, on: ['out'] });
-  await openOldGate(me.name);
+  store.del(JOIN);
+  if (!await openOldGate(me.name)) return show(me.name + ' 선생님', '로그인은 됐지만 사이트 명단에 아직 이름이 없어요. 총무에게 알려 주세요.', { bad: 1, on: ['again', 'out'] });
   if (bad) return show(me.name + ' 선생님', bad, { bad: 1, on: ['home', 'out'] });
   if (check) return showCheck(me, s);
   const n = okNext(fresh(NEXT)); store.del(NEXT); location.replace(n || 'dashboard.html');
@@ -105,10 +124,22 @@ async function start() {
 const run = () => (show('선생님 로그인', '확인하고 있어요.'), start()).catch(e => { console.warn(e); show('선생님 로그인', '연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.', { bad: 1, on: ['again', 'kakao'] }); });
 $('kakao').onclick = async () => { $('kakao').disabled = true; try { await A.signIn(); } catch (e) { show('선생님 로그인', '카카오를 열지 못했어요. 잠시 뒤 다시 눌러 주세요.', { bad: 1, on: ['kakao'] }); } };
 $('again').onclick = run;
+const oops = e => { console.warn(e); $('msg').textContent = '보내지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'; $('msg').className = 'l-msg bad'; $('ask').disabled = false; };
+$('ask').onclick = async () => {
+  if (!$('who').value) { $('who').focus(); $('msg').textContent = '이름을 먼저 골라 주세요.'; $('msg').className = 'l-msg bad'; return; }
+  $('ask').disabled = true;
+  try {
+    const r = await A.rpc('hs_join_request', { code: fresh(JOIN), teacher: Number($('who').value) });
+    if (r.ok) showWait(r.name); else if (r.reason === 'linked') run(); else await showPick(r.reason === 'taken' ? '방금 다른 분과 연결된 이름이에요. 본인 이름이 맞으면 총무에게 알려 주세요.' : '');
+  } catch (e) { oops(e); }
+};
+$('repick').onclick = () => showPick().catch(oops);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && WAITING) run(); }); // 다른 앱에 갔다 오면 승인됐는지 다시 본다
 $('out').onclick = async () => {
-  await A.signOut(); ['mock_teacher', 'attendance_data', 'prayer_data', INV, NEXT].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  await A.signOut(); ['mock_teacher', 'attendance_data', 'prayer_data', INV, JOIN, NEXT].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   show('로그아웃했어요', '다시 쓰려면 카카오로 로그인해 주세요.', { on: ['kakao'] });
 };
+window.addEventListener('hashchange', () => { if (location.hash) run(); });
 window.addEventListener('pageshow', e => { if (e.persisted) $('kakao').disabled = false; });
 run();
 </script>
