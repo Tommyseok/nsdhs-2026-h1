@@ -231,7 +231,7 @@
 <script src="assets/pastor-calc.js?v=1"></script>
 <script src="assets/janggyeol.js"></script>
 <script src="assets/run/icons.js?v=1"></script>
-<script src="assets/runners-nav.js?v=10"></script>
+<script src="assets/runners-nav.js?v=11"></script>
 <script src="assets/runners-duty.js?v=2"></script>
 <script src="assets/runners-banner.js?v=5"></script>
 <script src="assets/run/crew.js?v=2"></script>
@@ -737,8 +737,7 @@ async function loadApart(me) {
   if (me.position !== '목사' && me.position !== '총무') return;
   try {
     if (!localStorage.getItem('nsdhs-hs-auth')) return;
-    for (const src of ['assets/vendor/supabase-js-2.121.0.js', 'assets/runners-auth.js?v=1']) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-    document.getElementById('apart-todo').hidden = !(await RunnersAuth.rpc('hs_keep_apart')).some(k => !k.seen);
+    document.getElementById('apart-todo').hidden = !(await (await RunnersNav.auth()).rpc('hs_keep_apart')).some(k => !k.seen);
   } catch (e) { console.warn(e); }
 }
 

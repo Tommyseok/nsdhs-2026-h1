@@ -144,6 +144,53 @@
   function off(it) { return !!state.disabled[it[0]]; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
+  /* ---- 알림함 종 버튼: 안 읽은 수. 카카오 로그인을 연결한 기기에서만 숫자가 나온다 ---- */
+  var ALARM = 'nsdhs-hs-alarm', REST = 'https://hycwzggbgnimuuhporwf.supabase.co/rest/v1/rpc/', authLib = null, alarmAt = 0;
+  function stored() { try { return JSON.parse(localStorage.getItem('nsdhs-hs-auth') || 'null'); } catch (e) { return null; } }
+  function alarmN() { try { return stored() ? +localStorage.getItem(ALARM) || 0 : 0; } catch (e) { return 0; } }
+  function bell() {
+    var n = alarmN();
+    return '<a class="run-bell"' + (on('alarms.html') ? ' aria-current="page"' : '') + ' href="' + BASE + 'alarms.html" aria-label="알림' + (n ? ', 안 읽은 알림 ' + n + '개' : '') + '">' +
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P.bell + '</svg>' + (n ? '<i aria-hidden="true">' + (n > 9 ? '9+' : n) + '</i>' : '') + '</a>';
+  }
+  function setAlarm(n) {
+    try { localStorage.setItem(ALARM, n || 0); } catch (e) {}
+    var b = state.mount && state.mount.querySelector('.run-bell'); if (b) b.outerHTML = bell();
+    return n;
+  }
+  function script(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+  function auth() { // 로그인 부품이 없는 화면에서는 필요할 때만 부른다
+    if (window.RunnersAuth) return Promise.resolve(window.RunnersAuth);
+    if (!authLib) authLib = script(BASE + 'assets/vendor/supabase-js-2.121.0.js').then(function () { return script(BASE + 'assets/runners-auth.js?v=1'); }).then(function () { return window.RunnersAuth; }).catch(function (e) { authLib = null; throw e; });
+    return authLib;
+  }
+  function token() { // 아직 쓸 수 있는 로그인이면 그대로, 지났으면 로그인 부품이 이어 준다
+    var s = stored(); if (!s) return Promise.resolve('');
+    if (s.access_token && s.expires_at * 1000 > Date.now() + 60000) return Promise.resolve(s.access_token);
+    return auth().then(function (A) { return A.session(); }).then(function (x) { return x ? x.access_token : ''; });
+  }
+  function alarmCall(fn, body) {
+    return token().then(function (t) {
+      if (!t) return 0;
+      return fetch(REST + fn, { method: 'POST', keepalive: true, headers: { apikey: ANON, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+        .then(function (r) { if (!r.ok) throw new Error(fn + ' ' + r.status); return r.json(); });
+    }).then(setAlarm);
+  }
+  function tapped() { // 휴대폰 알림을 눌러 들어왔으면 sw.js가 적어 둔 것을 읽음으로 보낸다
+    if (!window.caches) return Promise.resolve([]);
+    return caches.has('runners-tap').then(function (h) { return h ? caches.open('runners-tap').then(function (c) { return c.keys(); }) : []; }).catch(function () { return []; });
+  }
+  function checkAlarm() {
+    if (!RUN || !stored() || Date.now() - alarmAt < 30000) return; alarmAt = Date.now();
+    tapped().then(function (q) {
+      if (!q.length) return alarmCall('hs_inbox_count');
+      return alarmCall('hs_inbox_read', { keys: q.map(function (r) { return decodeURIComponent(r.url.split('/').pop()); }) }).then(function () { return caches.open('runners-tap').then(function (c) { return Promise.all(q.map(function (r) { return c.delete(r); })); }); });
+    }).catch(function (e) { console.warn('alarm', e); });
+  }
+  window.addEventListener('load', checkAlarm);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { setAlarm(alarmN()); alarmAt = 0; checkAlarm(); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) checkAlarm(); });
+
   function render() {
     var m = state.mount; if (!m) return;
     var u = readUser();
@@ -158,7 +205,7 @@
           }).join('') +
           '<button type="button" data-r-open' + (tabOnMore ? ' class="on"' : '') + '>전체 메뉴</button>' +
         '</nav>' +
-        '<div class="r-me">' + (RUN ? (u ? '<button type="button" class="run-me" data-r-open aria-label="전체 메뉴">' + (isPastor() ? '목사님' : esc(u.name) + ' 쌤') + '</button>' : '') + '</div>' : (u ? '<span class="r-me-name">' + esc(u.name) + (isPastor() ? ' 목사님' : ' 선생님') + '</span>' : '') +
+        '<div class="r-me">' + (RUN ? (u ? '<button type="button" class="run-me" data-r-open aria-label="전체 메뉴">' + (isPastor() ? '목사님' : esc(u.name) + ' 쌤') + '</button>' + bell() : '') + '</div>' : (u ? '<span class="r-me-name">' + esc(u.name) + (isPastor() ? ' 목사님' : ' 선생님') + '</span>' : '') +
           '<button type="button" class="r-avatar" data-r-open aria-label="전체 메뉴">' + (u ? esc(u.name.charAt(0)) : ic('grid', 18)) + '</button></div>') +
       '</div></header>';
 
@@ -197,6 +244,7 @@
 
     m.innerHTML = top + tabs + sheet;
     document.body.classList.add('r-body', 'r-has-tabs');
+    document.dispatchEvent(new CustomEvent('runners-push', { detail: { push: state.push, msg: state.pushMsg } }));
   }
 
   function open() { document.documentElement.classList.add('r-sheet-open'); }
@@ -310,7 +358,7 @@
   }
   function saveSub(sub) {
     var cell = myCell();
-    try { if (cell) localStorage.setItem('push_cell', cell); localStorage.setItem('push_sync', new Date().toDateString()); } catch (e) {}
+    try { if (cell) localStorage.setItem('push_cell', cell); if (cell || typeof TEACHERS !== 'undefined') localStorage.setItem('push_sync', new Date().toDateString()); } catch (e) {} // 반을 모르는 화면이면 Home에서 다시 맞춘다
     return pushCall({ action: 'subscribe', subscription: sub.toJSON(), teacher: state.user ? state.user.name : null, cell: cell });
   }
   function pushState() {
@@ -320,7 +368,7 @@
       state.push = sub ? 'on' : 'off'; render();
       // 하루 한 번 이름·반 정보를 최신으로 맞춘다 (반 정보가 있는 Home에서 주로)
       var synced = ''; try { synced = localStorage.getItem('push_sync') || ''; } catch (e) {}
-      if (sub && state.user && synced !== new Date().toDateString()) saveSub(sub).catch(function () {});
+      if (sub && state.user && synced !== new Date().toDateString() && (myCell() || typeof TEACHERS !== 'undefined')) saveSub(sub).catch(function () {});
     }).catch(function () {});
   }
   function togglePush() {
@@ -350,6 +398,7 @@
   window.RunnersNav = {
     isPastor: isPastor,
     setUser: function (u) { state.user = u ? { name: u.name || '', admin: !!u.admin } : null; render(); if (state.user) pushState(); },
+    auth: auth, setAlarm: setAlarm, readAlarm: function (what) { return alarmCall('hs_inbox_read', what); },
     open: open, close: close, icon: ic, base: BASE, onLogout: null
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);

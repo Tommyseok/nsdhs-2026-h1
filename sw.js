@@ -3,14 +3,16 @@
    - 디자인 파일·그림·아이콘·글꼴: 저장본을 바로 쓰고 뒤에서 새로 받아 둔다
    - 장결 명단(assets/janggyeol.js): 고치면 바로 보이도록 인터넷 먼저
    - 데이터 요청(Supabase·Apps Script 등 다른 주소, GET 아닌 요청)은 건드리지 않는다 */
-var VERSION = 'runners-v14';
+var VERSION = 'runners-v15';
 var SHELL = [
   'offline.html',
   'assets/runners.css?v=4',
   'assets/runners-nav.js?v=9',
   'assets/runners-nav.js?v=10',
+  'assets/runners-nav.js?v=11',
   'assets/runners-run.css?v=2',
   'assets/runners-run.css?v=3',
+  'assets/runners-run.css?v=4',
   'assets/run/pages.css?v=1',
   'assets/run/icons.js?v=1',
   'assets/run/faces.js?v=1',
@@ -31,7 +33,7 @@ self.addEventListener('install', function (e) {
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k !== VERSION && k !== 'runners-tap'; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 
@@ -88,7 +90,7 @@ self.addEventListener('push', function (e) {
     icon: 'icon-192.png',
     badge: 'icon-192.png',
     tag: d.tag || undefined,
-    data: { url: d.url || 'dashboard.html' }
+    data: { url: d.url || 'dashboard.html', key: d.key || '' }
   }));
 });
 
@@ -96,7 +98,10 @@ self.addEventListener('push', function (e) {
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   var target = new URL((e.notification.data && e.notification.data.url) || 'dashboard.html', self.registration.scope).href;
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+  var key = e.notification.data && e.notification.data.key;
+  // 누른 알림을 적어 두면, 열린 화면(runners-nav.js)이 알림함에 읽음으로 표시한다
+  var mark = key ? caches.open('runners-tap').then(function (c) { return c.put(new Request(self.registration.scope + 'tap/' + encodeURIComponent(key)), new Response('1')); }).catch(function () {}) : Promise.resolve();
+  e.waitUntil(mark.then(function () { return self.clients.matchAll({ type: 'window', includeUncontrolled: true }); }).then(function (list) {
     for (var i = 0; i < list.length; i++) {
       if (list[i].url.indexOf(self.registration.scope) === 0 && 'focus' in list[i]) {
         return list[i].navigate(target).then(function (c) { return (c || list[i]).focus(); }).catch(function () { return list[i].focus(); });
