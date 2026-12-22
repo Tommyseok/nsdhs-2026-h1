@@ -266,7 +266,7 @@
     #toast.show { transform: translateX(-50%); }
   }
 </style>
-<link rel="stylesheet" href="lineup-run.css?v=2">
+<link rel="stylesheet" href="lineup-run.css?v=3">
 </head>
 <body class="r-body">
 
@@ -300,6 +300,7 @@
     <button class="r-chip" onclick="setView('board')" id="view-board-btn">편성 보드</button>
     <button class="r-chip" onclick="setView('apps')" id="view-apps-btn">지망 현황</button>
     <button class="r-chip" onclick="setView('match')" id="view-match-btn">성향 매칭</button>
+    <button class="r-chip" onclick="setView('log')" id="view-log-btn" hidden>변경 기록</button>
   </div>
 
   <!-- ===== 프로세스 허브 ===== -->
@@ -368,6 +369,15 @@
     <div class="hub-sub">선생님별 강점·도움받고 싶은 부분과, 그 도움을 채워줄 수 있는 다른 선생님을 계산해 보여줍니다. 배치 참고용이며 강제 규칙은 아닙니다.</div>
   </div>
   <div id="match-body"></div>
+</div>
+<!-- ===== 변경 기록 (총무만) ===== -->
+<div class="container" id="log-root" style="display:none">
+  <div class="lg-top">
+    <h2>변경 기록</h2>
+    <p>저장할 때마다 바뀐 것만 남습니다. 총무 계정에서만 보입니다.</p>
+    <input type="search" placeholder="학생, 선생님, 반 이름으로 찾기" aria-label="변경 기록 찾기" oninput="LOG_Q=this.value;drawLog()">
+  </div>
+  <div id="log-body"></div>
 </div>
   <footer class="r-foot">내수동교회 고등부 교사용</footer>
   </main>
@@ -861,7 +871,7 @@ const POOL = '__pool__';
 /* ===== 뷰 전환 + 프로세스 허브 ===== */
 function setView(v) {
   VIEW = v;
-  ['hub', 'board', 'apps', 'match'].forEach(k => { const b = document.getElementById('view-' + k + '-btn'); if (b) b.classList.toggle('on', k === v); });
+  ['hub', 'board', 'apps', 'match', 'log'].forEach(k => { const b = document.getElementById('view-' + k + '-btn'); if (b) b.classList.toggle('on', k === v); });
   document.getElementById('hub-root').style.display = v === 'hub' ? '' : 'none';
   document.getElementById('board-root').style.display = v === 'board' ? '' : 'none';
   document.getElementById('apps-root').style.display = v === 'apps' ? '' : 'none';
@@ -870,7 +880,9 @@ function setView(v) {
   renderGuide();
   if (v === 'board') renderSpecialRoles();
   if (v === 'apps') renderApps();
+  document.getElementById('log-root').style.display = v === 'log' ? '' : 'none';
   if (v === 'match') renderMatch();
+  if (v === 'log') renderLog();
   window.scrollTo({ top: 0 });
 }
 function renderSpecialRoles() {
@@ -1070,11 +1082,66 @@ function renderGuide() {
   };
   if (VIEW === 'board' && SELECTED) return show(esc(SELECTED) + ' 선택함', '옮길 반 이름을 누르세요', '취소', `tapStu('${escJs(SELECTED)}')`);
   if (VIEW === 'board' && DIRTY) return show('바꾼 내용이 있습니다', '저장을 누르세요', '저장', 'saveDraft(false)', true);
-  if (!cur || VIEW === 'match') { g.hidden = true; return; }
+  if (!cur || VIEW === 'match' || VIEW === 'log') { g.hidden = true; return; }
   const at = `현재 ${i + 1}단계 · ${cur.t}`;
   if (cur.view !== VIEW) return show(at, VIEW === 'board' ? '이 단계는 보드에서 할 일이 없습니다' : '이 단계는 지망과 관계가 없습니다', '할 일 보기', "setView('hub')", true);
   show(at, next === 'fin' ? '끝났으면 다음 단계로 넘어가세요' : cur.hint, N.canFin ? `${i + 1}단계 마치기` : '', `confirmStage('${cur.n}')`, next === 'fin');
 }
+
+/* ===== 변경 기록 — 총무만. 저장할 때 서버가 앞뒤를 비교해 남기고(hs_private.lineup_log), 총무의 카카오 로그인으로만 읽힌다 ===== */
+const LOG_OWNER = '석준원';
+let LOG = null, LOG_MORE = false, LOG_Q = '', LOG_ERR = '';
+const addScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+let logLib = null;
+function logAuth() {
+  if (!logLib) logLib = addScript('../assets/vendor/supabase-js-2.121.0.js').then(() => addScript('../assets/runners-auth.js?v=1')).catch(e => { logLib = null; throw e; });
+  return logLib;
+}
+async function loadLog(more) {
+  LOG_ERR = '';
+  try {
+    await logAuth();
+    if (!(await RunnersAuth.session())) { LOG_ERR = 'login'; return drawLog(); }
+    const rows = (await RunnersAuth.rpc('hs_lineup_log', more && LOG && LOG.length ? { before_id: LOG[LOG.length - 1].id } : {})) || [];
+    LOG_MORE = rows.length === 200;
+    LOG = more && LOG ? LOG.concat(rows) : rows;
+  } catch (e) { console.warn(e); LOG_ERR = e.code === '42501' ? 'deny' : 'net'; }
+  drawLog();
+}
+function logLine(c) {
+  const n = esc(c.n), a = c.from && esc(c.from), b = c.to && esc(c.to);
+  if (c.t === 's') return `<b>${n}</b><span>${a && b ? `${a} → ${b}` : b ? `${b}에 넣음` : `${a}에서 뺌`}</span>`;
+  if (c.t === 't') return `<b>${n} 선생님</b><span>${a && b ? `${a} → ${b}` : b ? `${b}에 배치` : `${a}에서 뺌`}</span>`;
+  if (c.t === 'c') return `<b>${n}</b><span>${b ? '새로 만듦' : '지움'}</span>`;
+  if (c.t === 'sep' || c.t === 'keep') return `<b>${n}</b><span>${c.t === 'sep' ? '분리' : '유지'} 제약 ${b ? '추가' : '삭제'}</span>`;
+  if (c.t === 'stage') { const s = hubSteps(), i = s.findIndex(x => x.n === c.n); return i < 0 ? '' : `<b>${i + 1}단계 ${s[i].t}</b><span>${c.to === 'done' ? '마침' : c.from === 'done' ? '되돌림' : '시작'}</span>`; }
+  return '';
+}
+function drawLog() {
+  const el = document.getElementById('log-body');
+  if (!el) return;
+  if (LOG_ERR === 'login') { el.innerHTML = `<p class="lg-note">총무 카카오 계정으로 로그인하면 볼 수 있습니다.</p><a class="sbtn primary lg-go" href="../login.html?next=2027-1%2Flineup-studio.html">카카오로 로그인</a>`; return; }
+  if (LOG_ERR === 'deny') { el.innerHTML = '<p class="lg-note">총무 계정에서만 볼 수 있습니다.</p>'; return; }
+  if (LOG_ERR) { el.innerHTML = '<p class="lg-note">기록을 불러오지 못했습니다. 인터넷을 확인해 주세요.</p><button class="sbtn primary lg-go" onclick="loadLog()">다시 불러오기</button>'; return; }
+  if (!LOG) { el.innerHTML = '<p class="lg-note">불러오고 있습니다.</p>'; return; }
+  if (!LOG.length) { el.innerHTML = '<p class="lg-note">아직 기록이 없습니다. 편성 보드에서 바꾸고 저장하면 여기에 나옵니다.</p>'; return; }
+  const q = LOG_Q.trim(), KST = { timeZone: 'Asia/Seoul' };
+  const what = { new: '새 초안을 만듦', final: '명단을 발행함', hide: '초안을 지움', error: '기록하지 못한 저장이 있음' };
+  let day = '', html = '';
+  for (const r of LOG) {
+    const byHit = !q || (r.by || '').includes(q);
+    const ch = (r.ch || []).filter(c => byHit || (c.n || '').includes(q) || c.from === q || c.to === q);
+    if (!byHit && !ch.length) continue;
+    const at = new Date(r.at), d = at.toLocaleDateString('ko-KR', { ...KST, month: 'numeric', day: 'numeric', weekday: 'short' });
+    if (d !== day) { html += `<h3>${d}</h3>`; day = d; }
+    const lines = what[r.kind] ? [`<b>${what[r.kind]}</b>`] : ch.map(logLine).filter(Boolean);
+    const li = a => a.map(x => `<li>${x}</li>`).join('');
+    html += `<article><header><b>${esc(r.by || '알 수 없음')}</b><time>${at.toLocaleTimeString('ko-KR', { ...KST, hour: 'numeric', minute: '2-digit' })}</time>${r.draft ? `<span>${esc(r.draft)}</span>` : ''}</header>
+      <ul>${li(lines.slice(0, 8))}</ul>${lines.length > 8 ? `<details><summary>${lines.length - 8}건 더 보기</summary><ul>${li(lines.slice(8))}</ul></details>` : ''}</article>`;
+  }
+  el.innerHTML = (html || `<p class="lg-note">"${esc(q)}"에 맞는 기록이 없습니다.</p>`) + (LOG_MORE ? '<button class="sbtn lg-go" onclick="loadLog(true)">이전 기록 더 보기</button>' : '');
+}
+function renderLog() { drawLog(); loadLog(); }
 
 /* ===== 지망 데이터 ===== */
 async function loadApps() {
@@ -1772,6 +1839,7 @@ async function showApp() {
   document.getElementById('gate-root').style.display = 'none';
   document.getElementById('app-root').style.display = '';
   document.getElementById('my-badge').textContent = MY;
+  document.getElementById('view-log-btn').hidden = MY !== LOG_OWNER;
   if (window.RunnersNav) { RunnersNav.setUser({ name: MY, admin: ADMINS.includes(MY) }); RunnersNav.onLogout = logout; }
   logAccess(MY, 'lineup-studio');
   if (!LDB.ready()) showToast('라인업 저장소가 아직 연결되지 않았습니다 (설정 전)');

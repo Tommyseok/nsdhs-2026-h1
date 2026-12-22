@@ -185,3 +185,22 @@ html[data-theme="run"] {
   [data-theme="run"] .cmd-bar { margin-top: 8px; }
   [data-theme="run"] .cmd-bar .ico { display: none; }
 }
+
+/* 변경 기록 (총무만) */
+.lg-top { padding: 16px 0 4px; }
+.lg-top h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.03em; color: var(--r-ink); }
+.lg-top p, .lg-note { margin: 4px 0 0; font-size: 13px; line-height: 1.6; color: var(--r-muted); word-break: keep-all; }
+.lg-top input { width: 100%; box-sizing: border-box; min-height: 46px; margin-top: 12px; padding: 0 14px; border: 1px solid var(--r-line); border-radius: 12px; background: #fff; font: inherit; font-size: 16px; color: var(--r-ink); }
+.lg-top input:focus { outline: 0; border-color: var(--r-accent); box-shadow: inset 0 0 0 .5px var(--r-accent); }
+.lg-note { margin: 16px 0; font-size: 14px; }
+.lg-go { min-height: 48px; margin-top: 12px; padding: 0 20px; text-decoration: none; }
+#log-root { max-width: 720px; }
+#log-body h3 { margin: 22px 0 0; font-size: 14px; font-weight: 700; color: var(--r-accent); }
+#log-body article { padding: 14px 0; border-bottom: 1px solid var(--r-line); }
+#log-body header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; font-size: 13px; color: var(--r-muted); }
+#log-body header b { font-size: 15px; font-weight: 700; color: var(--r-ink); }
+#log-body ul { list-style: none; margin: 6px 0 0; padding: 0; }
+#log-body li { display: flex; align-items: baseline; gap: 10px; padding: 4px 0; font-size: 14.5px; line-height: 1.5; color: var(--r-ink2); }
+#log-body li b { font-weight: 600; color: var(--r-ink); min-width: 4.2em; }
+#log-body details ul { margin-top: 0; }
+#log-body summary { display: inline-flex; align-items: center; min-height: 44px; font-size: 13.5px; color: var(--r-muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
