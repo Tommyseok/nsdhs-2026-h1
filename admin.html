@@ -116,6 +116,10 @@
     button.mini-edit:hover { background: var(--r-line); }
   }
   #schedule { scroll-margin-top: 80px; } .sc-old { min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--r-accent); cursor: pointer; }
+  .bn-list { display: grid; gap: 18px; margin-top: 16px; } .bn-list .mcard-actions { flex-wrap: wrap; } .bn-list button[disabled] { opacity: .35; } .bn-pv .bn-s { width: 100%; }
+  .bn-f { display: grid; gap: 12px; padding: 14px; border-radius: 16px; background: var(--r-sunken); } .bn-f label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var(--r-ink2); } .bn-f label[hidden] { display: none; }
+  .bn-f input, .bn-f select { width: 100%; min-height: 46px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--r-line); border-radius: 11px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 400; } .bn-fa { display: flex; gap: 8px; align-items: center; } .bn-fa .mpost { min-height: 46px; padding: 0 22px; border: 0; border-radius: 12px; background: var(--r-accent); color: #fff; font: inherit; font-weight: 700; cursor: pointer; } .bn-fa .mini-edit { min-height: 46px; padding: 0 16px; }
+  @media (min-width: 880px) { .bn-list, .bn-f { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bn-f .bn-pv, .bn-fa { grid-column: 1 / -1; } .bn-f .bn-pv { max-width: 400px; } .a-wide { grid-column: 1 / -1; } }
   .mcards { display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px; }
   .mcard { background: var(--r-sunken); border-radius: var(--r-radius-sm); padding: 12px 14px; min-width: 0; }
   .mcard .mform input, .mcard .mform textarea { background: var(--r-card); }
@@ -203,9 +207,10 @@
 
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=9"></script>
+<script src="assets/runners-nav.js?v=10"></script>
 <script src="assets/vendor/supabase-js-2.121.0.js"></script>
 <script src="assets/runners-auth.js?v=1"></script>
+<script src="assets/runners-banner.js?v=1"></script>
 <script src="assets/runners-contact.js?v=2"></script>
 <script>
 /* ============ Supabase Hub (접속 로그 + 출석 + 일반 조회) ============ */
@@ -401,8 +406,10 @@ async function renderAll(){
   LAST_NOTICES = sbNotices || []; LAST_SCHEDULE = sbSchedule || []; LAST_PRAYERS = sbPrayers || []; LAST_NAV = sbNav || [];
   body.innerHTML =
     '<div class="a-col">' + sectionAccess(logs) + sectionNav(LAST_NAV) + '<div class="card" id="login-card"></div></div>' +
+    '<div class="card a-wide" id="banner-card"></div>' +
     '<div class="a-col">' + sectionAttendance(att) + sectionPhotos(photoSet) + '</div>' +
     sectionManage(LAST_NOTICES, LAST_SCHEDULE, LAST_PRAYERS);
+  renderBanners();
   const goSched = () => document.getElementById('schedule').scrollIntoView({ behavior: 'instant' });
   if (location.hash === '#schedule') { history.replaceState(null, '', location.pathname); goSched(); renderLogin().then(goSched); } // Home 일정에서 들어온 경우. 위쪽 카드가 다 채워지면 다시 맞춘다
   else renderLogin();
@@ -734,6 +741,47 @@ async function toggleNav(key, checked){
 
 /* 6) 선생님 로그인: 초대, 연결 끊기, 막기. 권한은 저장소가 카카오 로그인으로 확인한다 */
 let MY_LOGIN = '', LG = [], LG_REQ = { link: null, list: [] }, LG_LINK = null, LG_EDIT = null, LG_NOTI = { on: false }, LG_ERR = '';
+/* ---- Home 배너: 관리자와 총무가 카카오 로그인으로 고친다. 권한은 저장소(hs_banner_*)가 다시 확인한다 ---- */
+let BN=null, BN_ED=null, BN_ERR='';
+const BN_PAGES=[['','누르면 열릴 곳 없음'],['winter27.html','27 겨울수련회'],['2027-1/lineup-studio.html','2027 1학기 라인업'],['event.html?id=final26','26년 파이널 안내'],['event.html?id=parents27','학부모 간담회 안내'],['outings.html','아웃팅'],['meeting-2027.html','2027 교사총회'],['lessons.html','공과공부'],['worship-duty.html','예배위원'],['menu.html','메뉴신청'],['photos.html','사진 등록'],['my-info.html','내 소개 쓰기'],['*','다른 주소 직접 넣기']];
+async function renderBanners(reload=true){
+  const el=document.getElementById('banner-card'); if(!el) return;
+  const head=`<h2><span class="h-ic">${ic('cal',18)}</span>Home 배너</h2>`; let me=null;
+  try{
+    if(!(await RunnersAuth.session())){ el.innerHTML=head+'<div class="lg-me"><span>카카오로 로그인하면 배너를 넣고 고칠 수 있어요.</span><a class="r-btn r-btn-soft" href="login.html?next=admin.html">로그인</a></div>'; return; }
+    me=await RunnersAuth.me(); if(!me.linked||!(me.admin||me.invite)){ el.innerHTML=head+'<div class="sub">국장단과 총무만 고칠 수 있어요.</div>'; return; }
+    if(reload||!BN) BN=(await RunnersAuth.rpc('hs_banners',{past:true}))||[];
+  }catch(e){ console.warn(e); el.innerHTML=head+'<div class="sub">불러오지 못했어요. 화면을 새로 고쳐 주세요.</div>'; return; }
+  const day=new Date(Date.now()+9*3600000).toISOString().slice(0,10), end=b=>b.until||b.ends||b.starts||'9999', live=BN.filter(b=>end(b)>=day), old=BN.filter(b=>end(b)<day);
+  const row=(b,i,a)=>`<div class="bn-row"><div class="bn-pv" data-bn="${b.id}"></div><div class="mcard-actions" style="margin:8px 0 0;justify-content:flex-end">${a?`<button class="mini-edit" ${i?'':'disabled'} aria-label="${esc(b.title)} 앞으로" onclick="bnMove(${b.id},-1)">앞으로</button><button class="mini-edit" ${i<a.length-1?'':'disabled'} aria-label="${esc(b.title)} 뒤로" onclick="bnMove(${b.id},1)">뒤로</button>`:''}<button class="mini-edit" aria-label="${esc(b.title)} 수정" onclick="bnEdit(${b.id})">수정</button><button class="mini-del" aria-label="${esc(b.title)} 삭제" onclick="bnHide(${b.id})">삭제</button></div></div>`;
+  el.innerHTML=head+'<div class="sub" style="margin-bottom:12px">Home 맨 위에 이 순서로 나와요. 행사 날짜가 지나면 저절로 빠져요.</div>'+(BN_ED?bnForm():`<button class="r-btn r-btn-soft r-btn-block" onclick="bnEdit(0)">배너 추가</button>`)+(BN_ERR?`<div class="sub" role="alert" style="color:var(--r-danger-ink,#A33A2A);margin-top:8px">${esc(BN_ERR)}</div>`:'')
+    +`<div class="bn-list">${live.map((b,i)=>row(b,i,live)).join('')||'<div class="sub">지금 나오는 배너가 없어요.</div>'}</div>`+(old.length?`<details><summary class="sc-old">지난 배너 ${old.length}</summary><div class="bn-list">${old.map(b=>row(b)).join('')}</div></details>`:'');
+  RunnersBanner.style(); const card=b=>{ const c=RunnersBanner.card(b); c.style.maxWidth='none'; c.removeAttribute('href'); return c; };
+  el.querySelectorAll('[data-bn]').forEach(x=>x.append(card(BN.find(b=>b.id===+x.dataset.bn))));
+  if(BN_ED) bnPreview();
+}
+function bnForm(){
+  const b=BN_ED, known=BN_PAGES.some(p=>p[0]===(b.link||'')&&p[0]!=='*'), opt=(o,v)=>Object.entries(o).map(([k,x])=>`<option value="${k}" ${k===v?'selected':''}>${x[0]}</option>`).join('');
+  return `<form class="bn-f" onsubmit="bnSave(event)" oninput="bnPreview()"><div class="bn-pv" id="bn-pv"></div>
+    <label>제목<input name="title" maxlength="40" value="${esc(b.title||'')}"></label><label>작은 글 (없어도 돼요)<input name="sub" maxlength="40" value="${esc(b.sub||'')}"></label>
+    <label>행사 날짜<input name="starts" type="date" value="${esc(b.starts||'')}"></label><label>끝나는 날 (하루면 비워 두세요)<input name="ends" type="date" value="${esc(b.ends||'')}"></label>
+    <label>언제까지 보일까요 (비우면 행사 날까지)<input name="until" type="date" value="${esc(b.until||'')}"></label>
+    <label>누르면 열릴 곳<select name="page">${BN_PAGES.map(p=>`<option value="${p[0]}" ${(known?p[0]===(b.link||''):p[0]==='*')?'selected':''}>${p[1]}</option>`).join('')}</select></label>
+    <label id="bn-url" ${known?'hidden':''}>주소<input name="url" value="${esc(known?'':b.link||'')}" placeholder="https://"></label>
+    <label>그림<select name="pic">${opt(RunnersBanner.PICS,b.pic)}</select></label><label>색<select name="tone">${opt(RunnersBanner.TONES,b.tone)}</select></label>
+    <div class="bn-fa"><button class="mpost" type="submit">저장</button><button class="mini-edit" type="button" onclick="BN_ED=null;BN_ERR='';renderBanners(false)">취소</button></div></form>`;
+}
+function bnRead(){ const f=document.querySelector('.bn-f').elements, v={id:BN_ED.id||null}; for(const k of ['title','sub','starts','ends','until','pic','tone']) v[k]=f[k].value.trim(); v.link=f.page.value==='*'?f.url.value.trim():f.page.value; return v; }
+function bnPreview(){ const v=bnRead(), x=document.getElementById('bn-pv'); document.getElementById('bn-url').hidden=document.querySelector('.bn-f').elements.page.value!=='*'; const c=RunnersBanner.card({...v,title:v.title||'제목'}); c.style.maxWidth='none'; c.removeAttribute('href'); x.replaceChildren(c); }
+function bnEdit(id){ BN_ED=id?{...BN.find(b=>b.id===id)}:{pic:'run',tone:'sky'}; BN_ERR=''; return renderBanners(false).then(()=>{ const f=document.querySelector('.bn-f'); if(f){ f.scrollIntoView({behavior:'smooth',block:'nearest'}); f.elements.title.focus({preventScroll:true}); } }); }
+async function bnSave(e){ e.preventDefault(); const v=bnRead(), bad=t=>{ BN_ED={...BN_ED,...v}; BN_ERR=t; return renderBanners(false); };
+  if(!v.title) return bad('제목을 적어 주세요.'); if(v.ends&&(!v.starts||v.ends<v.starts)) return bad('끝나는 날이 행사 날짜보다 빨라요.'); if(v.link&&!RunnersBanner.safe(v.link)) return bad('주소는 https:// 로 시작해야 해요.');
+  e.target.querySelectorAll('button').forEach(b=>{ b.disabled=true; });
+  try{ await RunnersAuth.rpc('hs_banner_save',{p:v}); BN_ED=null; BN_ERR=''; }catch(x){ console.warn(x); return bad(x.code==='42501'?'국장단과 총무만 고칠 수 있어요.':'저장하지 못했어요. 다시 눌러 주세요.'); } return renderBanners(); }
+async function bnRun(fn){ BN_ERR=''; try{ await fn(); }catch(e){ console.warn(e); BN_ERR='저장하지 못했어요. 다시 눌러 주세요.'; } return renderBanners(); }
+function bnHide(id){ if(!confirm('이 배너를 지울까요?')) return; if(BN_ED&&BN_ED.id===id) BN_ED=null; return bnRun(()=>RunnersAuth.rpc('hs_banner_hide',{id})); }
+function bnMove(id,d){ const day=new Date(Date.now()+9*3600000).toISOString().slice(0,10), a=BN.filter(b=>(b.until||b.ends||b.starts||'9999')>=day).map(b=>b.id), i=a.indexOf(id); [a[i],a[i+d]]=[a[i+d],a[i]]; return bnRun(()=>RunnersAuth.rpc('hs_banner_order',{ids:a})); }
+
 async function renderLogin(){
   const el=document.getElementById('login-card'); if(!el) return;
   const head=`<h2><span class="h-ic">${ic('key',18)}</span>선생님 로그인</h2>`, link=(t,h)=>`<a class="r-btn r-btn-soft" href="${h}">${t}</a>`;

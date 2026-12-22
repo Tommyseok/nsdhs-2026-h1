@@ -105,6 +105,7 @@
   .is-new .h-hero { height: 262px; } .is-new .h-hero p { font-size: 15px; color: var(--r-ink2); margin-top: 7px; }
   .h-new h3 { font-size: 13px; font-weight: 600; color: var(--r-muted); margin: 18px 0 2px; } .h-new h2 + h3 { margin-top: 4px; }
   .h-new .run-it { min-height: 64px; border-top: 1px solid var(--r-line); color: inherit; text-decoration: none; } .h-new h3 + .run-it { border-top: 0; }
+  .has-bn .h-hero { height: 178px; } .has-bn .h-hero img { width: 180px; bottom: 14px; } .has-bn.is-new .h-hero { height: 196px; }
   .h-ask { max-width: 1120px; margin-left: auto; margin-right: auto; } .h-ask[hidden] { display: none; }
   .n-ask { display: block; margin: 0 0 26px; padding: 18px 14px 0; background: var(--run-sky); border-radius: 22px; color: inherit; text-decoration: none; overflow: hidden; }
   .n-say { display: block; max-width: 330px; margin: 0 auto 10px; padding: 15px 16px 16px; background: #fff; border: 2px solid var(--r-ink); border-radius: 20px; text-align: center; }
@@ -126,7 +127,7 @@
 
   @media (min-width: 880px) {
     .r-foot { max-width: 1120px; margin: 0 auto; }
-    .h-hero, .is-new .h-hero { height: 236px; } .is-new .h-hero p { font-size: 17px; } .h-hero h1 { font-size: 32px; } .h-hero-in { padding-top: 34px; } .h-hero img { width: 268px; right: 60px; bottom: 14px; }
+    .h-hero, .is-new .h-hero, .has-bn .h-hero, .has-bn.is-new .h-hero { height: 236px; } .has-bn .h-hero img { width: 268px; } .is-new .h-hero p { font-size: 17px; } .h-hero h1 { font-size: 32px; } .h-hero-in { padding-top: 34px; } .h-hero img { width: 268px; right: 60px; bottom: 14px; }
     .h-grid { display: grid; grid-template-columns: 7fr 5fr; column-gap: 48px; grid-template-rows: auto auto auto auto 1fr; align-items: start; }
     .h-att, .d-cls, .d-pray { grid-column: 1; } .h-wk, .d-sch, .d-bd, .d-lesson { grid-column: 2; }
     .h-new { grid-column: 1; grid-row: 1 / span 4; } .is-new .d-sch { grid-row: 1; }
@@ -177,6 +178,8 @@
 
     <a class="h-duty" id="duty-todo" href="worship-duty.html" hidden><span data-run-ic="flag"></span><span><b>예배위원</b><span id="duty-todo-text"></span></span></a>
 
+    <section class="bn" id="banner" aria-label="주요 행사와 소식" hidden></section>
+
     <section class="r-tile h-ask" id="ask-tile" hidden></section>
 
     <div class="h-grid">
@@ -226,8 +229,9 @@
 <script src="assets/pastor-calc.js?v=1"></script>
 <script src="assets/janggyeol.js"></script>
 <script src="assets/run/icons.js?v=1"></script>
-<script src="assets/runners-nav.js?v=9"></script>
-<script src="assets/runners-duty.js?v=1"></script>
+<script src="assets/runners-nav.js?v=10"></script>
+<script src="assets/runners-duty.js?v=2"></script>
+<script src="assets/runners-banner.js?v=1"></script>
 <script src="assets/run/crew.js?v=2"></script>
 <script>
 /* ============================================================
@@ -700,6 +704,7 @@ function showApp() {
   renderHero(me);
   renderSchedule();
   renderBirthdays(me);
+  loadBanner();
   loadDutyPreview();
   loadLessons();
   renderPrayers();
@@ -711,6 +716,17 @@ function showApp() {
 
   // 시트에서 최신 데이터 가져와 다시 렌더 (성공 시)
   refreshFromSheet();
+}
+
+/* ===== 배너: 지난번에 받은 것을 바로 보여 주고, 새로 받아 바뀌었으면 다시 그린다 ===== */
+async function loadBanner() {
+  const KEY = 'nsdhs-hs-banner', box = document.getElementById('banner'), day = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); // 한국 날짜
+  const put = list => { RunnersBanner.show(box, list.filter(b => (b.until || b.ends || b.starts || '9999') >= day)); document.getElementById('app-root').classList.toggle('has-bn', !box.hidden); };
+  let old = '[]'; try { old = localStorage.getItem(KEY) || '[]'; put(JSON.parse(old)); } catch (e) { old = '[]'; }
+  try {
+    const r = await fetch(Hub.REST + '/rpc/hs_banners', { method: 'POST', headers: Hub.H, body: '{}' }); if (!r.ok) throw new Error('banner ' + r.status);
+    const list = await r.json(), now = JSON.stringify(list); if (now !== old) put(list); try { localStorage.setItem(KEY, now); } catch (e) {}
+  } catch (e) { console.warn(e); }
 }
 
 /* ===== 자기소개 부탁: 목사님과 모든 선생님에게 보이고, 확인과 소개를 다 적으면 없어진다 =====
@@ -734,7 +750,7 @@ function renderNewcomer(me) {
       ['meeting-2027.html', 'horn', '2027 교사총회', '12월 13일 총회에서 나눈 이야기와 안건'],
       ['council.html', 'whistle', '회의록·공지', '전체 공개 회의록과 공지, 투표'],
       ['retreat-2026-summer-report.html', 'table', '여름수련회 설문 결과', '2026 여름수련회를 학생과 교사가 평가한 내용'],
-      ['retreat.html', 'tent', '겨울수련회', '일정과 준비할 것, 공지'],
+      ['winter27.html', 'tent', '27 겨울수련회', '덕현쌤 알림, Q&A, 일정'],
     ]],
     ['학생과 출석', [
       ['attendance-overview.html', 'oval', '출석 통계', '고등부 전체와 반별 출석현황'],

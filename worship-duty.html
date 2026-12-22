@@ -93,8 +93,8 @@
 
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=9"></script>
-<script src="assets/runners-duty.js?v=1"></script>
+<script src="assets/runners-nav.js?v=10"></script>
+<script src="assets/runners-duty.js?v=2"></script>
 
 <script>
 const D = RunnersDuty, $ = id => document.getElementById(id);
@@ -238,7 +238,7 @@ function logAccess(teacher, page) {
 let MY = null, WEEK = null, MONTH = null, PICK = null, KIND = null; // PICK: 봉사자를 고르는 중, KIND: 보낼 글의 종류
 const row = week => DUTY_MAP[week] || {}, classesFor = week => D.classes(week, row(week)), lead = () => D.isLead(MY);
 const isMine = week => !!MY && D.teachers(week, row(week)).some(t => t.n === MY.name);
-const canPick = week => lead() || isMine(week) || !D.teachers(week, row(week)).length; // 담임이 아직 없는 반은 누구나 도울 수 있다
+const canPick = week => lead() || isMine(week);
 const ko = week => { const [y, m, d] = week.split('-').map(Number); return m + '월 ' + d + '일 ' + (new Date(y, m - 1, d).getDay() ? '' : '주일'); };
 const names = (r, f) => Array.isArray(r[f]) ? r[f] : [];
 const tag = r => { const [t, c] = D.status(r); return '<span class="r-tag' + (c ? ' r-tag-' + c : '') + '">' + t + '</span>'; };

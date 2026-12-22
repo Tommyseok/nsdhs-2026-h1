@@ -29,7 +29,7 @@ window.RunnersDuty = (function () {
     a.forEach(function (c) { info[c.nm] = { students: c.students || [], teachers: c.teachers || [] }; });
   }
   function sundays(ym) { var a = [], w = ym + '-01', d = local(w); w = add(w, (7 - d.getDay()) % 7); while (w.slice(0, 7) === ym) { a.push(w); w = add(w, 7); } return a; }
-  /* 지금 할 일. map: 주일 → 저장된 행, name: 내 이름, lead: 담당(예배국장·총무)인지 */
+  /* 지금 할 일. map: 주일 → 저장된 행, name: 내 이름, lead: 예배국장인지 */
   function tasks(map, name, lead) {
     var out = [], first = coming();
     for (var i = 0; i < 4; i++) {
@@ -55,7 +55,7 @@ window.RunnersDuty = (function () {
     helper: function (week) { var l = term(week).list; return l[(turn(week) + Math.ceil(l.length / 2)) % l.length]; },
     info: infoOf,
     setOld: function (f) { oldInfo = f; },
-    isLead: function (me) { return !!me && (me.name === '송진우' || /총무/.test(me.role || '')); },
+    isLead: function (me) { return !!me && me.name === '송진우'; }, // 예배국장. 부탁하기와 할 일은 예배국장과 그 주 담임에게만 보인다
     status: function (row) { row = row || {}; return row.final_at ? ['최종 확인', 'ok'] : row.confirmed ? ['봉사자 정함', 'ok'] : lacking(row) < 3 ? [lacking(row) + '명 모자람', 'warn'] : row.asked_at ? ['정하는 중', 'note'] : ['아직 안 정함', '']; },
     load: async function (rest, headers) {
       var r = await fetch(rest + '/lineup27_drafts?active=eq.true&status=eq.final&select=data&order=updated_at.desc&limit=1', { headers: headers });

@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="ko" data-theme="run" data-page="winter27" class="rg-on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="내수동 경주자 2026">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Runners 2026 · 27 겨울수련회</title>
+<meta name="theme-color" content="#EFF5F8">
+<link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=3">
+<style>
+  [hidden] { display: none !important; }
+  .w { max-width: 680px; margin: 0 auto; } .r-input, .r-select, .r-textarea { font-size: 16px !important; } .r-textarea { min-height: 110px; resize: vertical; line-height: 1.6; }
+  .w-hero { position: relative; min-height: 246px; margin: 0; padding: 20px 168px 22px 0; background: var(--run-sky, #EFF5F8); box-shadow: 0 0 0 100vmax var(--run-sky, #EFF5F8); clip-path: inset(0 -100vmax); box-sizing: border-box; }
+  .w-hero h1 { margin: 0; font-size: 25px; line-height: 1.3; letter-spacing: -.045em; word-break: keep-all; } .w-dd { display: inline-block; margin: 0 0 8px; padding: 4px 11px; border-radius: 9px; background: var(--r-accent); color: #fff; font-size: 14px; font-weight: 700; }
+  .w-hero p { margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: var(--r-ink2); word-break: keep-all; overflow-wrap: anywhere; } .w-hero p.no { color: var(--r-muted); }
+  .w-pd { position: absolute; right: -4px; bottom: 14px; width: 142px; text-align: center; } .w-pd > span { position: relative; display: inline-block; margin-top: -10px; padding: 6px 11px; border: 2px solid var(--r-ink); border-radius: 99px; background: #fff; font-size: 13px; font-weight: 700; line-height: 1.2; white-space: nowrap; } .w-pd small { font-size: 11.5px; font-weight: 600; color: var(--r-accent); }
+  /* 덕현쌤 스티커: 아래에서 쏙 올라와 갸웃거리다 콩콩 뛰고, 누르면 높이 뛰며 말이 바뀐다. 얼굴 사진은 그대로 두고 통째로만 움직인다 */
+  .w-star { position: relative; display: block; width: 100%; padding: 44px 0 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; } .w-star img { display: block; width: 122px; height: auto; margin: 0 auto; transform-origin: 50% 96%; filter: drop-shadow(0 4px 7px rgba(23,40,60,.2)); }
+  .w-star em { position: absolute; z-index: 1; right: 2px; top: 0; padding: 7px 12px; border: 2px solid var(--r-ink); border-radius: 15px; background: #fff; font-size: 13.5px; font-style: normal; font-weight: 700; line-height: 1.25; white-space: nowrap; transform-origin: 70% 120%; } .w-star em::after { content: ""; position: absolute; left: 62%; bottom: -8px; width: 11px; height: 11px; border: solid var(--r-ink); border-width: 0 2px 2px 0; background: #fff; transform: rotate(45deg) skew(12deg, 12deg); }
+  .w-star i { position: absolute; z-index: 1; left: -26px; bottom: 14px; width: 74px; height: 64px; transform-origin: 78% 62%; } .w-star i svg { display: block; width: 100%; height: 100%; overflow: visible; transform: rotate(8deg); filter: drop-shadow(0 2px 3px rgba(23,40,60,.22)); }
+  .w-star .hop, .w-star .in { display: block; transform-origin: 50% 96%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .w-star .in { animation: w-in .75s .1s cubic-bezier(.3,1.6,.5,1) both; } .w-star img { animation: w-idle 5.2s 1s ease-in-out infinite; } .w-star i { animation: w-horn 5.2s 1s ease-in-out infinite; } .w-star .wv path { animation: w-wave 1.3s ease-out infinite; } .w-star .wv path + path { animation-delay: .22s; } .w-star em { animation: w-pop .4s .7s cubic-bezier(.3,1.7,.5,1) both; }
+    .w-star.go .hop { animation: w-hop .85s cubic-bezier(.3,.7,.4,1); } .w-star.go em { animation: w-pop .35s cubic-bezier(.3,1.7,.5,1); }
+  }
+  @keyframes w-in { from { transform: translateY(70px) scale(.7) rotate(14deg); opacity: 0; } } @keyframes w-pop { from { transform: scale(.3); opacity: 0; } }
+  @keyframes w-idle { 0%, 100% { transform: rotate(-4deg); } 12% { transform: rotate(6deg); } 24% { transform: rotate(-6deg); } 36% { transform: rotate(5deg); } 48% { transform: rotate(-3deg); } 56% { transform: scale(1.07, .92); } 62% { transform: translateY(-17px) scale(.96, 1.05) rotate(3deg); } 68% { transform: scale(1.08, .91); } 74% { transform: translateY(-11px) scale(.98, 1.03) rotate(-3deg); } 80% { transform: scale(1.05, .95); } 86% { transform: rotate(-4deg); } }
+  @keyframes w-horn { 0%, 50%, 90%, 100% { transform: rotate(0); } 56%, 68%, 80% { transform: rotate(-16deg) scale(1.12); } 62%, 74%, 86% { transform: rotate(9deg) scale(1.02); } }
+  @keyframes w-wave { 0% { opacity: 0; transform: translateX(7px); } 35%, 60% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateX(-4px); } }
+  @keyframes w-hop { 0% { transform: scale(1.14, .84); } 38% { transform: translateY(-40px) scale(.93, 1.09) rotate(-13deg); } 58% { transform: translateY(-34px) rotate(13deg); } 80% { transform: scale(1.13, .86); } 92% { transform: scale(.97, 1.04); } }
+  .w-link { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--r-accent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; } .w-hero .w-link { display: block; padding: 0; } .w-hero .w-link[hidden] { display: none; } .w-hero .w-th-ed { min-height: 36px; margin: 6px 0 2px; padding: 0 14px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--r-accent); }
+  .w-wait { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; margin: 14px 0 0; padding: 10px 14px; border: 0; border-radius: 14px; background: var(--r-card); box-shadow: inset 0 0 0 2px var(--r-accent); color: inherit; font: inherit; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; } .w-wait::after { content: "›"; margin-left: auto; font-size: 20px; color: var(--r-accent); }
+  .w-tabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; margin: 0 -20px 18px; padding: 6px 20px 0; background: #fff; border-bottom: 1px solid var(--r-line); } .w-tabs button { flex: 1 0 auto; min-height: 46px; padding: 0; border: 0; background: none; color: var(--r-muted); font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; } .w-tabs [aria-selected=true] { color: var(--r-accent); box-shadow: inset 0 -3px var(--r-accent); }
+  .w-h { display: flex; align-items: center; gap: 8px; margin: 26px 0 4px; font-size: 17px; line-height: 1.4; } .w-h:first-child { margin-top: 0; } .w-h .w-link { margin-left: auto; }
+  .w-add { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin: 0 0 8px; } .w-add label.r-btn { cursor: pointer; } .w-add input, .w-att input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .w-no { margin: 0; padding: 14px 0; font-size: 14.5px; line-height: 1.65; color: var(--r-muted); word-break: keep-all; } .w-msg { margin: 8px 0 0; min-height: 1.6em; font-size: 13.5px; line-height: 1.6; color: var(--r-muted); } .w-msg.bad { color: var(--r-danger-ink, #A33A2A); }
+  .w-it { padding: 15px 0; border-top: 1px solid var(--r-line); scroll-margin-top: 70px; } .w-h + .w-it, .w-new + .w-it { border-top: 0; } .w-new { margin: 0 0 6px; } .w-top { display: flex; gap: 12px; align-items: flex-start; } .w-top > div { flex: 1; min-width: 0; }
+  .w-it h3 { margin: 0; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; } .w-it .meta { display: block; font-size: 13.5px; line-height: 1.5; font-weight: 600; color: var(--r-accent); } .w-it .body { margin: 5px 0 0; font-size: 14.5px; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; color: var(--r-ink2); }
+  .w-ed { flex: none; min-width: 52px; min-height: 44px; margin: -8px -8px 0 0; border: 0; background: none; color: var(--r-muted); font: inherit; font-size: 13px; cursor: pointer; }
+  .b-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .b-row > div { flex: 1; min-width: 0; } .b-row b { display: block; font-size: 16.5px; line-height: 1.45; letter-spacing: -.02em; overflow-wrap: anywhere; } .b-row b .r-tag { margin-left: 6px; vertical-align: 2px; } .b-row p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 3px 0 0; font-size: 14px; line-height: 1.55; color: var(--r-ink2); overflow-wrap: anywhere; } .b-row small { display: block; margin-top: 4px; font-size: 12.5px; color: var(--r-muted); } .b-row > img { flex: none; width: 66px; height: 66px; border-radius: 12px; object-fit: cover; background: var(--r-sunken); }
+  .b-pic { display: grid; gap: 8px; margin-top: 12px; } .b-pic img { display: block; width: 100%; max-height: 620px; object-fit: contain; border-radius: 14px; background: var(--r-sunken); } .b-foot { display: flex; align-items: center; justify-content: space-between; }
+  .w-files { display: grid; gap: 6px; margin-top: 10px; } .w-f { display: flex; align-items: center; gap: 11px; min-height: 48px; padding: 7px 12px; box-sizing: border-box; border-radius: 12px; background: var(--r-sunken); color: inherit; text-decoration: none; font-size: 14.5px; font-weight: 600; line-height: 1.4; } .w-f span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .w-f i { flex: none; min-width: 44px; padding: 4px 6px; box-sizing: border-box; border-radius: 7px; background: #fff; color: var(--r-accent); font-size: 11.5px; font-weight: 700; font-style: normal; text-align: center; } .w-f button { flex: none; min-width: 44px; min-height: 40px; margin: -4px -8px -4px 0; border: 0; background: none; color: var(--r-muted); font: inherit; font-size: 13px; cursor: pointer; }
+  .w-cb { display: inline-flex; align-items: center; min-height: 44px; margin: 4px 0 -8px; padding: 0; border: 0; background: none; color: var(--r-muted); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; } .w-cb.has { color: var(--r-accent); }
+  .w-th { margin-top: 10px; padding: 4px 14px 14px; border-radius: 14px; background: var(--run-sky, #EFF5F8); } .w-c { padding: 11px 0 0; font-size: 14.5px; line-height: 1.6; } .w-c b { font-size: 13.5px; } .w-c b em { margin-left: 5px; padding: 2px 6px; border-radius: 6px; background: var(--r-accent); color: #fff; font-size: 11px; font-style: normal; } .w-c small { margin-left: 6px; font-size: 12px; color: var(--r-muted); } .w-c p { margin: 2px 0 0; white-space: pre-line; overflow-wrap: anywhere; } .w-c button { min-height: 36px; margin-left: 2px; padding: 0 6px; border: 0; background: none; color: var(--r-muted); font: inherit; font-size: 12px; cursor: pointer; }
+  .w-say { display: flex; gap: 8px; align-items: flex-end; margin-top: 12px; } .w-say textarea { flex: 1; min-width: 0; min-height: 48px; padding: 11px 12px; box-sizing: border-box; border: 1px solid var(--r-line); border-radius: 12px; background: #fff; font: inherit; font-size: 16px; line-height: 1.5; resize: none; field-sizing: content; max-height: 200px; } .w-say .r-btn { flex: none; min-height: 48px; }
+  .c-hd { display: flex; align-items: center; justify-content: space-between; } .c-hd b { font-size: 18px; } .c-hd button { width: 48px; height: 48px; border: 0; background: none; color: var(--r-accent); font-size: 26px; cursor: pointer; }
+  .c-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; } .c-g > span { padding: 6px 0; font-size: 12.5px; text-align: center; color: var(--r-muted); } .c-d { min-height: 54px; padding: 6px 2px 4px; border: 0; border-radius: 11px; background: none; color: inherit; font: inherit; font-size: 14.5px; font-weight: 600; text-align: center; cursor: pointer; overflow: hidden; } .c-d.out { visibility: hidden; } .c-d.sun { color: var(--run-coral, #C9432E); } .c-d.today { box-shadow: inset 0 0 0 1.5px var(--r-line); } .c-d.sel { box-shadow: inset 0 0 0 2px var(--r-ink); } .c-d.camp { background: var(--r-accent); color: #fff; }
+  .c-m { display: flex; justify-content: center; gap: 4px; min-height: 8px; margin-top: 6px; } .c-m i { width: 8px; height: 8px; border-radius: 9px; background: var(--r-accent); } .c-m i.plan { background: var(--run-coral, #E4573D); } .c-d.camp .c-m i { background: #fff; }
+  .c-k { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 20px; font-size: 12.5px; color: var(--r-muted); } .c-k span { display: inline-flex; align-items: center; gap: 6px; } .c-k .c-m { margin: 0; min-height: 0; }
+  dialog.w-dg { width: min(500px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); overflow: auto; box-sizing: border-box; border: 0; border-radius: 20px; padding: 22px 18px; color: inherit; } dialog.w-dg::backdrop { background: rgba(23,23,26,.45); } .w-dg h2 { margin: 0 0 14px; font-size: 18px; } .w-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .w-two .r-input { min-width: 0; } .w-act { display: grid; gap: 8px; margin-top: 16px; } .w-hint { margin: 6px 0 0; font-size: 13px; line-height: 1.6; color: var(--r-muted); word-break: keep-all; }
+</style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
+<style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
+</head>
+<body class="r-body">
+<script src="assets/vendor/supabase-js-2.121.0.js"></script>
+<script src="assets/runners-auth.js?v=1"></script>
+<script src="assets/runners-gate.js?v=3"></script>
+<div data-r-nav></div>
+<main class="r-wrap"><div class="w">
+  <p class="w-msg" id="load" role="status">불러오고 있어요.</p>
+  <button class="r-btn r-btn-soft" id="retry" type="button" hidden>다시 불러오기</button>
+  <div id="page" hidden>
+    <header class="w-hero"><span class="w-dd" id="dd"></span><h1 id="title"></h1><p id="v-day"></p><p id="v-place"></p><p id="v-theme"></p><button class="w-link w-th-ed" id="theme-ed" type="button" hidden aria-label="주제 입력/수정">입력/수정</button><button class="w-link" id="info-ed" type="button" hidden>날짜·장소 고치기</button>
+      <div class="w-pd" id="pd"></div></header>
+    <button class="w-wait" id="wait" type="button" hidden></button>
+    <div class="w-tabs" id="tabs" role="tablist"></div>
+    <section id="view" role="tabpanel"></section>
+    <p class="w-msg" id="say" role="status"></p>
+  </div>
+  <dialog class="w-dg" id="info-dg" aria-labelledby="info-h"><form id="info-f" novalidate><h2 id="info-h">수련회 정보 고치기</h2>
+    <div class="r-field"><label for="i-title">이름</label><input class="r-input" id="i-title" maxlength="60"></div>
+    <div class="w-two"><div class="r-field"><label for="i-from">시작</label><input class="r-input" id="i-from" type="date"></div><div class="r-field"><label for="i-to">끝</label><input class="r-input" id="i-to" type="date"></div></div>
+    <div class="r-field"><label for="i-place">장소</label><input class="r-input" id="i-place" maxlength="100"></div>
+    <div class="r-field"><label for="i-theme">주제</label><input class="r-input" id="i-theme" maxlength="200"></div>
+    <div class="w-act"><button class="r-btn r-btn-accent r-btn-block" type="submit">저장</button><button class="r-btn r-btn-soft r-btn-block" type="button" data-close>취소</button></div><p class="w-msg" role="status"></p></form></dialog>
+  <dialog class="w-dg" id="post-dg" aria-labelledby="post-h"><form id="post-f" novalidate><h2 id="post-h"></h2>
+    <div class="r-field"><label for="p-title">제목</label><input class="r-input" id="p-title" maxlength="100"></div>
+    <div class="w-two" id="f-day"><div class="r-field"><label for="p-day">날짜</label><input class="r-input" id="p-day" type="date"></div><div class="r-field" id="f-time"><label for="p-time">시간</label><input class="r-input" id="p-time" type="time"></div></div>
+    <div class="r-field"><label for="p-body">내용</label><textarea class="r-textarea" id="p-body" maxlength="5000"></textarea></div>
+    <div class="w-att" id="f-att"><div class="w-files" id="p-files"></div><div class="w-add" style="margin-top:10px"><label class="r-btn r-btn-soft" for="p-up">사진·파일 붙이기</label><input id="p-up" type="file" multiple><button class="r-btn r-btn-soft" id="p-link" type="button">링크 붙이기</button></div></div>
+    <div class="w-act"><button class="r-btn r-btn-accent r-btn-block" type="submit">저장</button><button class="r-btn r-btn-soft r-btn-block" type="button" data-close>취소</button><button class="r-btn r-btn-ghost r-btn-block" type="button" id="p-del">지우기</button></div><p class="w-hint" id="p-note" hidden>고등부 일정표에 있는 일정이라, 고치면 일정표와 Home에도 함께 바뀌어요. 제목이나 내용에 "수련회"가 있어야 이 달력에 나와요.</p><p class="w-msg" role="status"></p></form></dialog>
+  <dialog class="w-dg" id="link-dg" aria-labelledby="link-h"><form id="link-f" novalidate><h2 id="link-h">링크 붙이기</h2>
+    <div class="r-field"><label for="k-url">주소</label><input class="r-input" id="k-url" type="url" inputmode="url" maxlength="1000" placeholder="https://"><p class="w-hint" id="k-kind">구글 문서, 시트, 드라이브 폴더, 유튜브 주소를 붙여 넣으세요.</p></div>
+    <div class="r-field"><label for="k-name">이름</label><input class="r-input" id="k-name" maxlength="100"></div>
+    <p class="w-hint">구글 문서는 그 문서의 "공유"에서 선생님들이 볼 수 있게 해 두어야 열려요.</p>
+    <div class="w-act"><button class="r-btn r-btn-accent r-btn-block" type="submit">붙이기</button><button class="r-btn r-btn-soft r-btn-block" type="button" data-close>취소</button></div><p class="w-msg" role="status"></p></form></dialog>
+</div></main>
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=10"></script>
+<script>
+/* 27 겨울수련회 준비방: 전체 PD가 쓰고, 승인된 선생님이 보고 댓글을 단다. 권한은 저장소(hs_retreat_*)가 다시 확인한다.
+   첫 칸은 게시판이고, 글 하나에 사진·파일·링크를 함께 붙인다.
+   달력의 확정 일정은 고등부 일정표(schedule)에서 "수련회"가 들어간 것이다. PD가 여기서 고치면 일정표도 바뀐다 */
+const $ = id => document.getElementById(id), A = window.RunnersAuth, BOX = 'retreat-files', MAX = 50 * 1024 * 1024;
+const el = (t, c, ...k) => { const e = document.createElement(t); if (c) e.className = c; e.append(...k.filter(x => x != null)); return e; };
+const btn = (c, t, f, label) => { const b = el('button', c, t); b.type = 'button'; b.onclick = f; if (label) b.setAttribute('aria-label', label); return b; };
+const HORN = `<svg viewBox="0 0 120 104" fill="none" stroke="#17171A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<g class="wv" stroke="#E4573D" stroke-width="4.2"><path d="M21 34c-4 5-6 10-6 16s2 11 6 16"/><path d="M11 25C5 33 3 41 3 50s2 17 8 25"/></g>
+<path d="M99 62c12 3 15 17 6 25-6 5-14 4-19 0" stroke="#17171A" stroke-width="5.4"/><path d="M99 62c12 3 15 17 6 25-6 5-14 4-19 0" stroke="#E4573D" stroke-width="2.4"/>
+<path d="M76 60h15l5 28c.6 3.4-1.6 6-5 6h-6.500c-3 0-5-1.800-5.600-4.700z" fill="#1E2F4D"/><path d="M83 74h8M84.500 80h7.600" stroke="#6F86A8" stroke-width="2"/><path d="M75.500 62c-5 1-6.500 6-3.500 10.500l6 1" fill="#fff"/>
+<path d="M39 13 78 36v28L39 87z" fill="#fff"/><path d="M39 66 78 56v8L39 87z" fill="#D5E3EE" stroke="none"/><path d="M56 23 66 29v42l-10 6z" fill="#1F72A3" stroke="none"/><path d="M56 63.500 66 61v10l-10 6z" fill="#17587F" stroke="none"/><path d="M39 13 78 36v28L39 87z"/><path d="M47 25.500 53 29" stroke="#fff" stroke-width="3"/><path d="M59 32.500l4.500 2.600" stroke="#9CCBE6" stroke-width="2.600"/>
+<path d="M78 35h12c6 0 10 5 10 15s-4 15-10 15H78z" fill="#1F72A3"/><path d="M79.300 56.500h19c-1.500 5-4.500 7.200-8.300 7.200H79.300z" fill="#17587F" stroke="none"/><path d="M78 35h12c6 0 10 5 10 15s-4 15-10 15H78z"/><path d="M83 41h8" stroke="#9CCBE6" stroke-width="2.600"/><path d="M100 45c3.500.4 5 2.200 5 5s-1.500 4.600-5 5" fill="#1E2F4D"/>
+<ellipse cx="39" cy="50" rx="12" ry="38" fill="#1F72A3"/><ellipse cx="37.500" cy="50" rx="8.600" ry="32" fill="#1E2F4D" stroke-width="2"/><path d="M34 31c-2.600 5-3.500 11.500-3.300 18" stroke="#54719B" stroke-width="2.200"/><ellipse cx="40.500" cy="50" rx="3.600" ry="10" fill="#FBD9A8" stroke-width="2"/><path d="M46.500 24c1.300 4 2.200 8.500 2.600 13" stroke="#9CCBE6" stroke-width="2.200"/>
+</svg>`; // 확성기 그림
+const HI = ['알려드립니다아~', '궁금하면 Q&A!', '수련회 같이 가요~'];
+const TABS = [['news', '덕현쌤이 알려드립니다아~'], ['qa', 'Q&A'], ['cal', '일정']], WHERE = { talk: 'qa', plan: 'cal' }; // 나머지 글은 모두 게시판에
+let D = null, FIX = [], FIXBAD = false, URLS = {}, TAB = 'news', MON = null, SEL = null, EDIT = null, LINKTO = null;
+const FIELDS = ['title', 'day', 'time', 'body'];
+const OPEN = new Set(), DRAFT = {}; // 펼친 댓글과 쓰다 만 글은 다시 그려도 남긴다
+const pad = n => String(n).padStart(2, '0'), iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), today = () => iso(new Date());
+const dayText = (s, y) => { const [a, b, c] = s.split('-').map(Number); return (y ? a + '년 ' : '') + b + '월 ' + c + '일 (' + ('일월화수목금토'[new Date(a, b - 1, c).getDay()]).replace('일', '주일') + ')'; };
+const timeText = t => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + '시' + (m ? ' ' + m + '분' : ''); };
+const diff = s => Math.round((Date.parse(s) - Date.parse(today())) / 86400000);
+const say = (f, t, bad) => { const m = f.querySelector ? f.querySelector(':scope > .w-msg') || f : f; m.textContent = t; m.className = 'w-msg' + (bad ? ' bad' : ''); };
+const why = e => e.code === '42501' || e.statusCode === '403' ? '덕현쌤만 올릴 수 있어요.' : e.code === 'P0002' ? '이미 지워졌어요. 화면을 새로 열어 주세요.' : e.big ? '50MB를 넘는 파일은 구글 드라이브에 올리고 링크를 붙여 주세요.' : '저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.';
+
+/* ---------- 자료: 파일과 링크 ---------- */
+function kindOf(f) { // [짧은 이름표, 긴 이름]
+  if (f.key) { const x = f.key.split('.').pop(); return [/^(jpe?g|png|gif|webp|heic)$/.test(x) ? '사진' : /^(mp4|mov|webm)$/.test(x) ? '영상' : x.toUpperCase(), '파일']; }
+  const u = f.url || ''; for (const [r, a, b] of [[/docs\.google\.com\/document/, '문서', '구글 문서'], [/docs\.google\.com\/spreadsheets/, '시트', '구글 시트'], [/docs\.google\.com\/presentation/, '슬라이드', '구글 슬라이드'], [/docs\.google\.com\/forms|forms\.gle/, '설문', '구글 설문'], [/drive\.google\.com\/drive\/.*folders/, '폴더', '구글 드라이브 폴더'], [/drive\.google\.com/, '드라이브', '구글 드라이브'], [/youtu\.?be/, '유튜브', '유튜브 영상'], [/canva\.com/, '캔바', '캔바']]) if (r.test(u)) return [a, b];
+  return ['링크', '링크'];
+}
+function fileRow(f, drop) {
+  const row = el(drop ? 'div' : 'a', 'w-f', el('i', '', kindOf(f)[0]), el('span', '', f.name));
+  if (drop) row.append(btn('', '빼기', drop, f.name + ' 빼기'));
+  else {
+    const u = f.key ? URLS[f.key] : /^https?:\/\//.test(f.url) ? f.url : '';
+    if (u) { row.href = f.key && !/\.(pdf|jpe?g|png|gif|webp|mp4|mov|webm)$/.test(f.key) ? u + '&download=' + encodeURIComponent(f.name) : u; row.target = '_blank'; row.rel = 'noopener noreferrer'; } else row.append(el('small', '', '열지 못했어요'));
+  }
+  return row;
+}
+const isPic = f => !!f.key && /\.(jpe?g|png|gif|webp)$/.test(f.key), pics = p => p.files.filter(f => isPic(f) && URLS[f.key]);
+async function shrink(file) { // 휴대폰 사진은 긴 쪽 1600px로 줄여 올린다. 줄이지 못하면 그대로
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 400000) return file;
+  try {
+    const m = await createImageBitmap(file, { imageOrientation: 'from-image' }), k = Math.min(1, 1600 / Math.max(m.width, m.height)), c = document.createElement('canvas'); c.width = Math.round(m.width * k); c.height = Math.round(m.height * k);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(m, 0, 0, c.width, c.height); const b = await new Promise(f => c.toBlob(f, 'image/jpeg', .85));
+    return b && b.size < file.size ? new File([b], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+  } catch (e) { console.warn(e); return file; }
+}
+async function upload(file) {
+  file = await shrink(file);
+  if (file.size > MAX) throw Object.assign(new Error('big'), { big: 1 });
+  const x = ((/\.([a-z0-9]{1,8})$/i.exec(file.name) || [])[1] || 'bin').toLowerCase(), key = today().slice(0, 7) + '/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) + '.' + x;
+  const r = await A.client.storage.from(BOX).upload(key, file, { contentType: file.type || 'application/octet-stream' }); if (r.error) throw r.error;
+  return { key, name: file.name.normalize('NFC').slice(-200), size: file.size };
+}
+async function sign() { // 파일은 승인된 선생님에게만 12시간 동안 열리는 주소로 보여 준다
+  const keys = [...new Set(D.posts.flatMap(p => p.files).map(f => f.key).filter(Boolean))]; if (!keys.length) return;
+  try { const r = await A.client.storage.from(BOX).createSignedUrls(keys, 43200); if (r.error) throw r.error; URLS = {}; r.data.forEach(x => { if (x.signedUrl) URLS[x.path] = x.signedUrl; }); } catch (e) { console.warn(e); }
+}
+
+/* ---------- 댓글 ---------- */
+const commentsOf = k => D.comments.filter(c => (k[0] === 'p' ? c.post : c.parent) === +k.slice(1));
+function thread(k, label) {
+  const a = commentsOf(k), box = el('div', 'w-th');
+  a.forEach(c => box.append(comment(c)));
+  const t = el('textarea'); t.rows = 1; t.maxLength = 1000; t.placeholder = label; t.setAttribute('aria-label', label); t.value = DRAFT[k] || ''; t.oninput = () => { DRAFT[k] = t.value; };
+  const m = el('p', 'w-msg'); m.style.minHeight = 0;
+  const b = btn('r-btn r-btn-accent', '올리기', async () => {
+    const v = t.value.trim(); if (!v) { t.focus(); return; } b.disabled = true;
+    try { await A.rpc('hs_retreat_comment', { post: k[0] === 'p' ? +k.slice(1) : null, parent: k[0] === 'q' ? +k.slice(1) : null, body: v }); DRAFT[k] = ''; await load(); }
+    catch (e) { console.warn(e); b.disabled = false; say(m, e.code === 'P0002' ? why(e) : '올리지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.', 1); }
+  });
+  box.append(el('div', 'w-say', t, b), m); return box;
+}
+function comment(c) {
+  const d = new Date(c.at), h = el('div', '', el('b', '', c.by, c.pd ? el('em', '', 'PD') : ''), el('small', '', (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes())));
+  if (c.mine || D.can) h.append(btn('', '지우기', async () => { if (!confirm('이 댓글을 지울까요?')) return; try { await A.rpc('hs_retreat_uncomment', { id: c.id }); await load(); } catch (e) { console.warn(e); alert('지우지 못했어요. 다시 눌러 주세요.'); } }, c.by + ' 댓글 지우기'));
+  return el('div', 'w-c', h, el('p', '', c.body));
+}
+function talk(k, label) { // 댓글 단추와 펼친 자리
+  const n = commentsOf(k).length, on = OPEN.has(k), b = btn('w-cb' + (n ? ' has' : ''), on ? '댓글 접기' : n ? '댓글 ' + n : '댓글 달기', () => { on ? OPEN.delete(k) : OPEN.add(k); draw(); });
+  b.setAttribute('aria-expanded', on); return [b, on ? thread(k, label) : null];
+}
+/* 답을 기다리는 댓글: 마지막 말이 PD가 아닌 글과 질문 */
+function waiting() {
+  const a = D.posts.map(p => ['p' + p.id, p.kind]).concat(D.comments.filter(c => !c.post && !c.parent).map(c => ['q' + c.id, 'talk', c]));
+  return a.filter(([k, , q]) => { const l = commentsOf(k).at(-1) || q; return l && !l.pd; });
+}
+
+/* ---------- 글 하나 ---------- */
+function files(p) { // 사진은 바로 보이고, 나머지는 눌러서 연다
+  const a = pics(p), rest = p.files.filter(f => !a.includes(f)), out = [];
+  if (a.length) out.push(el('div', 'b-pic', ...a.map(f => { const l = el('a'), i = el('img'); i.src = l.href = URLS[f.key]; i.alt = f.name; i.loading = 'lazy'; l.target = '_blank'; l.rel = 'noopener noreferrer'; l.append(i); return l; })));
+  if (rest.length) out.push(el('div', 'w-files', ...rest.map(f => fileRow(f)))); return out;
+}
+function plan(p) {
+  const box = el('article', 'w-it'), tx = el('div', '', el('span', 'meta', [dayText(p.day), timeText(p.time)].filter(Boolean).join(' · ')), el('h3', '', p.title), p.body ? el('p', 'body', p.body) : null); box.id = 'p' + p.id;
+  box.append(el('div', 'w-top', tx, D.can ? btn('w-ed', '고치기', () => edit(p), p.title + ' 고치기') : null), ...files(p), ...talk('p' + p.id, '궁금한 것이나 의견').filter(Boolean)); return box;
+}
+function row(p) { // 게시판 한 줄. 누르면 그 자리에서 펼쳐진다
+  const k = 'b' + p.id, on = OPEN.has(k), d = new Date(p.at), n = commentsOf('p' + p.id).length, pic = pics(p)[0], box = el('article', 'w-it'); box.id = 'p' + p.id;
+  const meta = [p.by, (d.getMonth() + 1) + '/' + d.getDate(), p.files.length && '첨부 ' + p.files.length, n && '댓글 ' + n].filter(Boolean).join(' · ');
+  const b = btn('b-row', '', () => { on ? OPEN.delete(k) : OPEN.add(k); draw(); }); b.setAttribute('aria-expanded', on);
+  b.append(el('div', '', el('b', '', p.title, Date.now() - d < 3 * 86400000 ? el('span', 'r-tag r-tag-ok', '새 글') : null), !on && p.body ? el('p', '', p.body) : null, el('small', '', meta)));
+  if (!on && pic) { const i = el('img'); i.src = URLS[pic.key]; i.alt = ''; i.loading = 'lazy'; b.append(i); } box.append(b); if (!on) return box;
+  const [c, th] = talk('p' + p.id, '궁금한 것이나 의견');
+  box.append(...[p.body ? el('p', 'body', p.body) : null, ...files(p), el('div', 'b-foot', c, D.can ? btn('w-link', '고치기', () => edit(p), p.title + ' 고치기') : null), th].filter(Boolean)); return box;
+}
+const heading = (t, extra) => { const h = el('h2', 'w-h', t); if (D.can && extra) h.append(btn('w-link', '추가', () => edit({ kind: 'plan', ...extra }), '일정 추가')); return h; };
+const none = (a, b) => el('p', 'w-no', D.can ? b : a);
+
+/* ---------- 일정 ---------- */
+function events() {
+  const i = D.info, a = FIX.filter(x => !(x.date === i.starts && /수련회/.test(x.title))).map(x => ({ day: x.date, fix: 1, id: x.id, title: x.title, body: x.note || '' }));
+  if (i.starts) a.push({ day: i.starts, to: i.ends || i.starts, fix: 1, camp: 1, title: i.title, body: dayText(i.starts) + (i.ends && i.ends !== i.starts ? ' ~ ' + dayText(i.ends) : '') });
+  return a.concat(D.posts.filter(p => p.day && p.kind === 'plan').map(p => ({ day: p.day, time: p.time, p }))).sort((x, y) => x.day.localeCompare(y.day) || !!y.fix - !!x.fix || (x.time || '').localeCompare(y.time || ''));
+}
+const hits = (e, d) => e.day <= d && d <= (e.to || e.day);
+function viewCal() {
+  const ev = events(), t = today(); if (!MON) MON = ((ev.find(e => (e.to || e.day) >= t) || {}).day || t).slice(0, 7);
+  const [y, m] = MON.split('-').map(Number), move = n => { const d = new Date(y, m - 1 + n, 1); MON = iso(d).slice(0, 7); SEL = null; draw(); };
+  const g = el('div', 'c-g', ...[...'일월화수목금토'].map(x => el('span', '', x))), first = new Date(y, m - 1, 1).getDay(), last = new Date(y, m, 0).getDate();
+  for (let i = 0; i < first; i++) g.append(el('span'));
+  for (let n = 1; n <= last; n++) {
+    const d = MON + '-' + pad(n), a = ev.filter(e => hits(e, d)), k = [...new Set(a.map(e => e.fix ? 'fix' : e.p.kind))];
+    const b = btn('c-d' + ((first + n - 1) % 7 ? '' : ' sun') + (d === t ? ' today' : '') + (d === SEL ? ' sel' : '') + (a.some(e => e.camp) ? ' camp' : ''), String(n), () => { SEL = SEL === d ? null : d; draw(); }, dayText(d) + (a.length ? ' 일정 ' + a.length + '개' : ''));
+    b.append(el('div', 'c-m', ...k.map(x => el('i', x)))); g.append(b);
+  }
+  const list = ev.filter(e => SEL ? hits(e, SEL) : (e.day.slice(0, 7) <= MON && MON <= (e.to || e.day).slice(0, 7))), key = (c, n) => el('span', '', el('div', 'c-m', el('i', c)), n);
+  return [el('div', 'c-hd', btn('', '‹', () => move(-1), '이전 달'), el('b', '', y + '년 ' + m + '월'), btn('', '›', () => move(1), '다음 달')), g, el('div', 'c-k', key('fix', '확정된 일정'), key('plan', '준비 일정')),
+    FIXBAD ? el('p', 'w-msg bad', '고등부 일정표를 불러오지 못해 확정된 일정이 빠져 있어요. 새로고침해 주세요.') : null,
+    heading(SEL ? dayText(SEL) : m + '월 일정', { day: SEL || '' }),
+    ...(list.length ? list.map(e => e.p ? plan(e.p) : fixed(e)) : [none(SEL ? '이 날은 일정이 없어요.' : '이 달은 일정이 없어요.', '일정이 없어요. "추가"를 눌러 넣어 주세요.')])];
+}
+function fixed(e) { return el('article', 'w-it', el('div', 'w-top', el('div', '', el('span', 'meta', e.camp ? '' : dayText(e.day)), el('h3', '', e.title), e.body ? el('p', 'body', e.body) : null), el('span', 'r-tag r-tag-ok', '확정'), D.can ? btn('w-ed', '고치기', () => e.camp ? $('info-ed').click() : edit({ kind: 'fix', id: e.id, title: e.title, day: e.day, body: e.body }), e.title + ' 고치기') : null)); }
+
+/* ---------- 게시판, Q&A ---------- */
+function viewNews() {
+  const a = D.posts.filter(p => p.kind !== 'plan').sort((x, y) => y.id - x.id), w = D.can ? btn('r-btn r-btn-accent r-btn-block w-new', '글쓰기', () => edit({ kind: 'notice' })) : null;
+  return [w, ...(a.length ? a.map(row) : [none('아직 올라온 글이 없어요.', '공지, 준비물, 조 편성처럼 알릴 것을 올려 주세요. 사진과 파일, 구글 문서 링크도 붙일 수 있어요.')])];
+}
+function viewQa() {
+  const q = D.comments.filter(c => !c.post && !c.parent).reverse(), ask = thread('q0', '궁금한 것을 적어 주세요'); ask.style.marginBottom = '8px';
+  const post = ask.querySelector('.r-btn'), t = ask.querySelector('textarea'), m = ask.querySelector('.w-msg'); post.textContent = '질문하기';
+  post.onclick = async () => { const v = t.value.trim(); if (!v) { t.focus(); return; } post.disabled = true; try { await A.rpc('hs_retreat_comment', { post: null, parent: null, body: v }); DRAFT.q0 = ''; await load(); } catch (e) { console.warn(e); post.disabled = false; say(m, '올리지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.', 1); } };
+  return [el('h2', 'w-h', '수련회 관련 궁금해요'), ask, q.length ? null : el('p', 'w-no', '아직 질문이 없어요.'),
+    ...q.map(c => { const b = el('article', 'w-it', comment(c), ...talk('q' + c.id, '답이나 의견').filter(Boolean)); b.id = 'q' + c.id; return b; })];
+}
+
+/* ---------- 그리기 ---------- */
+function draw() {
+  const i = D.info, set = (id, v, no) => { $(id).textContent = v || no; $(id).className = v ? '' : 'no'; }, left = i.starts ? diff(i.starts) : null;
+  $('title').textContent = i.title; $('dd').hidden = left == null || diff(i.ends || i.starts) < 0; $('dd').textContent = left > 0 ? 'D-' + left : left === 0 ? '오늘 시작' : '진행 중'; $('info-ed').hidden = $('theme-ed').hidden = !D.can;
+  set('v-day', i.starts && dayText(i.starts) + (i.ends && i.ends !== i.starts ? ' ~ ' + dayText(i.ends).replace(/^\d+월 /, x => i.ends.slice(5, 7) === i.starts.slice(5, 7) ? '' : x) : ''), '날짜 미정'); set('v-place', i.place, '장소 미정'); set('v-theme', i.theme && '주제: ' + i.theme, '주제 미정');
+  if (!$('pd').childNodes.length && D.pd.length) {
+    if (/^data:image\/webp;base64,/.test(D.photo || '')) {
+      const im = el('img'), em = el('em', '', HI[0]), hn = el('i'), b = btn('w-star', '', () => { n = (n + 1) % HI.length; em.textContent = HI[n]; b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); }, '덕현쌤 누르기'); let n = 0;
+      im.src = D.photo; im.alt = ''; hn.innerHTML = HORN; b.append(em, el('div', 'hop', el('div', 'in', im)), hn); $('pd').append(b);
+    } else $('pd').style.bottom = '40px';
+    $('pd').append(el('span', '', el('small', '', '전체 PD '), D.pd.join(', ')));
+  }
+  const w = D.can ? waiting() : []; $('wait').hidden = !w.length; $('wait').textContent = '답을 기다리는 댓글 ' + w.length + '개';
+  $('wait').onclick = () => { const [k, kind] = w[0]; OPEN.add(k); TAB = WHERE[kind] || 'news'; if (TAB === 'news') OPEN.add('b' + k.slice(1)); if (kind === 'plan') { const p = D.posts.find(x => 'p' + x.id === k); if (p.day) { MON = p.day.slice(0, 7); SEL = null; } } draw(); const x = $(k); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  $('tabs').replaceChildren(...TABS.map(([k, t]) => { const b = btn('', t, () => { TAB = k; say($('say'), ''); draw(); }); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === TAB); return b; }));
+  $('view').replaceChildren(...{ news: viewNews, qa: viewQa, cal: viewCal }[TAB]().filter(Boolean));
+}
+
+/* ---------- 쓰기 ---------- */
+const put = p => A.rpc('hs_retreat_put', { p: { id: p.id || null, kind: p.kind, title: p.title, body: p.body || '', day: p.day || '', time: p.time || '', files: p.files || [], done: !!p.done } });
+function drawFiles() { $('p-files').replaceChildren(...EDIT.files.map((f, i) => fileRow(f, () => { EDIT.files.splice(i, 1); drawFiles(); }))); }
+function edit(p) {
+  EDIT = { ...p, files: (p.files || []).slice() }; const k = p.kind, fix = k === 'fix'; $('post-h').textContent = k === 'plan' || fix ? (p.id ? '일정 고치기' : '일정 추가') : p.id ? '글 고치기' : '글쓰기';
+  for (const f of FIELDS) $('p-' + f).value = p[f] || '';
+  $('f-day').hidden = k !== 'plan' && !fix; $('f-time').hidden = k !== 'plan'; $('f-att').hidden = fix; $('p-note').hidden = !fix; $('p-body').maxLength = fix ? 200 : 5000;
+  drawFiles(); $('p-del').hidden = !p.id; say($('post-f'), ''); $('post-dg').showModal();
+}
+async function send(f, job) {
+  const bs = [...f.querySelectorAll('button')]; bs.forEach(b => { b.disabled = true; }); say(f, '저장하고 있어요.');
+  try { await job(); f.closest('dialog').close(); await load().catch(e => { console.warn(e); say($('say'), '저장했어요. 새로고침하면 보여요.'); }); } catch (e) { console.warn(e); say(f, why(e), 1); }
+  bs.forEach(b => { b.disabled = false; });
+}
+$('p-up').onchange = async () => {
+  const fs = [...$('p-up').files], mine = EDIT, f = $('post-f'), bad = [], bs = [...f.querySelectorAll('button')]; if (!fs.length) return; bs.forEach(b => { b.disabled = true; }); let n = 0;
+  for (const x of fs) { say(f, '올리고 있어요 (' + (++n) + '/' + fs.length + ')'); try { mine.files.push(await upload(x)); if (EDIT === mine) drawFiles(); } catch (e) { console.warn(e); bad.push(x.name + ': ' + why(e)); } }
+  $('p-up').value = ''; bs.forEach(b => { b.disabled = false; }); say(f, bad.length ? '올리지 못했어요. ' + bad.join(' / ') : '붙였어요. 저장을 눌러 주세요.', bad.length);
+};
+function linkForm(to) { LINKTO = to; $('k-url').value = ''; $('k-name').value = ''; $('k-kind').textContent = '구글 문서, 시트, 드라이브 폴더, 유튜브 주소를 붙여 넣으세요.'; say($('link-f'), ''); $('link-dg').showModal(); $('k-url').focus(); }
+const cleanUrl = v => { v = v.trim(); if (v && !/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v; return /^https?:\/\/[^\s/]+\.[^\s]+$/.test(v) ? v : ''; };
+$('k-url').oninput = () => { const u = cleanUrl($('k-url').value); if (u) $('k-kind').textContent = kindOf({ url: u })[1] + ' 주소예요.'; };
+$('p-link').onclick = () => linkForm(EDIT);
+$('link-f').onsubmit = e => {
+  e.preventDefault(); const f = $('link-f'), u = cleanUrl($('k-url').value); if (!u) { $('k-url').focus(); return say(f, '주소를 다시 확인해 주세요.', 1); }
+  const x = { url: u, name: $('k-name').value.trim() || kindOf({ url: u })[1] };
+  if (LINKTO) { LINKTO.files.push(x); drawFiles(); $('link-dg').close(); say($('post-f'), '붙였어요. 저장을 눌러 주세요.'); }
+};
+$('post-f').onsubmit = e => {
+  e.preventDefault(); const f = $('post-f'), v = {}; for (const k of FIELDS) v[k] = $('p-' + k).value.trim();
+  if (!v.title) { $('p-title').focus(); return say(f, '제목을 적어 주세요.', 1); }
+  if (/plan|fix/.test(EDIT.kind) && !v.day) { $('p-day').focus(); return say(f, '날짜를 골라 주세요.', 1); }
+  send(f, async () => {
+    if (EDIT.kind === 'fix') await sched(EDIT.id, { title: v.title, date: v.day, note: v.body || null }); else await put({ ...EDIT, ...v });
+    if (v.day) { MON = v.day.slice(0, 7); SEL = null; } else if (!EDIT.id) OPEN.clear();
+  });
+};
+async function sched(id, v) { const r = await A.client.from('schedule').update(v).eq('id', id).select('id'); if (r.error) throw r.error; if (!r.data.length) throw Object.assign(new Error('gone'), { code: 'P0002' }); FIXBAD = false; await fixedDays(); }
+$('p-del').onclick = () => {
+  const fix = EDIT.kind === 'fix'; if (!confirm(fix ? '고등부 일정표에서도 함께 지워져요. 지울까요?' : '지울까요? 붙인 자료와 댓글도 함께 안 보이게 돼요.')) return;
+  send($('post-f'), () => fix ? sched(EDIT.id, { active: false }) : A.rpc('hs_retreat_hide', { id: EDIT.id }));
+};
+$('info-ed').onclick = () => { const i = D.info; $('i-title').value = i.title; $('i-from').value = i.starts || ''; $('i-to').value = i.ends || ''; $('i-place').value = i.place; $('i-theme').value = i.theme; say($('info-f'), ''); $('info-dg').showModal(); };
+$('theme-ed').onclick = () => { $('info-ed').click(); $('i-theme').focus(); };
+$('info-f').onsubmit = e => {
+  e.preventDefault(); const f = $('info-f'), t = $('i-title').value.trim(), a = $('i-from').value, b = $('i-to').value;
+  if (!t) { $('i-title').focus(); return say(f, '이름을 적어 주세요.', 1); }
+  if (b && (!a || b < a)) { $('i-to').focus(); return say(f, '끝나는 날이 시작하는 날보다 빨라요.', 1); }
+  send(f, () => A.rpc('hs_retreat_save', { title: t, starts: a || null, ends: b || null, place: $('i-place').value.trim(), theme: $('i-theme').value.trim() }));
+};
+document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
+async function load() { D = await A.rpc('hs_retreat'); await sign(); draw(); }
+async function fixedDays() {
+  try { const r = await A.client.from('schedule').select('id,date,title,note').eq('active', true).gte('date', '2026-12-01').order('date'); if (r.error) throw r.error; FIX = r.data.filter(x => /수련회/.test(x.title + (x.note || ''))); } catch (e) { console.warn(e); FIXBAD = true; }
+}
+async function start() {
+  $('retry').hidden = true; $('load').hidden = false; $('load').textContent = '불러오고 있어요.'; FIXBAD = false;
+  try { await fixedDays(); await load(); $('load').hidden = true; $('page').hidden = false; } catch (e) { console.warn(e); $('load').textContent = '불러오지 못했어요. 인터넷을 확인해 주세요.'; $('retry').hidden = false; }
+}
+$('retry').onclick = start; RunnersGate.ready.then(start);
+</script>
+</body>
+</html>

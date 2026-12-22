@@ -71,7 +71,7 @@
     { label: '운영', items: [
       ['council.html', '국장단 포털', 'flag'],
       ['meeting-2027.html', '2027 교사총회', 'cal'],
-      ['retreat.html', '수련회', 'flag'],
+      ['retreat.html', '수련회 자료', 'flag'],
       ['menu.html', '메뉴신청', 'cup'],
       ['2027-1/lineup-studio.html', '2027 1학기 라인업', 'puzzle'],
       ['lineup-studio.html', '2026 라인업 기록', 'puzzle'],
@@ -86,6 +86,20 @@
       ['assignments.html', '공개용 편성표', 'table']
     ] }
   ];
+  /* 특별 메뉴: 전체 메뉴 맨 위에 크게. 행사가 끝나면 이 줄을 바꾸거나 null로 */
+  var CAMP = { file: 'winter27.html', title: '27 겨울수련회', from: '2027-01-29', to: '2027-01-31' };
+  function campCard() {
+    if (!CAMP) return '';
+    try { // 덕현쌤이 날짜를 고치면 Home이 받아 둔 배너 날짜를 따라간다
+      JSON.parse(localStorage.getItem('nsdhs-hs-banner') || '[]').forEach(function (b) { if (b.link === CAMP.file && /^\d{4}-\d\d-\d\d$/.test(b.starts)) { CAMP.from = b.starts; CAMP.to = /^\d{4}-\d\d-\d\d$/.test(b.ends) ? b.ends : b.starts; } });
+    } catch (e) {}
+    var day = function (s) { var x = new Date(s + 'T00:00:00Z'), w = x.getUTCDay(); return (x.getUTCMonth() + 1) + '/' + x.getUTCDate() + '(' + (w ? '일월화수목금토'[w] : '주일') + ')'; }, sub = day(CAMP.from) + (CAMP.to === CAMP.from ? '' : ' ~ ' + day(CAMP.to));
+    var n = new Date(), t = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()), d = Math.round((Date.parse(CAMP.from) - t) / 86400000), now = t <= Date.parse(CAMP.to);
+    return '<a href="' + BASE + CAMP.file + '"' + (on(CAMP.file) ? ' aria-current="page"' : '') + ' style="display:flex;align-items:center;gap:14px;margin:6px 0 4px;padding:14px 16px;border-radius:16px;background:#1F72A3;color:#fff;text-decoration:none">' +
+      (RUN ? '<span style="flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:#fff">' + RunIcons.svg('tent', 32) + '</span>' : '') +
+      '<span style="flex:1;min-width:0"><b style="display:block;font-size:17px;letter-spacing:-.03em">' + CAMP.title + '</b><span style="display:block;margin-top:2px;font-size:13px;line-height:1.45;opacity:.9">' + sub + '</span></span>' +
+      (now ? '<b style="flex:none;font-size:15px">' + (d > 0 ? 'D-' + d : '진행 중') + '</b>' : '') + '</a>';
+  }
   var ADMIN = ['admin.html', '관리자', 'key'];
 
   /* ---- 새 테마(<html data-theme="run">)일 때만 쓰는 모양 ---- */
@@ -171,7 +185,7 @@
         '<div class="r-sheet-grip"></div>' +
         '<div class="r-sheet-head"><b>전체 메뉴</b>' + (u ? '<span class="r-sheet-who">' + esc(u.name) + (isPastor() ? ' 목사님' : ' 선생님') + '</span>' : '') +
           '<button type="button" class="r-sheet-close" data-r-close aria-label="닫기">' + ic('close', 18) + '</button></div>' +
-        groups +
+        campCard() + groups +
         ((u || !STANDALONE) ? '<div class="r-sheet-foot r-sheet-foot-wrap">' +
           (STANDALONE ? '' : '<a class="r-btn r-btn-soft r-btn-block" href="' + BASE + 'install.html">' + ic('phone', 18) + '홈 화면에 앱 추가</a>') +
           (u && state.push === 'ios' ? '<a class="r-btn r-btn-soft r-btn-block" href="' + BASE + 'install.html">' + ic('bell', 18) + PUSH_LABEL.ios + '</a>' : '') +

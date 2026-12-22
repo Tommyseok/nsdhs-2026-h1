@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko" data-theme="run" data-page="event">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="내수동 경주자 2026">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Runners 2026 · 행사 안내</title>
+<meta name="theme-color" content="#EFF5F8">
+<link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=3">
+<style>
+  [hidden] { display: none !important; }
+  .e { max-width: 640px; margin: 0 auto; }
+  .e-hero { position: relative; min-height: 156px; padding: 22px 150px 24px 0; box-sizing: border-box; background: var(--run-sky, #EFF5F8); box-shadow: 0 0 0 100vmax var(--run-sky, #EFF5F8); clip-path: inset(0 -100vmax); }
+  .e-hero h1 { margin: 0; font-size: 25px; line-height: 1.32; letter-spacing: -.045em; word-break: keep-all; } .e-hero p { margin: 8px 0 0; font-size: 16px; font-weight: 700; line-height: 1.5; color: var(--r-accent); word-break: keep-all; }
+  .e-pic { position: absolute; right: 0; bottom: 0; display: flex; align-items: flex-end; } .e-pic img { height: 128px; width: auto; display: block; } .e-pic img + img { margin-left: -8px; } .e-pic.w { bottom: 14px; } .e-pic.w img { height: 100px; } .e-pic.w img + img { margin-left: -18px; }
+  .e-body { margin: 26px 0 0; font-size: 17px; line-height: 1.8; white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; } .e-body.no { color: var(--r-muted); }
+  .e-act { margin: 22px 0 0; } .e textarea { min-height: 260px; margin-top: 24px; font-size: 16px; line-height: 1.7; resize: vertical; } .e-row { display: flex; gap: 8px; margin-top: 10px; } .e-row .r-btn { flex: 1; }
+  .e-msg { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--r-muted); } .e-msg.bad { color: var(--r-danger-ink, #A33A2A); } .e-login { display: inline-flex; align-items: center; min-height: 44px; margin-top: 18px; font-size: 14px; color: var(--r-muted); }
+</style>
+</head>
+<body class="r-body">
+<div data-r-nav></div>
+<main class="r-wrap"><div class="e">
+  <p class="e-msg" id="load" role="status">불러오고 있어요.</p>
+  <button class="r-btn r-btn-soft" id="retry" type="button" hidden>다시 불러오기</button>
+  <article id="page" hidden>
+    <header class="e-hero"><h1 id="title"></h1><p id="when"></p><div class="e-pic" id="pic" aria-hidden="true"></div></header>
+    <div id="read"><p class="e-body" id="body"></p><div class="e-act" id="act" hidden><button class="r-btn r-btn-soft" id="ed" type="button">글 쓰기</button></div><a class="e-login" id="login" hidden>목사님은 로그인하면 여기에 글을 쓸 수 있어요</a></div>
+    <form id="form" hidden><textarea class="r-textarea" id="text" maxlength="5000" aria-label="내용"></textarea><p class="e-msg">Home에 들어오는 선생님 모두에게 보여요.</p>
+      <div class="e-row"><button class="r-btn r-btn-accent" type="submit">저장</button><button class="r-btn r-btn-soft" id="no" type="button">취소</button></div></form>
+    <p class="e-msg" id="say" role="status"></p>
+  </article>
+</div></main>
+<script src="assets/vendor/supabase-js-2.121.0.js"></script>
+<script src="assets/runners-auth.js?v=1"></script>
+<script src="assets/runners-banner.js?v=1"></script>
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=10"></script>
+<script>
+/* Home 배너를 눌러 여는 행사 안내. 날짜와 그림은 배너에서 가져오고, 글은 목사님과 총무가 쓴다. 권한은 저장소(hs_event_save)가 다시 확인한다 */
+const $ = id => document.getElementById(id), ID = (/^[a-z0-9-]{1,40}$/.exec(new URLSearchParams(location.search).get('id') || '') || [''])[0];
+let E = null;
+const say = (t, bad) => { $('say').textContent = t; $('say').className = 'e-msg' + (bad ? ' bad' : ''); };
+function draw() {
+  const b = E.banner || {}; document.title = 'Runners · ' + E.title; $('title').textContent = E.title; $('when').textContent = RunnersBanner.when(b); $('when').hidden = !b.starts;
+  const p = RunnersBanner.PICS[b.pic] || RunnersBanner.PICS.wave; $('pic').className = 'e-pic' + (b.pic === 'run' ? ' w' : ''); $('pic').replaceChildren(...p[1].map(x => { const i = document.createElement('img'); i.src = 'assets/run/' + x + '.webp'; i.alt = ''; return i; }));
+  $('body').textContent = E.body || E.empty; $('body').className = 'e-body' + (E.body ? '' : ' no'); $('act').hidden = !E.can; $('ed').textContent = E.body ? '고치기' : '글 쓰기';
+}
+async function start() {
+  $('retry').hidden = true; $('load').hidden = false; $('load').textContent = '불러오고 있어요.';
+  try {
+    E = ID ? await RunnersAuth.rpc('hs_event', { id: ID }) : null; if (!E) { $('load').textContent = '없는 안내예요. Home에서 다시 눌러 주세요.'; return; }
+    draw(); $('load').hidden = true; $('page').hidden = false; $('login').href = 'login.html?next=' + encodeURIComponent('event.html?id=' + ID); $('login').hidden = !!E.body || !!(await RunnersAuth.session());
+  } catch (e) { console.warn(e); $('load').textContent = '불러오지 못했어요. 인터넷을 확인해 주세요.'; $('retry').hidden = false; }
+}
+const mode = on => { $('form').hidden = !on; $('read').hidden = on; say(''); };
+$('ed').onclick = () => { $('text').value = E.body; mode(true); $('text').focus(); };
+$('no').onclick = () => { if ($('text').value.trim() === E.body || confirm('쓰던 글을 버릴까요?')) mode(false); };
+$('form').onsubmit = async e => {
+  e.preventDefault(); const v = $('text').value.trim(), bs = $('form').querySelectorAll('button'); bs.forEach(b => { b.disabled = true; }); say('저장하고 있어요.');
+  try { await RunnersAuth.rpc('hs_event_save', { id: ID, body: v }); E.body = v; draw(); mode(false); say('저장했어요.'); }
+  catch (x) { console.warn(x); say(x.code === '42501' ? '목사님과 총무만 쓸 수 있어요. 다시 로그인해 주세요.' : '저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.', 1); }
+  bs.forEach(b => { b.disabled = false; });
+};
+$('retry').onclick = start; start();
+</script>
+</body>
+</html>
