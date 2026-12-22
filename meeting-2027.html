@@ -251,6 +251,7 @@ details summary{cursor:pointer;font-weight:700;font-size:17px;padding:8px 0}
 .bby{display:block;font-size:12px;color:var(--sub);margin-top:2px}
 html.ro .grip,html.ro .csave,html.ro #reset,html.ro .wadd,html.ro .wchip button,html.ro .wpick{display:none}
 html.ro .due{display:none}
+html.mlock .res .rrow{display:none}
 html.nowd .wadd,html.nowd .wchip button,html.nowd .wpick,html.nowd .dlock .due,html.nowd .grip,html.nowd #reset{display:none}
 html.nowd .gl li{grid-template-columns:3.4em minmax(0,1fr) auto}
 html.nowd .gl .nt{grid-column:2/-1}
@@ -376,7 +377,7 @@ footer{color:var(--sub);font-size:13.5px;border-top:1px solid var(--line)}
 </div>
 <a href="dashboard.html" id="homebar">← Home</a>
 <script>
-/* 선생님 로그인(접근 코드 + 이름)이 있어야 보인다. 결정 내용은 로그인한 선생님 모두, 기한은 총무 + 담당 선생님, 분류 · 담당은 총무만. */
+/* 회의 자료는 접근 코드 + 이름으로 연다. 결정 메모는 카카오로 로그인한 선생님만 보고 쓴다. */
 window.NSD_PIN_OK=function(){
   const PRIVATE_KEY = 'runners2026@jesus';
   try{return localStorage.getItem('access_pin')===PRIVATE_KEY&&!!localStorage.getItem('mock_teacher');}catch(e){return false;}
@@ -1190,6 +1191,8 @@ if(!window.NSD_PIN_OK()){document.documentElement.classList.add('locked');}
   근거: 목사님 면담 전달 글, 교육국·홍보국·예배국 정리 글, 총무국 의견(12/13, 재정·학부모 포함). 아젠다 분류는 회의용 샘플. 인원: 2026 4학기 반 편성, 고등부 교사 명단, 중등부 2026 하반기 반 편성. 2027 인원은 진급·졸업만 반영한 추정.
 </div></footer>
 
+<script src="assets/vendor/supabase-js-2.121.0.js"></script>
+<script src="assets/runners-auth.js?v=1"></script>
 <script>
 {
 const S={G:['총무국','var(--G)'],E:['교육국','var(--E)'],P:['홍보국','var(--P)'],W:['예배국','var(--W)'],M:['목사님','var(--M)'],R:['PD','var(--R)']};
@@ -1666,22 +1669,14 @@ document.getElementById('copy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(txt);msg.textContent='복사했습니다. 카톡 등에 붙여 넣으세요.';}
   catch(e){msg.textContent='복사가 막혔습니다. 이 화면을 캡처해 주세요.';}
 });
-/* 공유 저장 — 지금은 Apps Script(구글 시트). Supabase가 다시 열리면 Store 두 함수만 바꾸면 됩니다.
-   로그인한 선생님은 누구나 입력할 수 있고, 바꾼 항목만 보내므로 여러 사람이 동시에 써도 서로 덮어쓰지 않습니다.
-   항목마다 마지막으로 입력한 사람과 시간이 남습니다(시트 '기록' 탭에는 전체 내역). */
-const SHARE_URL='https://script.google.com/macros/s/AKfycbxAjKbtkISOxY7X8vboasIlj_PcfD2z3kYI1a7S9zAax7reZWYelhRDs20t6ER4xoysQQ/exec';           /* Apps Script 웹 앱 /exec 주소. 비어 있으면 각자 기기에만 저장 */
-const LOGIN_URL='dashboard.html?next=meeting-2027.html';   /* 사이트 로그인 화면. 로그인 후 이 페이지로 돌아옴 */
-const OWNER='석준원';   /* 분류 · 담당은 이 사람만. 기한은 이 사람 + 담당 선생님. 결정 내용은 로그인한 선생님 모두 */
-const Store={
-  on:!!SHARE_URL,
-  async load(){const r=await fetch(SHARE_URL,{cache:'no-store'});const j=await r.json();if(!j.ok)throw new Error(j.error||'load');return j.state||{};},
-  async patch(patch,by,pin){const r=await fetch(SHARE_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({patch,by,pin})});const j=await r.json();if(!j.ok)throw new Error(j.error||'save');return j.state;}
-};
-const me=(()=>{try{return localStorage.getItem('mock_teacher')||''}catch(e){return ''}})()||window.NSD_TEST_ME||'';
-const myPin=()=>{try{return localStorage.getItem('access_pin')||''}catch(e){return ''}};
-/* 사이트에서는 로그인해야 이 페이지가 보이므로, 보이는 사람은 곧 입력할 수 있는 사람 */
-const canEdit=()=>{if(!me)return false;try{return typeof window.NSD_PIN_OK==='function'?!!window.NSD_PIN_OK():true}catch(e){return false}};
-const canWhoDue=()=>canEdit()&&me===OWNER;
+/* 공유 저장. 저장소가 카카오 로그인을 확인하고, 누가 무엇을 고칠 수 있는지도 저장소가 정한다.
+   바꾼 항목만 보내므로 여러 사람이 동시에 써도 서로 덮어쓰지 않는다 */
+const LOGIN_URL='login.html?next=meeting-2027.html';
+const OWNER='석준원';   /* 입력자 표시에서 '총무 지정'으로 보일 이름 */
+const Store={on:true,load:()=>RunnersAuth.rpc('hs_meeting'),patch:p=>RunnersAuth.rpc('hs_meeting_save',{patch:p})};
+let me='',boss=false;   /* 카카오 로그인으로 확인한 이름과 총무 여부 */
+const canEdit=()=>!!me;
+const canWhoDue=()=>boss;
 /* 기한: 총무 + 그 안건 담당으로 이름이 지정된 선생님('교사 전체'면 모두) */
 const canDue=k=>canWhoDue()||(canEdit()&&((who[k]||[]).includes(me)||(who[k]||[]).includes('교사 전체')));
 function permDue(){if(!Store.on)return;const wd=document.documentElement.classList.contains('nowd');
@@ -1690,16 +1685,16 @@ let lastAt='',lastBy='',sstate='load',saving=0;
 const shareEl=document.getElementById('share');
 function setRO(on){document.documentElement.classList.toggle('ro',on);
   document.querySelectorAll('.csel').forEach(el=>el.disabled=on);
-  document.querySelectorAll('.note').forEach(el=>{el.readOnly=on;el.placeholder=on?'아직 결정 없음':'무엇을 어떻게 하기로 했는지';});
+  document.querySelectorAll('.note').forEach(el=>{el.readOnly=on;el.placeholder=!on?'무엇을 어떻게 하기로 했는지':sstate==='login'?'카카오로 로그인하면 보입니다':'';});
   document.querySelectorAll('.due').forEach(el=>el.disabled=on);document.querySelectorAll('.wpick').forEach(el=>el.hidden=true);
   if(on){sel=null;pend={};drawBoard();}
   const wd=!on&&Store.on&&!canWhoDue();document.documentElement.classList.toggle('nowd',wd);if(wd){document.querySelectorAll('.csel').forEach(el=>el.disabled=true);sel=null;pend={};drawBoard();}
   permDue();}
 function drawShare(){if(!Store.on){shareEl.innerHTML='';return;}
   const last=lastAt?` · 마지막 입력 ${hm(lastAt)}${lastBy?' ('+esc(lastBy)+')':''}`:'';
-  const info=sstate==='load'?'불러오는 중…':sstate==='err'?'<span class="dot off"></span>연결이 안 됩니다. 잠시 뒤 다시 시도합니다.':
-    canEdit()?`<span class="dot"></span><b>${esc(me)}</b> 선생님으로 입력 중 · 저장하면 모든 선생님 화면에 반영됩니다${last}`:`<span class="dot"></span>보기 전용 · 로그인하면 입력할 수 있습니다${last}`;
-  shareEl.innerHTML=`<span class="st">${info}${saving?' · 저장 중…':''}</span>${canEdit()?'':`<a class="pri" href="${LOGIN_URL}">로그인</a>`}`;}
+  const info=sstate==='load'?'불러오는 중…':sstate==='login'?'결정 내용은 카카오로 로그인하고 승인받은 선생님만 볼 수 있습니다.':sstate==='err'?'<span class="dot off"></span>연결이 안 됩니다. 잠시 뒤 다시 시도합니다.':
+    canEdit()?`<span class="dot"></span><b>${esc(me)}</b> 선생님으로 입력 중 · 저장하면 모든 선생님 화면에 반영됩니다${last}`:'';
+  shareEl.innerHTML=`<span class="st">${info}${saving?' · 저장 중…':''}</span>${sstate==='login'?`<a class="pri" href="${LOGIN_URL}">카카오로 로그인</a>`:''}`;}
 function applyRemote(st){lastAt=st.at||'';lastBy=st.by||'';meta=st.meta||{};
   const keep=k=>dirty.has(k.slice(0,2));   /* 아직 저장 안 한 카드는 건드리지 않음 */
   const nc={},nn={},nw={},nd={};
@@ -1709,19 +1704,23 @@ function applyRemote(st){lastAt=st.at||'';lastBy=st.by||'';meta=st.meta||{};
   cur=nc;notes=nn;who=nw;due=nd;
   ALL.forEach(({k})=>{drawBy(k);if(keep(k))return;syncSel(k);const t=document.getElementById('n-'+k);if(t&&document.activeElement!==t)t.value=notes[k]||'';fillRes(k);});
   permDue();if(!drag)drawBoard();}
-async function pull(){if(!Store.on||saving||drag)return;try{const st=await Store.load();sstate='ok';if((st.at||'')!==lastAt)applyRemote(st);}catch(e){sstate='err';}drawShare();}
+/* 로그인을 확인한다. 로그인 전에는 이 기기에 남은 메모도 보이지 않게 비운다 */
+async function who_(){if(me)return true;const s=await RunnersAuth.client.auth.getSession();if(s.error&&s.error.name==='AuthRetryableFetchError')throw s.error;
+  const m=s.data.session?await RunnersAuth.me():null;
+  if(!m||!m.linked){if(sstate!=='login'){sstate='login';applyRemote({});setRO(true);document.documentElement.classList.add('mlock');}return false;}
+  me=m.name;boss=!!m.invite;sstate='ok';document.documentElement.classList.remove('mlock');setRO(false);return true;}
+async function pull(){if(saving||drag)return;try{if(!await who_()){drawShare();return;}const st=await Store.load();sstate='ok';if((st.at||'')!==lastAt)applyRemote(st);}catch(e){sstate='err';}drawShare();}
 async function sendPatch(patch,cardId){if(!Store.on||!Object.keys(patch).length)return;
   const dy=cardId&&document.getElementById('dy-'+cardId);
-  if(!canEdit()){msg.textContent='이 기기에만 저장했습니다. 로그인하면 모든 선생님 화면에 반영됩니다.';if(dy)dy.textContent='이 기기에만 저장했습니다.';return;}
+  if(!canEdit()){msg.textContent='카카오로 로그인해야 저장됩니다.';if(dy)dy.textContent='저장하지 못했습니다.';return;}
   if(!canWhoDue())Object.entries(patch).forEach(([k,p])=>{delete p.who;delete p.cat;if(!canDue(k))delete p.due;});
   saving++;drawShare();
-  try{const st=await Store.patch(patch,me,myPin());sstate='ok';applyRemote(st);
+  try{const st=await Store.patch(patch);sstate='ok';applyRemote(st);
     msg.textContent='저장했습니다. 모든 선생님 화면에 반영됩니다.';if(dy)dy.textContent='저장했습니다. 모든 선생님 화면에 반영됩니다.';}
-  catch(e){const m=String(e.message);
-    const t=m==='bad_key'?'접근 코드가 맞지 않아 저장하지 못했습니다. 다시 로그인해 주세요.':m==='bad_name'?'선생님 명단에 없는 이름이라 저장하지 못했습니다. 총무에게 알려 주세요.':'저장하지 못했습니다. 연결을 확인한 뒤 다시 저장해 주세요.';
+  catch(e){const t=e.code==='42501'?'로그인이 풀려 저장하지 못했습니다. 다시 로그인해 주세요.':'저장하지 못했습니다. 연결을 확인한 뒤 다시 저장해 주세요.';
     msg.textContent=t;if(dy)dy.textContent=t;if(cardId)setDirty(cardId,true);}
   saving--;drawShare();}
-if(Store.on){setRO(!canEdit());drawShare();pull();setInterval(()=>{if(document.visibilityState==='visible')pull();},20000);
+applyRemote({});setRO(true);drawShare();{pull();setInterval(()=>{if(document.visibilityState==='visible')pull();},20000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull();});}
 drawBoard();
 }
