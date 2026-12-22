@@ -48,7 +48,7 @@
   .b-pic { display: grid; gap: 8px; margin-top: 12px; } .b-pic img { display: block; width: 100%; max-height: 620px; object-fit: contain; border-radius: 14px; background: var(--r-sunken); } .b-foot { display: flex; align-items: center; justify-content: space-between; }
   .w-files { display: grid; gap: 6px; margin-top: 10px; } .w-f { display: flex; align-items: center; gap: 11px; min-height: 48px; padding: 7px 12px; box-sizing: border-box; border-radius: 12px; background: var(--r-sunken); color: inherit; text-decoration: none; font-size: 14.5px; font-weight: 600; line-height: 1.4; } .w-f span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .w-f i { flex: none; min-width: 44px; padding: 4px 6px; box-sizing: border-box; border-radius: 7px; background: #fff; color: var(--r-accent); font-size: 11.5px; font-weight: 700; font-style: normal; text-align: center; } .w-f button { flex: none; min-width: 44px; min-height: 40px; margin: -4px -8px -4px 0; border: 0; background: none; color: var(--r-muted); font: inherit; font-size: 13px; cursor: pointer; }
   .w-cb { display: inline-flex; align-items: center; min-height: 44px; margin: 4px 0 -8px; padding: 0; border: 0; background: none; color: var(--r-muted); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; } .w-cb.has { color: var(--r-accent); }
-  .w-th { margin-top: 10px; padding: 4px 14px 14px; border-radius: 14px; background: var(--run-sky, #EFF5F8); } .w-c { padding: 11px 0 0; font-size: 14.5px; line-height: 1.6; } .w-c b { font-size: 13.5px; } .w-c b em { margin-left: 5px; padding: 2px 6px; border-radius: 6px; background: var(--r-accent); color: #fff; font-size: 11px; font-style: normal; } .w-c small { margin-left: 6px; font-size: 12px; color: var(--r-muted); } .w-c p { margin: 2px 0 0; white-space: pre-line; overflow-wrap: anywhere; } .w-c button { min-height: 36px; margin-left: 2px; padding: 0 6px; border: 0; background: none; color: var(--r-muted); font: inherit; font-size: 12px; cursor: pointer; }
+  .w-th { margin-top: 10px; padding: 4px 14px 14px; border-radius: 14px; background: var(--run-sky, #EFF5F8); } .w-c { padding: 11px 0 0; font-size: 14.5px; line-height: 1.6; } .w-c b { font-size: 13.5px; } .w-c b em { margin-left: 5px; padding: 2px 6px; border-radius: 6px; background: var(--r-accent); color: #fff; font-size: 11px; font-style: normal; } .w-c small { margin-left: 6px; font-size: 12px; color: var(--r-muted); } .w-c p { margin: 2px 0 0; white-space: pre-line; overflow-wrap: anywhere; } .w-c > div:first-child button { min-height: 36px; margin-left: 2px; padding: 0 6px; border: 0; background: none; color: var(--r-muted); font: inherit; font-size: 12px; cursor: pointer; }
   .w-say { display: flex; gap: 8px; align-items: flex-end; margin-top: 12px; } .w-say textarea { flex: 1; min-width: 0; min-height: 48px; padding: 11px 12px; box-sizing: border-box; border: 1px solid var(--r-line); border-radius: 12px; background: #fff; font: inherit; font-size: 16px; line-height: 1.5; resize: none; field-sizing: content; max-height: 200px; } .w-say .r-btn { flex: none; min-height: 48px; }
   .c-hd { display: flex; align-items: center; justify-content: space-between; } .c-hd b { font-size: 18px; } .c-hd button { width: 48px; height: 48px; border: 0; background: none; color: var(--r-accent); font-size: 26px; cursor: pointer; }
   .c-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; } .c-g > span { padding: 6px 0; font-size: 12.5px; text-align: center; color: var(--r-muted); } .c-d { min-height: 54px; padding: 6px 2px 4px; border: 0; border-radius: 11px; background: none; color: inherit; font: inherit; font-size: 14.5px; font-weight: 600; text-align: center; cursor: pointer; overflow: hidden; } .c-d.out { visibility: hidden; } .c-d.sun { color: var(--run-coral, #C9432E); } .c-d.today { box-shadow: inset 0 0 0 1.5px var(--r-line); } .c-d.sel { box-shadow: inset 0 0 0 2px var(--r-ink); } .c-d.camp { background: var(--r-accent); color: #fff; }
@@ -116,7 +116,7 @@ const HORN = `<svg viewBox="0 0 120 104" fill="none" stroke="#17171A" stroke-wid
 </svg>`; // 확성기. 다른 일러스트처럼 가는 검은 선, 흰 바탕, 교복 파랑과 체크무늬, 크림색 선으로
 const HI = ['알려드립니다아~', '궁금하면 Q&A!', '수련회 같이 가요~'];
 const TABS = [['news', '덕현쌤이 알려드립니다아~'], ['qa', 'Q&A'], ['cal', '일정']], WHERE = { talk: 'qa', plan: 'cal' }; // 나머지 글은 모두 게시판에
-let D = null, FIX = [], FIXBAD = false, URLS = {}, TAB = 'news', MON = null, SEL = null, EDIT = null, LINKTO = null;
+let D = null, FIX = [], FIXBAD = false, URLS = {}, TAB = 'news', MON = null, SEL = null, EDIT = null, LINKTO = null, FIXC = null;
 const FIELDS = ['title', 'day', 'time', 'body'];
 const OPEN = new Set(), DRAFT = {}; // 펼친 댓글과 쓰다 만 글은 다시 그려도 남긴다
 const pad = n => String(n).padStart(2, '0'), iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), today = () => iso(new Date());
@@ -178,11 +178,18 @@ function thread(k, label) {
 }
 function comment(c) {
   const d = new Date(c.at), h = el('div', '', el('b', '', c.by, c.pd ? el('em', '', 'PD') : ''), el('small', '', (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes())));
+  if (c.mine) h.append(btn('', FIXC === c.id ? '취소' : '고치기', () => { FIXC = FIXC === c.id ? null : c.id; DRAFT['e' + c.id] = c.body; draw(); const t = document.querySelector('[data-fix]'); if (t) t.focus(); }, FIXC === c.id ? '고치기 취소' : '내 글 고치기'));
   if (c.mine || D.can) h.append(btn('', '지우기', async () => { if (!confirm('이 댓글을 지울까요?')) return; try { await A.rpc('hs_retreat_uncomment', { id: c.id }); await load(); } catch (e) { console.warn(e); alert('지우지 못했어요. 다시 눌러 주세요.'); } }, c.by + ' 댓글 지우기'));
-  return el('div', 'w-c', h, el('p', '', c.body));
+  if (FIXC !== c.id) return el('div', 'w-c', h, el('p', '', c.body));
+  const t = el('textarea'), k = 'e' + c.id, m = el('p', 'w-msg'); t.rows = 1; t.maxLength = 1000; t.dataset.fix = ''; t.setAttribute('aria-label', '고칠 내용'); t.value = DRAFT[k]; t.oninput = () => { DRAFT[k] = t.value; }; m.style.minHeight = 0;
+  const b = btn('r-btn r-btn-accent', '저장', async () => {
+    const v = t.value.trim(); if (!v) { t.focus(); return; } b.disabled = true;
+    try { await A.rpc('hs_retreat_recomment', { id: c.id, body: v }); FIXC = null; await load(); } catch (e) { console.warn(e); b.disabled = false; say(m, e.code === '42501' ? '고칠 수 없는 글이에요. 화면을 새로 열어 주세요.' : '고치지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.', 1); }
+  });
+  return el('div', 'w-c', h, el('div', 'w-say', t, b), m);
 }
 function talk(k, label) { // 댓글 단추와 펼친 자리
-  const n = commentsOf(k).length, on = OPEN.has(k), b = btn('w-cb' + (n ? ' has' : ''), on ? '댓글 접기' : n ? '댓글 ' + n : '댓글 달기', () => { on ? OPEN.delete(k) : OPEN.add(k); draw(); });
+  const n = commentsOf(k).length, on = OPEN.has(k), w = k[0] === 'q' ? '답' : '댓글', b = btn('w-cb' + (n ? ' has' : ''), on ? w + ' 접기' : n ? w + ' ' + n : w + ' 달기', () => { on ? OPEN.delete(k) : OPEN.add(k); draw(); });
   b.setAttribute('aria-expanded', on); return [b, on ? thread(k, label) : null];
 }
 /* 답을 기다리는 댓글: 마지막 말이 PD가 아닌 글과 질문 */
