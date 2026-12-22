@@ -17,78 +17,33 @@
 <style>
   /* 예배위원 전용 */
   .pg-desc { margin: 6px 0 0; font-size: 14px; color: var(--r-muted); line-height: 1.55; max-width: 640px; }
-  .lesson-list, .duty-list { position: relative; }
-  .pg-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
-  .empty { background: var(--r-card); border-radius: var(--r-radius); text-align: center; padding: 40px 20px; color: var(--r-muted); font-size: 14px; }
-
-  /* 상세 카드 */
-  .detail-card { background: var(--r-card); border-radius: var(--r-radius); padding: 20px; }
-  .detail-card.mine { background: var(--r-accent-soft); }
-  .detail-head { display: flex; align-items: center; gap: 12px; }
-  .detail-head .r-cal { width: 52px; height: 56px; }
-  .detail-head .r-cal b { font-size: 21px; }
-  .detail-card.mine .detail-head .r-cal { background: #fff; }
-  .detail-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
-  .detail-date { font-size: 13px; font-weight: 700; color: var(--r-muted); }
-  .detail-flags { display: flex; gap: 6px; flex-wrap: wrap; }
-  .detail-class { font-size: 30px; font-weight: 700; letter-spacing: -.04em; margin: 16px 0 14px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-  .detail-class small { font-size: 15px; font-weight: 700; color: var(--r-muted); letter-spacing: -.02em; }
-  .detail-card.mine .detail-class { color: var(--r-accent-ink); }
-
-  .duty-rows { display: flex; flex-direction: column; gap: 8px; }
-  .duty-row { display: flex; align-items: center; gap: 12px; padding: 13px 14px; background: var(--r-sunken); border-radius: var(--r-radius-sm); }
-  .detail-card.mine .duty-row, .detail-card.mine .duty-role-block { background: #fff; }
-  .duty-role { flex-shrink: 0; font-size: 13px; font-weight: 700; color: var(--r-muted); min-width: 64px; }
-  .duty-value { font-size: 15px; font-weight: 700; word-break: keep-all; }
-  .duty-value.none { color: var(--r-faint); font-weight: 600; }
-  .duty-role-block { padding: 14px; background: var(--r-sunken); border-radius: var(--r-radius-sm); }
-  .duty-role-block .duty-role { margin-bottom: 10px; font-size: 14.5px; color: var(--r-ink); }
-  .duty-pick-section-label { font-size: 12px; font-weight: 700; color: var(--r-muted); margin: 12px 0 6px; }
-  .duty-pick-section-label:first-of-type { margin-top: 0; }
-  .duty-pick-grid { display: flex; flex-wrap: wrap; gap: 6px; }
-  .duty-pick-chip { background: var(--r-card); color: var(--r-ink2); border: 0; box-shadow: inset 0 0 0 1px var(--r-line); border-radius: 99px; padding: 8px 13px; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
-  .duty-pick-chip:hover { box-shadow: inset 0 0 0 1.5px var(--r-accent); }
-  .duty-pick-chip.picked { background: var(--r-accent); color: #fff; font-weight: 700; box-shadow: none; }
-  .duty-pick-chip.picked::before { content: ""; display: inline-block; width: 4px; height: 8px; margin: 0 7px 2px 1px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); vertical-align: middle; }
-
-  .edit-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
-  .edit-actions .save-btn { min-width: 120px; }
-  .edit-btn { margin-top: 16px; }
-
-  /* 전체 일정 */
-  .list-toggle { width: 100%; }
-  .duty-list { margin-top: 10px; background: var(--r-card); border-radius: var(--r-radius); padding: 8px 14px 10px; flex-direction: column; max-height: 520px; overflow-y: auto; }
-  .duty-month { font-size: 12.5px; font-weight: 700; color: var(--r-muted); padding: 14px 6px 6px; }
-  .duty-month:first-child { padding-top: 8px; }
-  .duty-list-row { display: flex; flex-direction: column; padding: 8px 6px; border-radius: var(--r-radius-sm); cursor: pointer; transition: background .15s; }
-  .duty-list-row:hover { background: var(--r-sunken); }
-  .duty-list-row.selected { background: var(--r-accent-soft); }
-  .duty-list-row.selected .r-cal { background: #fff; }
-  .duty-list-row.selected .r-tag { background: #fff; }
-  .duty-list-row.mine .r-cal { background: var(--r-accent); color: #fff; }
-  .duty-list-row.mine .r-cal small { color: rgba(255,255,255,.85); }
-  .dr-top { display: flex; align-items: center; gap: 12px; }
-  .duty-list-row .r-cal { width: 42px; height: 44px; border-radius: 11px; }
-  .duty-list-row .r-cal b { font-size: 16px; }
-  .dr-class { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; }
-  .dr-flags { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
-  .dr-summary { margin: 8px 0 2px 54px; display: flex; flex-direction: column; gap: 3px; }
-  .dr-summary-line { display: flex; align-items: baseline; gap: 8px; font-size: 13px; }
-  .dr-summary-role { flex-shrink: 0; min-width: 52px; font-weight: 700; color: var(--r-muted); }
-  .dr-summary-names { color: var(--r-ink2); font-weight: 600; }
-  .dr-summary-empty { font-size: 12.5px; color: var(--r-faint); font-weight: 600; }
-
-  @media (min-width: 880px) {
-    .pg-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; }
-    .detail-card { padding: 28px; }
-    .detail-class { font-size: 36px; }
-    .pg-side { position: sticky; top: 72px; }
-    .duty-list { max-height: calc(100dvh - 160px); }
-  }
+  .w-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .w-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; width: 100%; min-width: 0; padding: 14px; border: 0; border-radius: 16px; background: var(--r-sunken); color: inherit; font: inherit; text-align: left; cursor: pointer; } .w-card.on { box-shadow: inset 0 0 0 2px var(--r-accent); }
+  .w-card .when { display: block; font-size: 13px; font-weight: 600; color: var(--r-muted); } .w-card .cls { display: block; margin: 4px 0 8px; font-size: 24px; font-weight: 700; letter-spacing: -.03em; line-height: 1.25; } .w-card.first { background: var(--r-accent); color: #fff; } .w-card.first .when, .w-card.first .who { color: rgba(255,255,255,.86); } .w-card.first.on { box-shadow: inset 0 0 0 2px var(--r-accent), inset 0 0 0 4px #fff; }
+  .w-card .who { display: block; margin-top: 8px; font-size: 13.5px; line-height: 1.55; color: var(--r-ink2); word-break: keep-all; }
+  .w-sec { margin-top: 26px; scroll-margin-top: 76px; } .w-sec > h2 { margin: 0 0 8px; font-size: 17px; display: flex; align-items: center; gap: 8px; } .w-sec > p { margin: 0 0 10px; font-size: 14px; line-height: 1.6; color: var(--r-muted); word-break: keep-all; }
+  .w-task { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 10px 0; border: 0; border-top: 1px solid var(--r-line); background: none; color: inherit; font: inherit; font-size: 15px; font-weight: 600; line-height: 1.45; text-align: left; word-break: keep-all; cursor: pointer; } .w-task::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 9px; background: var(--run-coral, #E4573D); } .w-task::after { content: "›"; margin-left: auto; color: var(--r-muted); font-size: 20px; }
+  .w-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 14px 0 18px; padding: 0; list-style: none; } .w-steps li { padding-top: 8px; border-top: 3px solid var(--r-line); font-size: 13px; font-weight: 600; color: var(--r-muted); } .w-steps li.done { border-color: var(--r-accent); color: var(--r-ink); } .w-steps small { display: block; font-size: 12px; font-weight: 400; }
+  .w-role { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--r-line); } .w-role > b { flex: none; width: 44px; font-size: 14px; color: var(--r-muted); } .w-role > span { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; } .w-role .none { font-weight: 400; color: var(--r-muted); font-size: 15px; }
+  .w-who { display: flex; align-items: center; min-height: 40px; } .w-who button { margin-left: auto; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--r-accent); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .duty-role-block { padding: 14px; margin-bottom: 8px; background: var(--r-sunken); border-radius: var(--r-radius-sm); } .duty-role-block h3 { margin: 0 0 10px; font-size: 15px; } .duty-role-block h3 small { font-size: 13px; font-weight: 500; color: var(--r-muted); }
+  .duty-pick-label { margin: 12px 0 6px; font-size: 12.5px; font-weight: 600; color: var(--r-muted); } .duty-pick-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .duty-pick-chip { min-height: 40px; padding: 8px 14px; border: 0; border-radius: 99px; background: var(--r-card); box-shadow: inset 0 0 0 1px var(--r-line); color: var(--r-ink2); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; } .duty-pick-chip.picked { background: var(--r-accent); box-shadow: none; color: #fff; }
+  .edit-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; } .w-note { margin: 10px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--r-muted); word-break: keep-all; }
+  .w-lead { margin-top: 26px; padding: 18px 16px; border-radius: 18px; background: var(--run-sky, #EFF5F8); } .w-lead h2 { margin: 0 0 4px; font-size: 16px; } .w-lead h2:not(:first-child) { margin-top: 24px; } .w-lead > p { margin: 0 0 12px; font-size: 14px; line-height: 1.6; color: var(--r-ink2); word-break: keep-all; } .w-lead .r-btn-soft, .w-lead .r-btn-ghost { background: var(--r-card); }
+  .w-lead .r-textarea { width: 100%; min-height: 170px; margin-top: 10px; box-sizing: border-box; background: var(--r-card); font-size: 16px; line-height: 1.6; } .lead-send { display: grid; gap: 8px; margin-top: 10px; }
+  .w-months { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px; } .w-months .duty-pick-chip { flex: none; }
+  .w-row { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 12px 0; border: 0; border-top: 1px solid var(--r-line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .w-row .d { font-size: 15px; font-weight: 700; } .w-row .c { font-size: 15.5px; font-weight: 700; } .w-row .c small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--r-muted); word-break: keep-all; } .w-row.past { opacity: .55; } .w-row.on .d, .w-row.on .c { color: var(--r-accent); }
+  .empty { padding: 36px 16px; text-align: center; font-size: 14px; color: var(--r-muted); }
+  @media (min-width: 880px) { #app-root .r-wrap { max-width: 760px; } }
 </style>
 <link rel="stylesheet" href="assets/run/pages.css?v=1">
+<script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
+(function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
+<style>html.r-in #gate-root { display: none !important; }</style>
 </head>
 <body class="r-body">
+<script>/* 카톡에서 부탁 링크를 열면 로그인해 둔 휴대폰 브라우저로 넘긴다 */ if (/KAKAOTALK/i.test(navigator.userAgent) && /[?&]id=/.test(location.search)) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);</script>
 
 <!-- 로그인 화면 -->
 <div id="gate-root">
@@ -96,7 +51,7 @@
     <div class="r-gate-card">
       <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
       <h1>예배위원</h1>
-      <p class="r-gate-sub">주차별 예배기도·헌금위원·안내위원 순서를 봅니다.</p>
+      <p class="r-gate-sub">이번 주와 다음 주 예배위원, 한 달 차례를 봅니다.</p>
       <div class="r-field">
         <label for="pin-input">접근 코드</label>
         <input id="pin-input" class="r-input" type="password" autocomplete="off" placeholder="관리자가 카톡으로 안내한 코드">
@@ -108,7 +63,7 @@
       <button class="r-btn r-btn-accent r-btn-block" onclick="mockLogin()">들어가기</button>
       <div id="gate-err" class="r-err" style="margin-top:10px;text-align:center"></div>
       <div class="r-gate-note">
-        1반부터 매주 반 순서대로 돌아가요. 차례인 반이 예배기도·헌금위원·안내위원을 함께 맡아요.
+        매주 한 반씩 돌아가며 기도 1명, 헌금 2명을 맡아요.
       </div>
     </div>
   </div>
@@ -122,14 +77,14 @@
       <div class="r-hello-sub" id="my-badge"></div>
       <h1>예배위원</h1>
     </div>
-    <p class="run-desc pg-desc">예배기도·헌금위원·안내위원을 반별로 돌아가며 맡아요. 4학기 시작(9/6, 1반)부터 매주 다음 반으로 넘어가요.</p>
-
-    <div class="pg-grid">
-      <div id="detail-area"></div>
-      <aside class="pg-side">
-        <button class="r-btn r-btn-soft r-btn-block list-toggle" style="background:var(--r-card)" onclick="toggleList()" id="list-toggle-btn">전체 일정 보기</button>
-        <div class="duty-list" id="duty-list" style="display:none"></div>
-      </aside>
+    <p class="run-desc pg-desc">매주 한 반이 기도 1명, 헌금 2명을 맡아요 · 담당 송진우 선생님</p>
+    <div id="load" class="empty" role="status">불러오고 있어요.</div>
+    <div id="page" hidden>
+      <div class="w-two" id="two"></div>
+      <section class="w-sec" id="tasks"></section>
+      <section class="w-sec" id="month"></section>
+      <section class="w-sec" id="detail"></section>
+      <section id="lead"></section>
     </div>
 
     <footer class="r-foot">내수동교회 고등부 교사용</footer>
@@ -139,40 +94,10 @@
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=9"></script>
+<script src="assets/runners-duty.js?v=1"></script>
 
 <script>
-/* ============================================================
- * 1. 반 순환 (4학기 시작 9/6 · 1반부터 순서대로, DB 없이 계산)
- * ============================================================ */
-const TERM_START = '2026-09-06';
-const DUTY_CLASSES = ['1반','2반','3반','4반','5반','6반','고3-1','고3-2','고3-3','고3-4'];
-const ROLES = [
-  { label: '예배기도', field: 'prayer_people' },
-  { label: '헌금위원', field: 'offering_people' },
-  { label: '안내위원', field: 'usher_people' },
-];
-
-function pad2(n) { return String(n).padStart(2, '0'); }
-function toDateStr(d) { return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
-function sundayOf(d) { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - x.getDay()); return x; }
-
-function classForWeek(weekDateStr) {
-  const start = new Date(TERM_START + 'T00:00:00');
-  const d = new Date(weekDateStr + 'T00:00:00');
-  const diffWeeks = Math.round((d - start) / (7 * 86400000));
-  const len = DUTY_CLASSES.length;
-  const idx = ((diffWeeks % len) + len) % len;
-  return DUTY_CLASSES[idx];
-}
-function thisWeek() { return toDateStr(sundayOf(new Date())); }
-function nextWeek() { const d = sundayOf(new Date()); d.setDate(d.getDate() + 7); return toDateStr(d); }
-function fmtDate(dateStr) {
-  const parts = dateStr.split('-');
-  const y = +parts[0], m = +parts[1], day = +parts[2];
-  const wk = ['일','월','화','수','목','금','토'];
-  let w = ''; try { w = ' (' + wk[new Date(y, m-1, day).getDay()] + ')'; } catch (e) {}
-  return m + '/' + day + w;
-}
+const D = RunnersDuty, $ = id => document.getElementById(id);
 function escapeHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
@@ -254,6 +179,7 @@ const DutyDB = {
   async upsert(row) { const r = await fetch(DUTY_REST + '/worship_duty', { method: 'POST', headers: Object.assign({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }, DUTY_H), body: JSON.stringify(row) }); if (!r.ok) throw new Error('저장 실패 (' + r.status + ')'); }
 };
 let DUTY_MAP = {}; // week -> row
+D.setOld(cls => { const t = CELL_TEACHERS[cls] || {}; return { students: CELL_STUDENTS[cls] || [], teachers: [t.homeroom, t.sub].filter(Boolean) }; });
 
 const PRIVATE_KEY = 'runners2026@jesus';
 
@@ -307,218 +233,178 @@ function logAccess(teacher, page) {
 }
 
 /* ============================================================
- * 3. 진입 / 렌더링
+ * 3. 진입
  * ============================================================ */
-let MY = null;
-let SELECTED_WEEK = null;
-let SHOW_LIST = !!(window.matchMedia && window.matchMedia('(min-width: 880px)').matches);
+let MY = null, WEEK = null, MONTH = null, PICK = null, KIND = null; // PICK: 봉사자를 고르는 중, KIND: 보낼 글의 종류
+const row = week => DUTY_MAP[week] || {}, classesFor = week => D.classes(week, row(week)), lead = () => D.isLead(MY);
+const isMine = week => !!MY && D.teachers(week, row(week)).some(t => t.n === MY.name);
+const canPick = week => lead() || isMine(week) || !D.teachers(week, row(week)).length; // 담임이 아직 없는 반은 누구나 도울 수 있다
+const ko = week => { const [y, m, d] = week.split('-').map(Number); return m + '월 ' + d + '일 ' + (new Date(y, m - 1, d).getDay() ? '' : '주일'); };
+const names = (r, f) => Array.isArray(r[f]) ? r[f] : [];
+const tag = r => { const [t, c] = D.status(r); return '<span class="r-tag' + (c ? ' r-tag-' + c : '') + '">' + t + '</span>'; };
 
 async function showApp() {
-  const name = localStorage.getItem('mock_teacher');
-  const me = TEACHERS.find(t => t.name === name);
+  const me = TEACHERS.find(t => t.name === localStorage.getItem('mock_teacher'));
   if (!me) { logout(); return; }
   MY = me;
   logAccess(me.name, 'worship-duty');
-
-  document.getElementById('gate-root').style.display = 'none';
-  document.getElementById('app-root').style.display = '';
-  document.getElementById('my-badge').textContent = me.name + ' 선생님' + (me.cell ? ' · ' + me.cell : '');
+  $('gate-root').style.display = 'none';
+  $('app-root').style.display = '';
+  $('my-badge').textContent = me.name + ' 선생님';
   if (window.RunnersNav) { RunnersNav.setUser({ name: me.name, admin: !!me.admin }); RunnersNav.onLogout = logout; }
-
   try {
-    const rows = await DutyDB.list();
-    DUTY_MAP = {};
-    rows.forEach(r => { DUTY_MAP[r.week] = r; });
-  } catch (e) { console.warn(e); }
+    const [rows] = await Promise.all([DutyDB.list(), D.load(DUTY_REST, DUTY_H).catch(e => console.warn(e))]);
+    DUTY_MAP = {}; rows.forEach(r => { DUTY_MAP[r.week] = r; });
+  } catch (e) { console.warn(e); $('load').textContent = '불러오지 못했어요. 새로고침해 주세요.'; return; }
+  const asked = new URLSearchParams(location.search).get('id') || '', linked = /^\d{4}-\d{2}-\d{2}$/.test(asked) && new Date(asked + 'T00:00:00').getDay() === 0; // 카톡이나 알림으로 받은 주일
+  WEEK = linked ? asked : D.coming(); MONTH = (linked ? asked : D.add(D.coming(), 7)).slice(0, 7);
+  $('load').hidden = true; $('page').hidden = false; draw();
+  if (linked) $('detail').scrollIntoView({ behavior: 'instant' });
+}
+function draw() { drawTwo(); drawTasks(); drawDetail(); drawLead(); drawMonth(); }
+function go(week, kind) { WEEK = week; PICK = null; KIND = kind || null; draw(); $(kind && lead() && kind !== 'short' && !isMine(week) ? 'lead-msg' : 'detail').scrollIntoView({ behavior: 'smooth' }); }
 
-  SELECTED_WEEK = nextWeek();
-  renderDetail();
-  renderList();
+/* 이번 주일과 다음 주일 */
+function drawTwo() {
+  const a = D.coming(), one = (w, label, first) => {
+    const r = row(w), who = D.ROLES.filter(x => names(r, x.field).length).map(x => x.label + ' ' + names(r, x.field).join(', ')).join('<br>');
+    return '<button type="button" class="w-card' + (first ? ' first' : '') + (w === WEEK ? ' on' : '') + '" onclick="go(\'' + w + '\')"><span class="when">' + label + ' ' + D.md(w) + '</span><span class="cls">' + escapeHtml(classesFor(w).join(', ')) + '</span>' + tag(r) + (who ? '<span class="who">' + who.split('<br>').map(escapeHtml).join('<br>') + '</span>' : '') + '</button>';
+  };
+  $('two').innerHTML = one(a, D.days(a) ? '이번 주일' : '오늘', 1) + one(D.add(a, 7), '다음 주일');
+}
+function drawTasks() {
+  const t = D.tasks(DUTY_MAP, MY.name, lead());
+  $('tasks').hidden = !t.length;
+  $('tasks').innerHTML = '<h2>지금 할 일</h2>' + t.map(x => '<button type="button" class="w-task" onclick="' + (x.kind === 'month' ? 'sendMonth(\'' + x.ym + '\')' : 'go(\'' + x.week + '\',\'' + x.kind + '\')') + '">' + escapeHtml(x.text) + '</button>').join('');
 }
 
-function flagFor(week) {
-  const tw = thisWeek(), nw = nextWeek();
-  if (week === nw) return '<span class="r-tag r-tag-note detail-flag flag-next">다음 주</span>';
-  if (week === tw) return '<span class="r-tag r-tag-ok detail-flag flag-this">이번 주</span>';
-  if (week < tw) return '<span class="r-tag detail-flag flag-past">지난 순서</span>';
-  return '';
-}
-function fmtKo(dateStr) {
-  const parts = dateStr.split('-');
-  const y = +parts[0], m = +parts[1], day = +parts[2];
-  const wk = ['일','월','화','수','목','금','토'];
-  let w = ''; try { w = ' ' + wk[new Date(y, m-1, day).getDay()] + '요일'; } catch (e) {}
-  return m + '월 ' + day + '일' + w;
-}
-function calHtml(dateStr) {
-  const parts = dateStr.split('-');
-  return '<span class="r-cal"><small>' + (+parts[1]) + '월</small><b>' + (+parts[2]) + '</b></span>';
-}
-function isMine(cls) { return !!(MY && MY.cell && MY.cell === cls); }
-
-function dutyCandidatesFor(cls) {
-  const t = CELL_TEACHERS[cls] || {};
-  const students = CELL_STUDENTS[cls] || [];
-  const subs = [t.homeroom, t.sub].filter(Boolean);
-  const alts = ['목사님', '안종범(부장)'].concat(subs.map(n => n + ' (' + cls + ' 선생님)'));
-  return { students, alts };
-}
-
-function dutyPickGridHtml(field, cls, selected) {
-  const { students, alts } = dutyCandidatesFor(cls);
-  const sel = new Set(selected || []);
-  const chip = n => '<button type="button" class="duty-pick-chip' + (sel.has(n) ? ' picked' : '') + '" data-field="' + field + '" data-name="' + escapeHtml(n) + '" onclick="toggleDutyPick(this)">' + escapeHtml(n) + '</button>';
-  return '<div class="duty-pick-section-label">' + escapeHtml(cls) + ' 학생</div>' +
-    '<div class="duty-pick-grid">' + students.map(chip).join('') + '</div>' +
-    '<div class="duty-pick-section-label">대체 인원 (결석 시)</div>' +
-    '<div class="duty-pick-grid">' + alts.map(chip).join('') + '</div>';
-}
-
-function toggleDutyPick(btn) {
-  const picked = btn.classList.toggle('picked');
-  btn.textContent = btn.dataset.name;
-  btn.setAttribute('aria-pressed', picked ? 'true' : 'false');
-}
-
-let DUTY_EDIT_MODE = false;
-
-function renderDetail() {
-  const area = document.getElementById('detail-area');
-  const week = SELECTED_WEEK;
-  const cls = classForWeek(week);
-  const row = DUTY_MAP[week] || {};
-  const isEditing = DUTY_EDIT_MODE || !row.confirmed;
-  const mine = isMine(cls);
-  const headHtml = (done) =>
-    '<div class="detail-head">' + calHtml(week) +
-      '<div class="detail-meta">' +
-        '<span class="detail-date">' + escapeHtml(fmtKo(week)) + '</span>' +
-        '<span class="detail-flags">' + flagFor(week) +
-          (mine ? '<span class="r-tag r-tag-ok">우리 반 차례</span>' : '') +
-          (done ? '<span class="r-tag r-tag-ok detail-flag">완료</span>' : '') +
-        '</span>' +
-      '</div>' +
-    '</div>';
-  const classHtml = '<div class="detail-class">' + escapeHtml(cls) + '<small>차례</small></div>';
-
-  if (isEditing) {
-    area.innerHTML =
-      '<div class="detail-card' + (mine ? ' mine' : '') + '">' +
-        headHtml(false) +
-        classHtml +
-        '<div class="duty-rows">' +
-          ROLES.map(r =>
-            '<div class="duty-role-block">' +
-              '<div class="duty-role">' + escapeHtml(r.label) + '</div>' +
-              dutyPickGridHtml(r.field, cls, row[r.field]) +
-            '</div>'
-          ).join('') +
-        '</div>' +
-        '<div class="edit-actions">' +
-          '<button class="r-btn r-btn-accent save-btn" onclick="confirmDuty()">완료</button>' +
-          (row.confirmed ? '<button class="r-btn r-btn-ghost cancel-btn" onclick="cancelEditDuty()">취소</button>' : '') +
-        '</div>' +
-      '</div>';
-  } else {
-    area.innerHTML =
-      '<div class="detail-card' + (mine ? ' mine' : '') + '">' +
-        headHtml(true) +
-        classHtml +
-        '<div class="duty-rows">' +
-          ROLES.map(r => {
-            const names = Array.isArray(row[r.field]) ? row[r.field] : [];
-            return '<div class="duty-row">' +
-              '<span class="duty-role">' + escapeHtml(r.label) + '</span>' +
-              '<span class="duty-value' + (names.length ? '' : ' none') + '">' + escapeHtml(names.length ? names.join(', ') : '미정') + '</span>' +
-            '</div>';
-          }).join('') +
-        '</div>' +
-        '<button class="r-btn r-btn-soft edit-btn"' + (mine ? ' style="background:#fff"' : '') + ' onclick="startEditDuty()">수정</button>' +
-      '</div>';
-  }
-}
-
-function startEditDuty() { DUTY_EDIT_MODE = true; renderDetail(); }
-function cancelEditDuty() { DUTY_EDIT_MODE = false; renderDetail(); }
-
-async function confirmDuty() {
-  const area = document.getElementById('detail-area');
-  const week = SELECTED_WEEK;
-  const cls = classForWeek(week);
-  const patch = { id: week, week, class: cls, confirmed: true, updated_by: MY.name, updated_at: new Date().toISOString() };
-  ROLES.forEach(r => {
-    const picked = Array.from(area.querySelectorAll('.duty-pick-chip.picked[data-field="' + r.field + '"]')).map(b => b.dataset.name);
-    patch[r.field] = picked;
-  });
-  try {
-    await DutyDB.upsert(patch);
-    DUTY_MAP[week] = Object.assign({}, DUTY_MAP[week], patch);
-    DUTY_EDIT_MODE = false;
-    renderDetail();
-    renderList();
-  } catch (e) { console.error(e); alert('저장 실패 — 다시 시도해 주세요'); }
-}
-
-function renderList() {
-  const btn = document.getElementById('list-toggle-btn');
-  const list = document.getElementById('duty-list');
-  btn.textContent = SHOW_LIST ? '목록 접기' : '전체 일정 보기 (지난 순서·앞으로 순서)';
-  list.style.display = SHOW_LIST ? 'flex' : 'none';
-  if (!SHOW_LIST) { list.innerHTML = ''; return; }
-
-  const start = sundayOf(new Date(TERM_START + 'T00:00:00'));
-  const rows = [];
-  for (let i = -8; i < 22; i++) {
-    const d = new Date(start); d.setDate(d.getDate() + i * 7);
-    rows.push(toDateStr(d));
-  }
-  let lastMonth = '';
-  const prevScroll = list.scrollTop;
-  list.innerHTML = rows.map(week => {
-    const m = (+week.split('-')[1]) + '월';
-    const monthHtml = m !== lastMonth ? '<div class="duty-month">' + m + '</div>' : '';
-    lastMonth = m;
-    const cls = classForWeek(week);
-    const isSelected = week === SELECTED_WEEK;
-    const mine = isMine(cls);
-    const tw = thisWeek(), nw = nextWeek();
-    const flag = week === nw ? '<span class="r-tag r-tag-note dr-flag">다음 주</span>' : (week === tw ? '<span class="r-tag r-tag-ok dr-flag">이번 주</span>' : '');
-    const dutyRow = DUTY_MAP[week];
-    const summary = dutyRow && dutyRow.confirmed
-      ? '<div class="dr-summary">' + ROLES.map(r => {
-          const names = Array.isArray(dutyRow[r.field]) ? dutyRow[r.field] : [];
-          if (!names.length) return '';
-          return '<div class="dr-summary-line"><span class="dr-summary-role">' + escapeHtml(r.label) + '</span><span class="dr-summary-names">' + escapeHtml(names.join(', ')) + '</span></div>';
-        }).join('') + '</div>'
-      : (flag ? '<div class="dr-summary dr-summary-empty">아직 인원이 정해지지 않았어요</div>' : '');
-    return monthHtml +
-      '<div class="duty-list-row' + (isSelected ? ' selected' : '') + (mine ? ' mine' : '') + '" onclick="selectWeek(\'' + week + '\')">' +
-      '<div class="dr-top">' +
-        calHtml(week) +
-        '<span class="dr-class">' + escapeHtml(cls) + '</span>' +
-        '<span class="dr-flags">' + flag + (mine ? '<span class="r-tag r-tag-ok">우리 반</span>' : '') + '</span>' +
-      '</div>' +
-      summary +
-      '</div>';
+/* 고른 주일 */
+function drawDetail() {
+  const w = WEEK, r = row(w), cls = classesFor(w), ts = D.teachers(w, r), left = D.days(w), box = $('detail');
+  const head = '<h2>' + escapeHtml(ko(w)) + ' · ' + escapeHtml(cls.join(', ')) + (isMine(w) ? ' <span class="r-tag r-tag-ok">우리 반</span>' : '') + '</h2>' + (ts.length ? '<p>' + escapeHtml(ts.map(t => t.n).join(', ')) + ' 선생님</p>' : '');
+  if (PICK) { box.innerHTML = head + pickHtml(w); return; }
+  const step = (n, on, by) => '<li' + (on ? ' class="done"' : '') + '>' + n + '<small>' + (on ? '됐어요' : by) + '</small></li>';
+  const steps = '<ol class="w-steps">' + step('부탁', r.asked_at || r.confirmed, D.md(D.add(w, -14)) + '까지') + step('정하기', r.confirmed, D.md(D.add(w, -7)) + '까지') + step('최종 확인', r.final_at, D.md(D.add(w, -7)) + '부터') + step('알리기', r.told_at, '확인 뒤') + '</ol>';
+  const students = new Set(cls.flatMap(c => D.info(c, w).students));
+  const people = D.ROLES.concat(names(r, 'usher_people').length ? [{ label: '안내', field: 'usher_people' }] : []).map(x => {
+    const a = names(r, x.field);
+    return '<div class="w-role"><b>' + x.label + '</b><span>' + (a.length ? a.map(n => '<span class="w-who">' + escapeHtml(n) + (canPick(w) && r.confirmed && left >= 0 && students.has(n) ? '<button type="button" data-n="' + escapeHtml(n) + '" data-r="' + x.label + '" onclick="tellOne(this)">학생에게 알리기</button>' : '') + '</span>').join('') : '<span class="none">아직 안 정했어요</span>') + '</span></div>';
   }).join('');
-  keepSelectedInView(list, '.duty-list-row.selected', prevScroll);
+  let act = '';
+  if (left >= 0 && canPick(w)) {
+    act = '<div class="edit-actions">' + (r.confirmed && !r.final_at && left <= 7 ? '<button class="r-btn r-btn-accent" onclick="finalOk(this)">이대로 최종 확인</button>' : '') +
+      '<button class="r-btn ' + (r.confirmed ? 'r-btn-soft' : 'r-btn-accent') + '" onclick="startPick()">' + (r.confirmed ? '봉사자 바꾸기' : '봉사자 정하기') + '</button></div>' +
+      '<p class="w-note">' + (r.final_at ? escapeHtml((r.final_by || '') + ' 선생님이 최종 확인했어요. 바꾸면 다시 확인해야 해요.') : r.confirmed ? (left <= 7 ? '학생들이 그날 올 수 있는지 한 번 더 물어본 뒤 눌러 주세요.' : '최종 확인은 ' + D.md(D.add(w, -7)) + '부터 할 수 있어요.') : D.lacking(r) < 3 ? D.lacking(r) + '명이 모자라요. 담당 선생님이 함께할 반을 더해 줄 거예요.' : '') + '</p>';
+  }
+  box.innerHTML = head + steps + people + act;
+}
+function startPick() { const r = row(WEEK); PICK = {}; D.ROLES.forEach(x => { PICK[x.field] = names(r, x.field).slice(); }); drawDetail(); }
+function pickHtml(w) {
+  const cls = classesFor(w), role = n => (D.ROLES.find(x => PICK[x.field].includes(n)) || {}).field;
+  const chip = (n, f) => '<button type="button" class="duty-pick-chip' + (role(n) === f ? ' picked' : '') + '" aria-pressed="' + (role(n) === f) + '" data-field="' + f + '" data-name="' + escapeHtml(n) + '" onclick="pickOne(this)">' + escapeHtml(n) + '</button>';
+  const alts = ['목사님', '안종범(부장)'].concat(D.teachers(w, row(w)).map(t => t.n + ' (' + t.c + ' 선생님)'));
+  // 반이 바뀌어 명단에 없는 사람도 고른 상태면 보여 준다
+  const known = new Set(cls.flatMap(c => D.info(c, w).students).concat(alts));
+  const short = D.ROLES.reduce((s, x) => s + x.need - PICK[x.field].length, 0);
+  return D.ROLES.map(x => '<div class="duty-role-block"><h3>' + x.label + ' <small>' + PICK[x.field].length + '/' + x.need + '명</small></h3>' +
+      cls.map(c => { const st = D.info(c, w).students; return '<div class="duty-pick-label">' + escapeHtml(c) + ' 학생</div><div class="duty-pick-grid">' + (st.length ? st.map(n => chip(n, x.field)).join('') : '<span class="w-note" style="margin:0">학생 명단을 불러오지 못했어요. 새로고침해 주세요.</span>') + '</div>'; }).join('') +
+      '<div class="duty-pick-label">학생이 모자랄 때</div><div class="duty-pick-grid">' + alts.concat(PICK[x.field].filter(n => !known.has(n))).map(n => chip(n, x.field)).join('') + '</div></div>').join('') +
+    '<div class="edit-actions"><button class="r-btn r-btn-accent" id="pick-save" onclick="savePick(this)"' + (short === 3 ? ' disabled' : '') + '>' + (short ? '모자란 채로 저장' : '봉사자 정하기 완료') + '</button><button class="r-btn r-btn-ghost" onclick="PICK=null;drawDetail()">취소</button></div>' +
+    '<p class="w-note" id="pick-msg" role="status">' + (short === 3 ? '기도 1명, 헌금 2명을 골라 주세요.' : short ? short + '명이 모자라요. 그대로 저장하면 담당 선생님이 함께할 반을 찾아요.' : '') + '</p>';
+}
+function pickOne(btn) {
+  const n = btn.dataset.name, f = btn.dataset.field, x = D.ROLES.find(r => r.field === f), had = PICK[f].includes(n);
+  if (!had && x.need > 1 && PICK[f].length >= x.need) { $('pick-msg').textContent = x.label + '은 ' + x.need + '명이에요. 고른 사람을 한 번 눌러 뺀 뒤 골라 주세요.'; $('pick-msg').scrollIntoView({ block: 'nearest' }); return; }
+  D.ROLES.forEach(r => { PICK[r.field] = PICK[r.field].filter(y => y !== n); }); // 한 사람은 한 가지만
+  if (!had) PICK[f] = x.need === 1 ? [n] : PICK[f].concat(n);
+  drawDetail();
+}
+const now = () => new Date().toISOString();
+/* 바뀐 칸만 저장한다. 처음 저장하는 주는 그때의 반을 함께 적어 차례가 나중에 바뀌지 않게 한다 */
+async function save(week, patch) {
+  const body = Object.assign({ id: week, week, class: classesFor(week).join(','), updated_by: MY.name, updated_at: now() }, patch);
+  await DutyDB.upsert(body); DUTY_MAP[week] = Object.assign({}, DUTY_MAP[week], body);
+}
+async function act(btn, job) { btn.disabled = true; try { await job(); draw(); return true; } catch (e) { console.error(e); btn.disabled = false; alert('저장하지 못했어요. 다시 눌러 주세요.'); return false; } }
+async function savePick(btn) {
+  const p = PICK, full = D.ROLES.every(x => p[x.field].length === x.need);
+  await act(btn, async () => { await save(WEEK, Object.assign({}, p, { confirmed: full, final_at: null, final_by: null, told_at: null })); PICK = null; });
+  if (!PICK) $('detail').scrollIntoView({ behavior: 'smooth' });
+}
+function finalOk(btn) { return act(btn, () => save(WEEK, { final_at: now(), final_by: MY.name })); }
+
+/* ============================================================
+ * 3-B. 담당 메뉴: 섬길 반, 카톡
+ * ============================================================ */
+const link = week => location.origin + location.pathname + '?id=' + week;
+const peopleText = r => D.ROLES.map(x => x.label + ': ' + (names(r, x.field).join(', ') || '아직')).join('\n');
+const TEXT = {
+  ask: w => '[고등부 예배위원]\n' + ko(w) + '은 ' + classesFor(w).join(', ') + ' 차례예요.\n기도 1명, 헌금 2명을 ' + (D.days(w) > 7 ? D.md(D.add(w, -7)) + '까지' : '되도록 빨리') + ' 정해 주세요. 인원이 모자라면 있는 만큼만 골라 저장해 주세요.\n' + link(w),
+  check: w => '[고등부 예배위원 최종 확인]\n' + ko(w) + ' ' + classesFor(w).join(', ') + '\n' + peopleText(row(w)) + '\n학생들이 그날 올 수 있는지 한 번 더 물어보고, 아래에서 "이대로 최종 확인"을 눌러 주세요.\n' + link(w),
+  tell: w => '[고등부 예배위원]\n' + ko(w) + ' ' + classesFor(w).join(', ') + '\n' + peopleText(row(w)),
+};
+const KINDS = { ask: '부탁하기', check: '최종 확인 받기', tell: '모두에게 알리기' };
+const kindNow = w => { const r = row(w); return !r.confirmed ? 'ask' : !r.final_at ? 'check' : 'tell'; };
+function drawLead() {
+  const box = $('lead'), w = WEEK, r = row(w);
+  if (!lead() || D.days(w) < 0) { box.innerHTML = ''; return; }
+  const on = classesFor(w), help = D.helper(w), ts = D.teachers(w, r), none = on.filter(c => !D.info(c, w).teachers.length), k = KINDS[KIND] ? KIND : kindNow(w);
+  box.innerHTML = '<div class="w-lead"><h2 id="lead-msg" style="scroll-margin-top:80px">카톡 보내기</h2><p>' + escapeHtml(ko(w)) + '. 누르면 공유 창이 떠요. 카카오톡과 받을 분을 골라 주세요.</p>' +
+    '<div class="duty-pick-grid">' + Object.keys(KINDS).map(x => '<button type="button" class="duty-pick-chip' + (x === k ? ' picked' : '') + '" aria-pressed="' + (x === k) + '" onclick="KIND=\'' + x + '\';drawLead()"' + (x !== 'ask' && !r.confirmed ? ' disabled style="opacity:.45"' : '') + '>' + KINDS[x] + '</button>').join('') + '</div>' +
+    '<textarea class="r-textarea" id="ask-text" aria-label="보낼 글">' + escapeHtml(TEXT[k](w)) + '</textarea>' +
+    '<div class="lead-send">' + (k === 'tell' ? '' : ts.map(t => '<button class="r-btn r-btn-accent r-btn-block" data-to="' + escapeHtml(t.n) + '" onclick="sendAsk(this,\'' + k + '\')">' + escapeHtml(t.n) + ' 선생님에게 (' + escapeHtml(t.c) + ')</button>').join('')) +
+      '<button class="r-btn ' + (k === 'tell' || !ts.length ? 'r-btn-accent' : 'r-btn-soft') + ' r-btn-block" onclick="sendAsk(this,\'' + k + '\')">단톡방에 보내기</button></div>' +
+    (none.length && k !== 'tell' ? '<p class="w-note">' + escapeHtml(none.join(', ')) + ' 담임이 라인업에 아직 없어요. 넣으면 이름이 나와요.</p>' : '') + '<p class="w-note" id="ask-msg" role="status"></p>' +
+    '<h2 id="lead-cls">섬길 반</h2><p>인원이 모자라면 함께할 반을 더하세요.' + (on.includes(help) ? '' : ' 차례가 가장 먼 ' + escapeHtml(help) + '을 추천해요.') + '</p>' +
+    '<div class="duty-pick-grid" id="lead-classes">' + D.list(w).map(c => '<button type="button" class="duty-pick-chip' + (on.includes(c) ? ' picked' : '') + '" aria-pressed="' + on.includes(c) + '" data-name="' + escapeHtml(c) + '" onclick="this.setAttribute(\'aria-pressed\',this.classList.toggle(\'picked\'))">' + escapeHtml(c) + '</button>').join('') + '</div>' +
+    '<div class="edit-actions"><button class="r-btn r-btn-soft" onclick="saveClasses(this)">반 저장</button></div></div>';
+}
+async function saveClasses(btn) {
+  const w = WEEK, old = classesFor(w), picked = Array.from(document.querySelectorAll('#lead-classes .picked')).map(b => b.dataset.name);
+  if (!picked.length) { alert('섬길 반을 하나 이상 골라 주세요'); return; }
+  const first = D.rule(w); picked.sort((a, b) => (b === first) - (a === first)); // 원래 차례인 반을 앞에
+  const gone = old.filter(c => !picked.includes(c)), fresh = picked.filter(c => !old.includes(c));
+  if (!gone.length && !fresh.length) return;
+  const r = row(w), patch = { class: picked.join(',') };
+  if (gone.length) { // 빠진 반의 학생·선생님은 맡은 자리에서도 뺀다
+    let cut = false;
+    D.ROLES.forEach(x => { const keep = names(r, x.field).filter(n => !gone.some(c => D.info(c, w).students.includes(n) || n.endsWith(' (' + c + ' 선생님)'))); if (keep.length !== names(r, x.field).length) cut = true; patch[x.field] = keep; });
+    if (cut) Object.assign(patch, { confirmed: false, final_at: null, final_by: null, told_at: null });
+  }
+  if (fresh.length && !(r.confirmed && !gone.length)) patch.asked_at = null; // 새로 더한 반에도 부탁해야 한다
+  KIND = null; await act(btn, () => save(w, patch));
+}
+/* 공유 창을 띄운다. 없으면 복사. 보냈거나 복사했으면 true */
+async function share(text, say) {
+  if (navigator.share) { try { await navigator.share({ text }); return true; } catch (e) { if (e && e.name === 'AbortError') return false; } }
+  try { await navigator.clipboard.writeText(text); say('글을 복사했어요. 카톡에 붙여 넣어 주세요.'); } catch (e) { prompt('아래 글을 복사해 주세요', text); }
+  return true;
+}
+async function sendAsk(btn, k) {
+  const w = WEEK, to = btn.dataset.to, text = (to ? to + ' 선생님, 안녕하세요.\n' : '') + $('ask-text').value.trim(); let said = '';
+  if (!await share(text, t => { said = t; })) return;
+  const stamp = k === 'ask' ? 'asked_at' : k === 'tell' ? 'told_at' : '';
+  if (stamp) { try { await save(w, { [stamp]: now() }); } catch (e) { console.error(e); said = '보냈지만 표시를 저장하지 못했어요.'; } }
+  const keep = $('ask-text').value; KIND = k; drawTwo(); drawTasks(); drawDetail(); drawLead(); drawMonth(); $('ask-text').value = keep; $('ask-msg').textContent = said;
+}
+function tellOne(btn) {
+  return share(btn.dataset.n + ' 학생, 안녕하세요.\n' + ko(WEEK) + ' 고등부 예배에서 ' + (btn.dataset.r === '기도' ? '기도를' : btn.dataset.r + '을') + ' 맡아 주세요. 못 오게 되면 미리 알려 주세요.', t => alert(t));
 }
 
-function keepSelectedInView(list, sel, prevScroll) {
-  if (list.scrollHeight <= list.clientHeight + 2) return;
-  if (prevScroll > 0) { list.scrollTop = prevScroll; return; }
-  const el = list.querySelector(sel);
-  if (el) list.scrollTop = Math.max(0, el.offsetTop - list.clientHeight / 3);
+/* 한 달 라인업 */
+function drawMonth() {
+  const ms = []; for (let y = 2026, m = 9; y < 2027 || m <= 6; m === 12 ? (y++, m = 1) : m++) ms.push(y + '-' + String(m).padStart(2, '0'));
+  $('month').innerHTML = '<h2>한 달 라인업</h2><div class="w-months">' + ms.map(x => '<button type="button" class="duty-pick-chip' + (x === MONTH ? ' picked' : '') + '" aria-pressed="' + (x === MONTH) + '" onclick="MONTH=\'' + x + '\';drawMonth()">' + +x.slice(5) + '월</button>').join('') + '</div>' +
+    D.sundays(MONTH).map(w => { const r = row(w), ts = D.teachers(w, r), who = D.ROLES.flatMap(x => names(r, x.field)).join(', ');
+      return '<button type="button" class="w-row' + (D.days(w) < 0 ? ' past' : '') + (w === WEEK ? ' on' : '') + '" onclick="go(\'' + w + '\')"><span class="d">' + D.md(w) + '</span><span class="c">' + escapeHtml(classesFor(w).join(', ')) + '<small>' + escapeHtml(who || (ts.length ? ts.map(t => t.n).join(', ') + ' 선생님' : '담임 미정')) + '</small></span>' + (D.days(w) < 0 && !r.confirmed ? '' : tag(r)) + '</button>'; }).join('') +
+    (lead() && D.days(D.sundays(MONTH).at(-1)) >= 0 ? '<div class="edit-actions"><button class="r-btn r-btn-soft r-btn-block" onclick="sendMonth(MONTH)">' + +MONTH.slice(5) + '월 라인업 카톡으로 보내기</button></div><p class="w-note" id="month-msg" role="status">' + ((DUTY_MAP['M' + MONTH] || {}).told_at ? '이미 한 번 보냈어요.' : '') + '</p>' : '');
+  const s = document.querySelector('.w-months'), on = s.querySelector('.picked'); s.scrollLeft = on ? on.offsetLeft - s.offsetLeft - 40 : 0;
 }
-
-function toggleList() { SHOW_LIST = !SHOW_LIST; renderList(); }
-
-function selectWeek(week) {
-  SELECTED_WEEK = week;
-  DUTY_EDIT_MODE = false;
-  renderDetail();
-  renderList();
-  document.getElementById('detail-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
+async function sendMonth(ym) {
+  const text = '[고등부 예배위원] ' + +ym.slice(5) + '월 차례\n' + D.sundays(ym).filter(w => D.days(w) >= 0).map(w => { const ts = D.teachers(w, row(w)); return D.md(w) + ' ' + classesFor(w).join(', ') + (ts.length ? ' (' + ts.map(t => t.n).join(', ') + ')' : ''); }).join('\n') + '\n기도 1명, 헌금 2명이에요. 담임 선생님은 차례 한 주 전까지 정해 주세요.\n' + location.origin + location.pathname;
+  let said = '보냈어요.'; if (!await share(text, t => { said = t; })) return;
+  const id = 'M' + ym; try { const b = { id, week: id, class: '라인업', told_at: now(), updated_by: MY.name, updated_at: now() }; await DutyDB.upsert(b); DUTY_MAP[id] = b; } catch (e) { console.error(e); said = '보냈지만 표시를 저장하지 못했어요.'; }
+  MONTH = ym; drawTasks(); drawMonth(); $('month-msg').textContent = said; $('month').scrollIntoView({ behavior: 'smooth' });
 }
 
 /* ============================================================

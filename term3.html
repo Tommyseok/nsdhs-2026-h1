@@ -235,6 +235,9 @@
   }
 </style>
 <link rel="stylesheet" href="assets/run/pages.css?v=1">
+<script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
+(function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
+<style>html.r-in #gate-root { display: none !important; }</style>
 </head>
 <body class="r-body">
 

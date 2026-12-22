@@ -59,6 +59,14 @@
   .file-input-label { cursor: pointer; }
   .upload-state { font-size: 13px; color: var(--r-muted); font-weight: 600; }
 
+  #add-btn[hidden], .qt-note[hidden] { display: none; }
+  /* 글·그림·영상·링크 */
+  .bk { margin: 0 0 16px; } .bk:last-child { margin-bottom: 0; } .bk a { color: var(--r-accent); overflow-wrap: anywhere; } .bk img, .bk video { display: block; max-width: 100%; height: auto; border-radius: 12px; } .bk-yt { position: relative; aspect-ratio: 16 / 9; } .bk-yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 12px; }
+  .bk-link { display: flex; align-items: center; min-height: 48px; padding: 8px 14px; border-radius: 12px; background: var(--r-sunken); font-weight: 600; font-size: 14.5px; }
+  .eb { padding: 12px 14px 14px; margin-bottom: 10px; border-radius: 14px; background: var(--r-sunken); } .eb-h { display: flex; align-items: center; } .eb-h b { flex: 1; font-size: 13.5px; } .eb-h button { min-width: 44px; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--r-ink2); font: inherit; font-size: 13px; cursor: pointer; } .eb-h button:disabled { opacity: .3; }
+  .eb .r-input, .eb .r-textarea { background: var(--r-card); } .eb .r-input + .r-input { margin-top: 8px; } .edit-box .r-input, .edit-box .r-textarea { font-size: 16px; } .eb .r-textarea { min-height: 130px; } .eb img { max-width: 100%; max-height: 220px; border-radius: 10px; display: block; } .eb p { margin: 8px 0 0; font-size: 13px; color: var(--r-muted); overflow-wrap: anywhere; }
+  .eb-add { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; margin: 6px 0 4px; } .eb-add .r-btn { padding-left: 6px; padding-right: 6px; } .edit-box input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
   /* 전체 목록 */
   .list-toggle { width: 100%; }
   .lesson-list { margin-top: 10px; background: var(--r-card); border-radius: var(--r-radius); padding: 8px 14px 10px; flex-direction: column; }
@@ -87,6 +95,9 @@
   }
 </style>
 <link rel="stylesheet" href="assets/run/pages.css?v=1">
+<script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
+(function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
+<style>html.r-in #gate-root { display: none !important; }</style>
 </head>
 <body class="r-body">
 
@@ -124,10 +135,10 @@
     </div>
     <p class="run-desc pg-desc">주별 공과 제목과 내용, 참고 자료 · 담당 조계웅 목사님</p>
 
-    <div class="qt-note"><h2>2027년은 매일성경으로 해요</h2><p>매일성경 교재를 준비하고 있어요. 준비되면 이곳에 올릴게요.</p></div>
+    <div class="qt-note" id="qt-note"><h2>2027년은 매일성경으로 해요</h2><p>매일성경 교재를 준비하고 있어요. 준비되면 이곳에 올릴게요.</p></div>
 
     <div class="pg-grid">
-      <div id="detail-area"></div>
+      <div><button class="r-btn r-btn-accent r-btn-block" id="add-btn" type="button" style="margin-bottom:16px" onclick="newLesson()" hidden>공과 추가</button><div id="detail-area"></div></div>
       <aside class="pg-side">
         <button class="r-btn r-btn-soft r-btn-block list-toggle" style="background:var(--r-card)" onclick="toggleList()" id="list-toggle-btn">전체 공과 목록 보기</button>
         <div class="lesson-list" id="lesson-list" style="display:none"></div>
@@ -153,11 +164,12 @@ const H = { 'apikey': ANON, 'Authorization': 'Bearer ' + ANON, 'Content-Type': '
 
 const LessonDB = {
   async list() { const r = await fetch(REST_DB + '/lessons?select=*&active=eq.true&order=week.asc', { headers: H }); if (!r.ok) throw new Error('목록 실패 (' + r.status + ')'); return r.json(); },
-  async update(id, patch) { const r = await fetch(REST_DB + '/lessons?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: Object.assign({ 'Prefer': 'return=minimal' }, H), body: JSON.stringify(patch) }); if (!r.ok) throw new Error('수정 실패 (' + r.status + ')'); }
+  async update(id, patch) { const r = await fetch(REST_DB + '/lessons?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: Object.assign({ 'Prefer': 'return=minimal' }, H), body: JSON.stringify(patch) }); if (!r.ok) throw new Error('수정 실패 (' + r.status + ')'); },
+  async add(row) { const r = await fetch(REST_DB + '/lessons', { method: 'POST', headers: Object.assign({ 'Prefer': 'return=minimal' }, H), body: JSON.stringify(row) }); if (!r.ok) throw new Error('추가 실패 (' + r.status + ')'); }
 };
 const LessonFiles = {
   async upload(key, file) {
-    const r = await fetch(URL_BASE + '/storage/v1/object/lesson-files/' + encodeURIComponent(key), {
+    const r = await fetch(URL_BASE + '/storage/v1/object/lesson-files/' + key, {
       method: 'POST',
       headers: Object.assign({ 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'true' }, { apikey: ANON, Authorization: 'Bearer ' + ANON }),
       body: file
@@ -165,7 +177,7 @@ const LessonFiles = {
     if (!r.ok) { let t = ''; try { t = await r.text(); } catch (e) {} throw new Error('업로드 실패 (' + r.status + ') ' + t); }
     return true;
   },
-  publicUrl(key) { return URL_BASE + '/storage/v1/object/public/lesson-files/' + encodeURIComponent(key); }
+  publicUrl(key) { return URL_BASE + '/storage/v1/object/public/lesson-files/' + String(key).split('/').map(encodeURIComponent).join('/'); }
 };
 function logAccess(teacher, page) {
   if (!teacher) return;
@@ -284,8 +296,6 @@ function fmtKo(dateStr) {
   return (+parts[1]) + '월 ' + (+parts[2]) + '일';
 }
 function ic(name, size) { return window.RunnersNav ? RunnersNav.icon(name, size) : ''; }
-const IC_PLAY = '<svg class="r-ic" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>';
-const IC_CLIP = '<svg class="r-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 11.5-7.8 7.8a5 5 0 0 1-7-7L13 4.5a3.4 3.4 0 0 1 4.8 4.8l-7.8 7.8a1.7 1.7 0 0 1-2.4-2.4l7.1-7.1"/></svg>';
 
 /* ============================================================
  * 3. 진입
@@ -312,7 +322,6 @@ async function showApp() {
  * ============================================================ */
 let LESSONS = [];
 let SELECTED = null;
-let EDIT_MODE = false;
 let SHOW_LIST = !!(window.matchMedia && window.matchMedia('(min-width: 880px)').matches);
 
 function currentWeek() {
@@ -338,72 +347,152 @@ async function loadLessons() {
   renderList();
 }
 
+/* ---- 공과 내용: 글·그림·영상·링크·파일을 순서대로 담는다 (attachments 칸) ---- */
+const canEdit = () => !!MY && /목사|총무/.test(MY.role); // 담당 목사님과 총무
+const START27 = '2027-01-03';
+function blocksOf(l) { // 예전 칸(내용, 영상 링크)도 같은 모양으로 읽는다
+  const a = [];
+  if (l.preview_video_url) a.push({ t: 'video', url: l.preview_video_url, name: '선행학습' });
+  if (l.lecture_video_url) a.push({ t: 'video', url: l.lecture_video_url, name: '강의보기' });
+  if (l.body) a.push({ t: 'text', text: l.body });
+  return a.concat((Array.isArray(l.attachments) ? l.attachments : []).map(b => b.t ? b : { t: 'file', key: b.key, name: b.name }));
+}
+const ytId = u => (/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/.exec(u || '') || [])[1] || '';
+const isClip = b => /\.(mp4|webm|mov|m4v)$/i.test(b.key || '');
+const linkify = t => escapeHtml(t).replace(/https?:\/\/[^\s<]+/g, u => '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>');
+function blockHtml(b) {
+  const out = (u, n) => '<a class="bk-link" href="' + escapeHtml(u) + '" target="_blank" rel="noopener">' + escapeHtml(n) + '</a>';
+  let h = '';
+  if (b.t === 'text') h = '<div class="detail-body-text">' + linkify(b.text || '') + '</div>';
+  else if (b.t === 'image') { const u = escapeHtml(LessonFiles.publicUrl(b.key)); h = '<a href="' + u + '" target="_blank" rel="noopener"><img src="' + u + '" alt="' + escapeHtml(b.name || '공과 그림') + '" loading="lazy"></a>'; }
+  else if (b.t === 'video' && ytId(b.url)) h = (b.name ? '<div class="detail-week">' + escapeHtml(b.name) + '</div>' : '') + '<div class="bk-yt"><iframe src="https://www.youtube-nocookie.com/embed/' + ytId(b.url) + '" title="' + escapeHtml(b.name || '공과 영상') + '" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+  else if (b.key && isClip(b)) h = '<video src="' + escapeHtml(LessonFiles.publicUrl(b.key)) + '" controls playsinline preload="metadata"></video>';
+  else if (b.key) h = out(LessonFiles.publicUrl(b.key), b.name || '첨부파일');
+  else h = out(safeUrl(b.url), b.name || (b.t === 'video' ? '영상 보기' : b.url));
+  return '<div class="bk">' + h + '</div>';
+}
+
 function renderDetail() {
   const area = document.getElementById('detail-area');
+  document.getElementById('add-btn').hidden = !canEdit() || !!EDIT;
+  document.getElementById('qt-note').hidden = !!EDIT || LESSONS.some(l => l.week >= START27); // 2027년 공과가 올라오면 준비 안내는 없앤다
+  if (EDIT) { renderEdit(area); return; }
   if (!SELECTED) { area.innerHTML = ''; return; }
-  const l = SELECTED;
-  const isThisWeek = l.week === currentWeek();
-  const weekNo = (l.label || '').split(' ')[1] || '';
-  const headHtml =
-    '<div class="detail-head">' + calHtml(l.week) +
-      '<div class="detail-meta">' +
-        '<span class="detail-week">' + escapeHtml(fmtKo(l.week)) + (weekNo ? ' · ' + escapeHtml(weekNo) : '') + '</span>' +
-        (isThisWeek ? '<span class="detail-flags"><span class="r-tag r-tag-ok detail-flag">이번 주</span></span>' : '') +
-      '</div>' +
-    '</div>';
-
-  if (EDIT_MODE) {
-    const files = Array.isArray(l.attachments) ? l.attachments : [];
-    const filesHtml = files.length
-      ? '<div class="detail-files">' + files.map(f => '<span class="file-chip">' + IC_CLIP + '<span>' + escapeHtml(f.name || '첨부파일') + '</span><button class="file-remove" aria-label="첨부 제거" onclick="removeFile(\'' + escJs(f.key) + '\')">' + ic('close', 13) + '</button></span>').join('') + '</div>'
-      : '';
-    area.innerHTML =
-      '<div class="detail-card' + (isThisWeek ? ' now' : '') + '">' +
-        headHtml +
-        '<div class="detail-title">' + escapeHtml(l.title || '') + '</div>' +
-        '<div class="edit-box">' +
-          '<div class="r-field"><label for="preview-video-input">선행학습 영상 링크</label>' +
-            '<input id="preview-video-input" class="r-input" type="url" placeholder="https://youtu.be/..." value="' + escapeHtml(l.preview_video_url || '') + '"></div>' +
-          '<div class="r-field"><label for="lecture-video-input">강의보기 영상 링크</label>' +
-            '<input id="lecture-video-input" class="r-input" type="url" placeholder="https://youtu.be/..." value="' + escapeHtml(l.lecture_video_url || '') + '"></div>' +
-          '<div class="r-field"><label for="body-input">상세 내용</label>' +
-            '<textarea id="body-input" class="r-textarea" placeholder="공과 상세 내용을 적어주세요">' + escapeHtml(l.body || '') + '</textarea></div>' +
-          '<div class="r-field" style="margin-bottom:0"><label>첨부파일</label>' +
-            filesHtml +
-            '<div class="edit-actions"' + (files.length ? ' style="margin-top:8px"' : '') + '>' +
-              '<label class="r-btn r-btn-soft file-input-label">' + IC_CLIP + '파일 첨부<input type="file" style="display:none" onchange="uploadFile(this)"></label>' +
-              '<span class="upload-state" id="upload-state"></span>' +
-            '</div>' +
-          '</div>' +
-          '<div class="edit-actions">' +
-            '<button class="r-btn r-btn-accent save-btn" onclick="saveBody()">저장</button>' +
-            '<button class="r-btn r-btn-ghost cancel-btn" onclick="cancelEdit()">취소</button>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
-    return;
-  }
-
-  const files = Array.isArray(l.attachments) ? l.attachments : [];
-  const filesHtml = files.length
-    ? '<div class="detail-files">' + files.map(f => '<a class="file-chip" href="' + LessonFiles.publicUrl(f.key) + '" target="_blank" rel="noopener">' + IC_CLIP + '<span>' + escapeHtml(f.name || '첨부파일') + '</span></a>').join('') + '</div>'
-    : '';
-  const bodyHtml = l.body
-    ? '<div class="detail-body-text">' + escapeHtml(l.body) + '</div>'
-    : '<div class="detail-body-empty">아직 등록된 상세 내용이 없어요.</div>';
-  const videoButtons =
-    (l.preview_video_url ? '<a class="r-btn r-btn-soft video-btn video-btn-preview" href="' + escapeHtml(safeUrl(l.preview_video_url)) + '" target="_blank" rel="noopener">' + ic('book', 18) + '선행학습</a>' : '') +
-    (l.lecture_video_url ? '<a class="r-btn r-btn-soft video-btn" href="' + escapeHtml(safeUrl(l.lecture_video_url)) + '" target="_blank" rel="noopener">' + IC_PLAY + '강의보기</a>' : '');
-  const videoHtml = videoButtons ? '<div class="video-btns">' + videoButtons + '</div>' : '';
+  const l = SELECTED, isThisWeek = l.week === currentWeek(), weekNo = (l.label || '').split(' ')[1] || '', bs = blocksOf(l);
   area.innerHTML =
     '<div class="detail-card' + (isThisWeek ? ' now' : '') + '">' +
-      headHtml +
+      '<div class="detail-head">' + calHtml(l.week) +
+        '<div class="detail-meta">' +
+          '<span class="detail-week">' + escapeHtml(fmtKo(l.week)) + (weekNo ? ' · ' + escapeHtml(weekNo) : '') + '</span>' +
+          (isThisWeek ? '<span class="detail-flags"><span class="r-tag r-tag-ok detail-flag">이번 주</span></span>' : '') +
+        '</div>' +
+      '</div>' +
       '<div class="detail-title">' + escapeHtml(l.title || '') + '</div>' +
-      videoHtml +
-      bodyHtml +
-      filesHtml +
-      (MY && /목사|총무/.test(MY.role) ? '<button class="r-btn r-btn-soft edit-btn" onclick="startEdit()">내용 입력·수정</button>' : '') +
+      (bs.length ? bs.map(blockHtml).join('') : '<div class="detail-body-empty">아직 등록된 상세 내용이 없어요.</div>') +
+      (canEdit() ? '<button class="r-btn r-btn-soft edit-btn" onclick="startEdit()">고치기</button>' : '') +
     '</div>';
+}
+
+/* ---- 입력 ---- */
+let EDIT = null, DIRTY = false; // EDIT: { id(새 공과는 null), key, week, title, blocks }
+const KIND = { text: '글', image: '그림', video: '영상', link: '링크', file: '파일' };
+const touch = () => { DIRTY = true; };
+function sundayAfter(week) { const d = new Date(week + 'T00:00:00'); d.setDate(d.getDate() + 7); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function newLesson() {
+  const last = LESSONS.length ? LESSONS[LESSONS.length - 1].week : '', cur = currentWeek();
+  EDIT = { id: null, key: 'L' + Date.now(), week: sundayAfter(last > cur ? last : cur), title: '', blocks: [{ t: 'text', text: '' }] }; DIRTY = false; renderDetail();
+}
+function startEdit() { EDIT = { id: SELECTED.id, key: SELECTED.id, week: SELECTED.week, title: SELECTED.title || '', blocks: blocksOf(SELECTED).map(b => ({ ...b })) }; DIRTY = false; renderDetail(); }
+function leaveEdit() { if (EDIT && DIRTY && !confirm('저장하지 않은 내용이 있어요. 그만둘까요?')) return false; EDIT = null; DIRTY = false; return true; }
+function cancelEdit() { if (leaveEdit()) renderDetail(); }
+window.addEventListener('beforeunload', e => { if (EDIT && DIRTY) e.preventDefault(); });
+
+function editBlockHtml(b, i) {
+  const val = (k, label, type) => '<input class="r-input" type="' + (type || 'text') + '" aria-label="' + label + '" placeholder="' + label + '" value="' + escapeHtml(b[k] || '') + '" oninput="EDIT.blocks[' + i + '].' + k + '=this.value;touch()">';
+  let h = '';
+  if (b.t === 'text') h = '<textarea class="r-textarea" aria-label="글" placeholder="내용을 적어 주세요" oninput="EDIT.blocks[' + i + '].text=this.value;touch()">' + escapeHtml(b.text || '') + '</textarea>';
+  else if (b.t === 'image') h = '<img src="' + escapeHtml(LessonFiles.publicUrl(b.key)) + '" alt="">';
+  else if (b.key) h = '<p>' + escapeHtml(b.name || '올린 파일') + '</p>';
+  else if (b.t === 'video') h = val('url', '유튜브 주소', 'url') + val('name', '영상 제목 (없어도 돼요)');
+  else h = val('url', '링크 주소', 'url') + val('name', '보일 이름 (없어도 돼요)');
+  const n = EDIT.blocks.length;
+  return '<div class="eb"><div class="eb-h"><b>' + KIND[b.t] + '</b>' +
+    '<button type="button" onclick="moveBlock(' + i + ',-1)"' + (i ? '' : ' disabled') + '>위로</button><button type="button" onclick="moveBlock(' + i + ',1)"' + (i < n - 1 ? '' : ' disabled') + '>아래로</button><button type="button" onclick="dropBlock(' + i + ')">빼기</button></div>' + h + '</div>';
+}
+function renderEdit(area) {
+  const pick = (id, label, accept, multi) => '<label class="r-btn r-btn-soft file-input-label" for="' + id + '">' + label + '</label><input id="' + id + '" type="file"' + (accept ? ' accept="' + accept + '"' : '') + (multi ? ' multiple' : '') + ' onchange="addFiles(this)">';
+  area.innerHTML =
+    '<div class="detail-card"><div class="edit-box" style="margin-top:0">' +
+      '<div class="r-field"><label for="ed-week">주일 날짜</label><input id="ed-week" class="r-input" type="date" value="' + escapeHtml(EDIT.week) + '" oninput="EDIT.week=this.value;touch()"></div>' +
+      '<div class="r-field"><label for="ed-title">제목</label><input id="ed-title" class="r-input" maxlength="120" value="' + escapeHtml(EDIT.title) + '" oninput="EDIT.title=this.value;touch()"></div>' +
+      '<div id="ed-blocks">' + EDIT.blocks.map(editBlockHtml).join('') + '</div>' +
+      '<div class="detail-week" style="margin-top:14px">내용 더하기</div>' +
+      '<div class="eb-add"><button type="button" class="r-btn r-btn-soft" onclick="addBlock(\'text\')">글</button>' + pick('pick-image', '그림', 'image/*', true) +
+        '<button type="button" class="r-btn r-btn-soft" onclick="addBlock(\'video\')">영상 주소</button><button type="button" class="r-btn r-btn-soft" onclick="addBlock(\'link\')">링크</button>' + pick('pick-file', '파일', '', true) + '</div>' +
+      '<p class="upload-state" id="upload-state" role="status">휴대폰에 있는 영상과 PDF는 "파일"로 올려 주세요. 하나에 20MB까지예요.</p>' +
+      '<div class="edit-actions" style="margin-top:16px"><button class="r-btn r-btn-accent save-btn" onclick="saveLesson(this)">저장</button><button class="r-btn r-btn-ghost cancel-btn" onclick="cancelEdit()">취소</button>' +
+        (EDIT.id ? '<button class="r-btn r-btn-ghost" style="margin-left:auto" onclick="hideLesson(this)">공과 지우기</button>' : '') + '</div>' +
+    '</div></div>';
+}
+function addBlock(t) { EDIT.blocks.push(t === 'text' ? { t, text: '' } : { t, url: '', name: '' }); touch(); renderDetail(); const last = document.querySelector('#ed-blocks .eb:last-child :is(textarea,input)'); if (last) last.focus(); }
+function moveBlock(i, d) { const b = EDIT.blocks; [b[i], b[i + d]] = [b[i + d], b[i]]; touch(); renderDetail(); }
+function dropBlock(i) { const b = EDIT.blocks[i]; if ((b.text || b.url || b.key) && !confirm('이 ' + KIND[b.t] + '을(를) 뺄까요?')) return; EDIT.blocks.splice(i, 1); touch(); renderDetail(); }
+
+/* 큰 사진은 긴 쪽 1600px로 줄여 올린다. 움직이는 그림(gif)은 그대로 */
+async function shrink(file) {
+  if (/gif|svg/.test(file.type)) return file;
+  const url = URL.createObjectURL(file);
+  try {
+    const im = new Image(); im.src = url; await im.decode();
+    const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+    const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .86)); if (!b) throw new Error('image');
+    return new File([b], 'photo.jpg', { type: 'image/jpeg' });
+  } finally { URL.revokeObjectURL(url); }
+}
+async function addFiles(input) {
+  const mine = EDIT, asImage = input.id === 'pick-image', files = Array.from(input.files || []), fail = [];
+  if (!files.length) return;
+  const lock = on => document.querySelectorAll('.save-btn, .cancel-btn').forEach(b => { b.disabled = on; }), say = t => { const e = document.getElementById('upload-state'); if (e) e.textContent = t; };
+  let done = 0;
+  for (const f of files) {
+    lock(true); say('올리고 있어요 (' + (done + 1) + '/' + files.length + ')');
+    try {
+      const img = asImage || /^image\//.test(f.type), up = img ? await shrink(f) : f;
+      if (up.size > 20 * 1024 * 1024) throw new Error('20MB를 넘어요');
+      const ext = (/\.([a-z0-9]{1,5})$/i.exec(up.name) || [])[1] || 'bin', key = mine.key + '/' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) + '.' + ext.toLowerCase(); // 한글 파일 이름은 저장소가 받지 않아 이름은 따로 적어 둔다
+      await LessonFiles.upload(key, up); mine.blocks.push({ t: img ? 'image' : 'file', key, name: f.name }); touch();
+    } catch (e) { console.error(e); fail.push(f.name + (e.message === '20MB를 넘어요' ? ' (20MB를 넘어요)' : '')); }
+    done++;
+  }
+  if (EDIT !== mine) return;
+  renderDetail(); if (fail.length) say('올리지 못했어요: ' + fail.join(', '));
+}
+function labelOf(week) { const [, m, d] = week.split('-').map(Number); return m + '월 ' + Math.ceil(d / 7) + '주'; }
+async function saveLesson(btn) {
+  const say = t => { document.getElementById('upload-state').textContent = t; }, title = EDIT.title.trim(), week = EDIT.week;
+  if (!week || new Date(week + 'T00:00:00').getDay() !== 0) { say('주일 날짜를 골라 주세요.'); document.getElementById('ed-week').focus(); return; }
+  if (LESSONS.some(l => l.week === week && l.id !== EDIT.id)) { say('그 주일의 공과가 이미 있어요. 목록에서 골라 고쳐 주세요.'); return; }
+  if (!title) { say('제목을 적어 주세요.'); document.getElementById('ed-title').focus(); return; }
+  const blocks = EDIT.blocks.map(b => b.t === 'text' ? { t: 'text', text: (b.text || '').trim() } : b.key ? { t: b.t, key: b.key, name: b.name } : { t: b.t, url: (b.url || '').trim() ? safeUrl(b.url) : '', name: (b.name || '').trim() }).filter(b => b.text || b.url || b.key);
+  if (blocks.some(b => b.url === '#')) { say('링크 주소를 다시 확인해 주세요.'); return; }
+  const row = { week, label: labelOf(week), title, attachments: blocks, body: null, preview_video_url: null, lecture_video_url: null, updated_by: MY.name, updated_at: new Date().toISOString() };
+  btn.disabled = true; say('저장하고 있어요.');
+  try {
+    let l = LESSONS.find(x => x.id === EDIT.id);
+    if (l) { await LessonDB.update(l.id, row); Object.assign(l, row); }
+    else { l = Object.assign({ id: EDIT.key, active: true }, row); await LessonDB.add(l); LESSONS.push(l); }
+    LESSONS.sort((a, b) => a.week.localeCompare(b.week)); SELECTED = l; EDIT = null; DIRTY = false; renderDetail(); renderList();
+  } catch (e) { console.error(e); btn.disabled = false; say('저장하지 못했어요. 쓴 내용은 그대로 있으니 다시 눌러 주세요.'); }
+}
+async function hideLesson(btn) {
+  if (!confirm('이 주차의 공과를 지울까요?')) return;
+  btn.disabled = true;
+  try {
+    await LessonDB.update(EDIT.id, { active: false, updated_by: MY.name, updated_at: new Date().toISOString() });
+    LESSONS = LESSONS.filter(l => l.id !== EDIT.id); EDIT = null; DIRTY = false; const cur = currentWeek();
+    SELECTED = LESSONS.find(l => l.week >= cur) || null; renderDetail(); renderList();
+  } catch (e) { console.error(e); btn.disabled = false; document.getElementById('upload-state').textContent = '지우지 못했어요. 다시 눌러 주세요.'; }
 }
 
 function renderList() {
@@ -424,9 +513,7 @@ function renderList() {
     const isNow = l.week === cur;
     const tags =
       (isNow ? '<span class="r-tag r-tag-ok">이번 주</span>' : '') +
-      (l.preview_video_url ? '<span class="r-tag lr-has-body" title="선행학습 영상 있음">선행학습</span>' : '') +
-      (l.lecture_video_url ? '<span class="r-tag lr-has-body" title="강의 영상 있음">강의</span>' : '') +
-      (l.body ? '<span class="r-tag lr-has-body" title="상세 내용 있음">내용</span>' : '');
+      [['영상', b => b.t === 'video' || isClip(b)], ['그림', b => b.t === 'image'], ['내용', b => b.t === 'text']].map(([n, f]) => blocksOf(l).some(f) ? '<span class="r-tag lr-has-body">' + n + '</span>' : '').join('');
     return monthHtml +
       '<div class="lesson-row' + (isSelected ? ' selected' : '') + (isNow ? ' now' : '') + '" onclick="selectLesson(\'' + escJs(l.id) + '\')">' +
         calHtml(l.week).replace('class="r-cal"', 'class="r-cal lr-week"') +
@@ -449,62 +536,11 @@ function keepSelectedInView(list, sel, prevScroll) {
 function toggleList() { SHOW_LIST = !SHOW_LIST; renderList(); }
 
 function selectLesson(id) {
+  if (!leaveEdit()) return;
   SELECTED = LESSONS.find(l => l.id === id) || SELECTED;
-  EDIT_MODE = false;
   renderDetail();
   renderList();
   document.getElementById('detail-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function startEdit() { EDIT_MODE = true; renderDetail(); }
-function cancelEdit() { EDIT_MODE = false; renderDetail(); }
-
-async function saveBody() {
-  const el = document.getElementById('body-input');
-  const previewEl = document.getElementById('preview-video-input');
-  const lectureEl = document.getElementById('lecture-video-input');
-  const body = el ? el.value.trim() : '';
-  const preview_video_url = previewEl ? previewEl.value.trim() : '';
-  const lecture_video_url = lectureEl ? lectureEl.value.trim() : '';
-  try {
-    await LessonDB.update(SELECTED.id, { body: body || null, preview_video_url: preview_video_url || null, lecture_video_url: lecture_video_url || null, updated_by: MY.name, updated_at: new Date().toISOString() });
-    SELECTED.body = body || null;
-    SELECTED.preview_video_url = preview_video_url || null;
-    SELECTED.lecture_video_url = lecture_video_url || null;
-    EDIT_MODE = false;
-    renderDetail();
-    renderList();
-  } catch (e) { console.error(e); alert('저장 실패 — 다시 시도해 주세요'); }
-}
-
-async function uploadFile(inputEl) {
-  const file = inputEl.files && inputEl.files[0];
-  if (!file) return;
-  const stateEl = document.getElementById('upload-state');
-  if (stateEl) stateEl.textContent = '업로드 중…';
-  try {
-    const safeName = file.name.replace(/[^\w.\-가-힣]/g, '_');
-    const key = SELECTED.id + '/' + Date.now() + '_' + safeName;
-    await LessonFiles.upload(key, file);
-    const attachments = (Array.isArray(SELECTED.attachments) ? SELECTED.attachments : []).concat([{ name: file.name, key }]);
-    await LessonDB.update(SELECTED.id, { attachments, updated_by: MY.name, updated_at: new Date().toISOString() });
-    SELECTED.attachments = attachments;
-    if (stateEl) stateEl.textContent = '업로드 완료';
-    renderDetail();
-  } catch (e) {
-    console.error(e);
-    alert('업로드 실패: ' + (e.message || e));
-  }
-}
-
-async function removeFile(key) {
-  if (!confirm('첨부파일을 목록에서 제거하시겠습니까?')) return;
-  try {
-    const attachments = (Array.isArray(SELECTED.attachments) ? SELECTED.attachments : []).filter(f => f.key !== key);
-    await LessonDB.update(SELECTED.id, { attachments, updated_by: MY.name, updated_at: new Date().toISOString() });
-    SELECTED.attachments = attachments;
-    renderDetail();
-  } catch (e) { console.error(e); alert('제거 실패 — 다시 시도해 주세요'); }
 }
 
 /* ============================================================

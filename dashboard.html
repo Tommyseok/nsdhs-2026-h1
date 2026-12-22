@@ -98,6 +98,9 @@
   .run-it .sub.need { color: var(--r-warn-ink); font-weight: 600; }
 
   /* 반이 없는 새 선생님 Home */
+  .h-duty { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 14px 16px; border-radius: 16px; background: var(--r-card); box-shadow: inset 0 0 0 2px var(--r-accent); color: inherit; text-decoration: none; } .h-duty[hidden] { display: none; } .h-duty::after { content: "›"; margin-left: auto; font-size: 22px; color: var(--r-accent); }
+  @media (max-width: 879px) { .h-duty { margin: 14px 20px 4px; } }
+  .h-duty b { display: block; font-size: 13px; color: var(--r-accent); } .h-duty b + span { display: block; margin-top: 2px; font-size: 15.5px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
   .h-new, .is-new .h-att, .is-new .h-wk, .is-new .d-cls { display: none; } .is-new .h-new { display: block; }
   .is-new .h-hero { height: 262px; } .is-new .h-hero p { font-size: 15px; color: var(--r-ink2); margin-top: 7px; }
   .h-new h3 { font-size: 13px; font-weight: 600; color: var(--r-muted); margin: 18px 0 2px; } .h-new h2 + h3 { margin-top: 4px; }
@@ -130,6 +133,9 @@
     .h-att, .h-wk { grid-row: 1; } .d-cls { grid-row: 2 / span 3; } .d-sch { grid-row: 2; } .d-bd { grid-row: 3; } .d-lesson { grid-row: 4; } .d-pray { grid-row: 5; }
   }
 </style>
+<script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
+(function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
+<style>html.r-in #gate-root { display: none !important; }</style>
 </head>
 <body class="r-body">
 
@@ -168,6 +174,8 @@
     </div></div>
 
     <div class="d-notices" id="notices-area"></div>
+
+    <a class="h-duty" id="duty-todo" href="worship-duty.html" hidden><span data-run-ic="flag"></span><span><b>예배위원</b><span id="duty-todo-text"></span></span></a>
 
     <section class="r-tile h-ask" id="ask-tile" hidden></section>
 
@@ -219,6 +227,7 @@
 <script src="assets/janggyeol.js"></script>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/runners-nav.js?v=9"></script>
+<script src="assets/runners-duty.js?v=1"></script>
 <script src="assets/run/crew.js?v=2"></script>
 <script>
 /* ============================================================
@@ -733,7 +742,7 @@ function renderNewcomer(me) {
       ['prayer.html', 'heart', '학생상황·기도', '선생님들이 함께 보는 학생상황과 기도제목'],
     ]],
     ['예배와 모임', [
-      ['lessons.html', 'book', '공과공부', '2027년은 매일성경, 교재 준비 중'],
+      ['lessons.html', 'book', '공과공부', '2027년은 매일성경으로 해요'],
       ['worship-duty.html', 'flag', '예배위원', '주일 예배를 섬기는 반 순서'],
       ['outings.html', 'map', '아웃팅', '반별 아웃팅 기록'],
     ]],
@@ -945,43 +954,21 @@ function renderBirthdays(me) {
 }
 
 /* ===== 예배위원 (다음 주 미리보기 — 전체 일정/인원 선택은 worship-duty.html) ===== */
-const DUTY_TERM_START = '2026-09-06';
-const DUTY_CLASSES = ['1반','2반','3반','4반','5반','6반','고3-1','고3-2','고3-3','고3-4'];
-function dutyNextWeek() {
-  const d = new Date(); d.setHours(0,0,0,0);
-  const sunday = new Date(d); sunday.setDate(d.getDate() - d.getDay() + 7);
-  const pad = n => String(n).padStart(2,'0');
-  return sunday.getFullYear() + '-' + pad(sunday.getMonth()+1) + '-' + pad(sunday.getDate());
-}
-function dutyClassForWeek(weekDateStr) {
-  const start = new Date(DUTY_TERM_START + 'T00:00:00');
-  const d = new Date(weekDateStr + 'T00:00:00');
-  const diffWeeks = Math.round((d - start) / (7 * 86400000));
-  const len = DUTY_CLASSES.length;
-  const idx = ((diffWeeks % len) + len) % len;
-  return DUTY_CLASSES[idx];
-}
-const DUTY_ROLES = [
-  { label: '예배기도', field: 'prayer_people' },
-  { label: '헌금위원', field: 'offering_people' },
-  { label: '안내위원', field: 'usher_people' },
-];
 async function loadDutyPreview() {
-  const week = dutyNextWeek();
-  const cls = dutyClassForWeek(week);
-  const md = fmtLessonMD(week);
-  const el = document.getElementById('mini-duty');
-  el.textContent = `${md} ${cls} 차례`;
-
-  let row = null;
+  const week = RunnersDuty.coming(), el = document.getElementById('mini-duty'), me = window.CURRENT_ME || {};
+  RunnersDuty.setOld(c => { const t = CELL_TEACHERS[c] || {}; return { students: [], teachers: [t.homeroom, t.sub].filter(Boolean) }; });
+  const map = {}, get = async path => { const r = await fetch(Hub.REST + '/' + path, { headers: Hub.H }); if (!r.ok) throw new Error('duty ' + r.status); return r.json(); };
   try {
-    const rows = await Hub.select('worship_duty?select=*&week=eq.' + week);
-    row = (rows && rows[0]) || null;
-  } catch (e) { console.warn(e); }
-  const me = window.CURRENT_ME || {};
-  const mine = me.cell && me.cell === cls;
-  el.textContent = `${md} ${cls} · ${row && row.confirmed ? '인원 확정' : '인원 미정'}`;
-  if (mine && !(row && row.confirmed)) { el.textContent = `${md} 우리 반 인원 정하기`; el.classList.add('need'); }
+    const [rows, line] = await Promise.all([get('worship_duty?select=*&active=eq.true'), get('lineup27_drafts?active=eq.true&status=eq.final&select=data&order=updated_at.desc&limit=1')]);
+    (rows || []).forEach(r => { map[r.week] = r; }); RunnersDuty.use(line);
+  } catch (e) { console.warn(e); el.textContent = `${RunnersDuty.md(week)} ${RunnersDuty.rule(week)}`; return; } // 못 읽으면 할 일을 띄우지 않는다
+  el.textContent = `${RunnersDuty.md(week)} ${RunnersDuty.classes(week, map[week]).join(', ')} · ${RunnersDuty.status(map[week])[0]}`;
+  // 우리 반 차례와 담당의 할 일은 맨 위에 따로
+  const todo = RunnersDuty.tasks(map, me.name, RunnersDuty.isLead(me)), first = todo.find(t => t.mine) || todo[0], box = document.getElementById('duty-todo');
+  if (!first) return;
+  document.getElementById('duty-todo-text').textContent = first.text + (todo.length > 1 ? ` (외 ${todo.length - 1}가지)` : '');
+  if (first.mine) box.href = 'worship-duty.html?id=' + first.week;
+  box.hidden = false;
 }
 
 /* ===== 공과공부 (이번 주만 미리보기 — 전체 목록/수정은 lessons.html) ===== */
@@ -1011,9 +998,10 @@ async function loadLessons() {
     return;
   }
   mini.textContent = `${hit.label || fmtLessonMD(hit.week)}${hit.title ? ' · ' + hit.title : ''}`;
-  const preview = hit.body
-    ? `<div class="d-lesson-body">${escapeHtml(hit.body.length > 120 ? hit.body.slice(0, 120) + '…' : hit.body)}</div>`
-    : '<div class="d-lesson-body" style="color:var(--r-muted)">아직 상세 내용이 등록되지 않았어요.</div>';
+  const blocks = Array.isArray(hit.attachments) ? hit.attachments : [], body = hit.body || (blocks.find(b => b.t === 'text') || {}).text || '';
+  const preview = body
+    ? `<div class="d-lesson-body">${escapeHtml(body.length > 120 ? body.slice(0, 120) + '…' : body)}</div>`
+    : blocks.length ? '<div class="d-lesson-body" style="color:var(--r-muted)">그림과 영상, 자료가 있어요.</div>' : '<div class="d-lesson-body" style="color:var(--r-muted)">아직 상세 내용이 등록되지 않았어요.</div>';
   const videoBtns = [
     hit.preview_video_url ? `<a class="r-btn r-btn-soft" href="${escapeHtml(safeUrl(hit.preview_video_url))}" target="_blank" rel="noopener">선행학습 영상</a>` : '',
     hit.lecture_video_url ? `<a class="r-btn r-btn-soft" href="${escapeHtml(safeUrl(hit.lecture_video_url))}" target="_blank" rel="noopener">강의 영상</a>` : '',

@@ -15,14 +15,18 @@ window.RunnersGate = (function () {
   async function check() {
     say('확인하고 있어요', '잠시만 기다려 주세요.');
     try {
-      if (!await A.session()) return say('승인받은 선생님만 볼 수 있어요', '이 화면은 카카오로 로그인하고 총무가 승인한 분에게만 보여요.', '카카오로 로그인');
+      var got = await A.client.auth.getSession();
+      // 인터넷이 잠깐 끊겨 로그인을 이어가지 못한 것은 로그아웃이 아니다. 다시 확인하게 한다
+      if (got.error && got.error.name === 'AuthRetryableFetchError') throw got.error;
+      if (!got.data.session) return say('승인받은 선생님만 볼 수 있어요', '이 화면은 카카오로 로그인하고 총무가 승인한 분에게만 보여요.', '카카오로 로그인');
       var me = await A.me();
       if (me.linked) { document.documentElement.classList.remove('rg-on'); box.remove(); open(me); return; }
       if (me.pending) return say('승인을 기다리고 있어요', '총무가 승인하면 이 화면을 볼 수 있어요.', '', true);
       say('승인받은 선생님만 볼 수 있어요', '이 카카오 계정은 아직 승인되지 않았어요. 단톡방에 있는 링크로 신청해 주세요.', '로그인 화면으로');
     } catch (e) { console.warn('gate', e); say('확인하지 못했어요', '인터넷을 확인하고 다시 눌러 주세요.', '', true); }
   }
-  again.onclick = check; check();
+  again.onclick = function () { location.reload(); }; // 로그인 부품이 조금 전 실패를 기억하므로 화면을 새로 연다
+  check();
   return {
     ready: ready, // 승인을 확인하면 내 정보와 함께 끝난다
     /* 저장소에 로그인한 선생님으로 요청한다 */
