@@ -24,7 +24,7 @@
   /* 덕현쌤 스티커: 아래에서 쏙 올라와 갸웃거리다 콩콩 뛰고, 누르면 높이 뛰며 말이 바뀐다. 얼굴 사진은 그대로 두고 통째로만 움직인다 */
   .w-star { position: relative; display: block; width: 100%; padding: 44px 0 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; } .w-star img { display: block; width: 122px; height: auto; margin: 0 auto; transform-origin: 50% 96%; filter: drop-shadow(0 4px 7px rgba(23,40,60,.2)); }
   .w-star em { position: absolute; z-index: 1; right: 2px; top: 0; padding: 7px 12px; border: 2px solid var(--r-ink); border-radius: 15px; background: #fff; font-size: 13.5px; font-style: normal; font-weight: 700; line-height: 1.25; white-space: nowrap; transform-origin: 70% 120%; } .w-star em::after { content: ""; position: absolute; left: 62%; bottom: -8px; width: 11px; height: 11px; border: solid var(--r-ink); border-width: 0 2px 2px 0; background: #fff; transform: rotate(45deg) skew(12deg, 12deg); }
-  .w-star i { position: absolute; z-index: 1; left: -26px; bottom: 14px; width: 74px; height: 64px; transform-origin: 78% 62%; } .w-star i svg { display: block; width: 100%; height: 100%; overflow: visible; transform: rotate(8deg); filter: drop-shadow(0 2px 3px rgba(23,40,60,.22)); }
+  .w-star i { position: absolute; z-index: 1; left: -26px; bottom: 14px; width: 74px; height: 64px; transform-origin: 78% 62%; } .w-star i svg { display: block; width: 100%; height: 100%; overflow: visible; transform: rotate(8deg); }
   .w-star .hop, .w-star .in { display: block; transform-origin: 50% 96%; }
   @media (prefers-reduced-motion: no-preference) {
     .w-star .in { animation: w-in .75s .1s cubic-bezier(.3,1.6,.5,1) both; } .w-star img { animation: w-idle 5.2s 1s ease-in-out infinite; } .w-star i { animation: w-horn 5.2s 1s ease-in-out infinite; } .w-star .wv path { animation: w-wave 1.3s ease-out infinite; } .w-star .wv path + path { animation-delay: .22s; } .w-star em { animation: w-pop .4s .7s cubic-bezier(.3,1.7,.5,1) both; }
@@ -103,14 +103,17 @@
 const $ = id => document.getElementById(id), A = window.RunnersAuth, BOX = 'retreat-files', MAX = 50 * 1024 * 1024;
 const el = (t, c, ...k) => { const e = document.createElement(t); if (c) e.className = c; e.append(...k.filter(x => x != null)); return e; };
 const btn = (c, t, f, label) => { const b = el('button', c, t); b.type = 'button'; b.onclick = f; if (label) b.setAttribute('aria-label', label); return b; };
-const HORN = `<svg viewBox="0 0 120 104" fill="none" stroke="#17171A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-<g class="wv" stroke="#E4573D" stroke-width="4.2"><path d="M21 34c-4 5-6 10-6 16s2 11 6 16"/><path d="M11 25C5 33 3 41 3 50s2 17 8 25"/></g>
-<path d="M99 62c12 3 15 17 6 25-6 5-14 4-19 0" stroke="#17171A" stroke-width="5.4"/><path d="M99 62c12 3 15 17 6 25-6 5-14 4-19 0" stroke="#E4573D" stroke-width="2.4"/>
-<path d="M76 60h15l5 28c.6 3.4-1.6 6-5 6h-6.500c-3 0-5-1.800-5.600-4.700z" fill="#1E2F4D"/><path d="M83 74h8M84.500 80h7.600" stroke="#6F86A8" stroke-width="2"/><path d="M75.500 62c-5 1-6.500 6-3.500 10.500l6 1" fill="#fff"/>
-<path d="M39 13 78 36v28L39 87z" fill="#fff"/><path d="M39 66 78 56v8L39 87z" fill="#D5E3EE" stroke="none"/><path d="M56 23 66 29v42l-10 6z" fill="#1F72A3" stroke="none"/><path d="M56 63.500 66 61v10l-10 6z" fill="#17587F" stroke="none"/><path d="M39 13 78 36v28L39 87z"/><path d="M47 25.500 53 29" stroke="#fff" stroke-width="3"/><path d="M59 32.500l4.500 2.600" stroke="#9CCBE6" stroke-width="2.600"/>
-<path d="M78 35h12c6 0 10 5 10 15s-4 15-10 15H78z" fill="#1F72A3"/><path d="M79.300 56.500h19c-1.500 5-4.500 7.200-8.300 7.200H79.300z" fill="#17587F" stroke="none"/><path d="M78 35h12c6 0 10 5 10 15s-4 15-10 15H78z"/><path d="M83 41h8" stroke="#9CCBE6" stroke-width="2.600"/><path d="M100 45c3.500.4 5 2.200 5 5s-1.500 4.600-5 5" fill="#1E2F4D"/>
-<ellipse cx="39" cy="50" rx="12" ry="38" fill="#1F72A3"/><ellipse cx="37.500" cy="50" rx="8.600" ry="32" fill="#1E2F4D" stroke-width="2"/><path d="M34 31c-2.600 5-3.500 11.500-3.300 18" stroke="#54719B" stroke-width="2.200"/><ellipse cx="40.500" cy="50" rx="3.600" ry="10" fill="#FBD9A8" stroke-width="2"/><path d="M46.500 24c1.300 4 2.200 8.500 2.600 13" stroke="#9CCBE6" stroke-width="2.200"/>
-</svg>`; // 확성기 그림
+const HORN = `<svg viewBox="0 0 120 104" fill="none" stroke="#17171A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<defs><clipPath id="hn-c"><path d="M40 14c12 9 25 16.500 38 21.500V64c-13 4-26 11.500-38 21.500z"/></clipPath></defs>
+<g class="wv"><path d="M20 33l-9-5M17.500 50H6M20 67l-9 5"/><path d="M24 20l-6-7M24 80l-6 7"/></g>
+<path d="M97 63c10 2 14 12 7.500 20.500-5 6-12.500 6.500-18.500 3" stroke-width="4.600"/><path d="M97 63c10 2 14 12 7.500 20.500-5 6-12.500 6.500-18.500 3" stroke="#C8453A" stroke-width="1.700"/>
+<path d="M76.500 62.500c-4.500.5-6.500 5-4 9.500l6.500 2" fill="#fff"/><path d="M77 61h13.500l4.300 25c.6 3.300-1 5.500-4.200 5.500h-6c-2.700 0-4.400-1.300-4.900-4z" fill="#22365C"/><path d="M83.500 73.500l6.500-.5M84.500 79l6.500-.5" stroke="#E9DDC4" stroke-width="1.300"/>
+<path d="M40 14c12 9 25 16.500 38 21.500V64c-13 4-26 11.500-38 21.500z" fill="#fff"/>
+<g clip-path="url(#hn-c)"><path d="M55 10c3.500 26 3.500 54 0 80h13c3-26 3-54 0-80z" fill="#22365C"/><path d="M59.300 10c3.300 26 3.300 54 0 80M64.300 10c3.200 26 3.200 54 0 80M57.500 37.500l12.500 1.700M57.700 46.700l12.300.7M57.700 55.800l12.300-.7M57.500 65l12.500-2" stroke="#E9DDC4" stroke-width="1" stroke-linecap="butt"/><path d="M55 10c3.500 26 3.500 54 0 80M68 10c3 26 3 54 0 80" stroke-width="1.700"/></g>
+<path d="M40 14c12 9 25 16.500 38 21.500V64c-13 4-26 11.500-38 21.500"/>
+<path d="M78 34.500c5-.8 9-.8 13 0 5.500 1.200 8.500 7.500 8.500 15.300S96.500 64 91 65.200c-4 .8-8 .8-13 0z" fill="#1273A8"/><path d="M82.500 35.500c1.300 9.500 1.300 19 0 28.600" stroke="#E9DDC4" stroke-width="1.500"/><path d="M99 45.500c3.500 0 5 1.700 5 4.400s-1.500 4.300-5 4.300" fill="#fff"/><circle cx="91" cy="49.800" r="2.300" fill="#F3D9A6" stroke-width="1.500"/>
+<ellipse cx="39" cy="50" rx="10.500" ry="36.500" fill="#1273A8"/><ellipse cx="37.300" cy="50" rx="7.600" ry="31.500" fill="#fff" stroke-width="1.700"/><path d="M35 24c-2.500 7-3.400 16-3.200 25" stroke-width="1.300"/><path d="M44 44c-4 .3-6.500 2.700-6.500 6s2.500 5.700 6.500 6" fill="#22365C" stroke-width="1.700"/>
+</svg>`; // 확성기. 다른 일러스트처럼 가는 검은 선, 흰 바탕, 교복 파랑과 체크무늬, 크림색 선으로
 const HI = ['알려드립니다아~', '궁금하면 Q&A!', '수련회 같이 가요~'];
 const TABS = [['news', '덕현쌤이 알려드립니다아~'], ['qa', 'Q&A'], ['cal', '일정']], WHERE = { talk: 'qa', plan: 'cal' }; // 나머지 글은 모두 게시판에
 let D = null, FIX = [], FIXBAD = false, URLS = {}, TAB = 'news', MON = null, SEL = null, EDIT = null, LINKTO = null;
