@@ -23,6 +23,9 @@
   .l-msg { font-size: 14.5px; line-height: 1.65; margin: 0 0 16px; color: var(--r-ink2); }
   .l-msg.bad { color: var(--r-warn-ink); font-weight: 600; }
   .l-more { display: block; width: 100%; margin-top: 10px; text-align: center; font-size: 14px; }
+  .l-hi { margin: -6px 0 16px; } .l-hi img { display: block; width: 210px; height: auto; margin: 0 0 14px auto; }
+  .l-app { background: var(--r-sunken); border-radius: 14px; padding: 16px; margin-bottom: 20px; } .l-app p { font-size: 13.5px; line-height: 1.6; color: var(--r-ink2); margin: 2px 0 12px; }
+  .l-hi h2 { font-size: 15px; font-weight: 700; margin: 0 0 2px; } .l-hi .r-row { padding: 10px 0; }
   .l-info { width: 100%; margin: 0 0 16px; border-collapse: collapse; font-size: 14px; }
   .l-info td { padding: 9px 0; border-top: 1px solid var(--r-line); } .l-info td:first-child { color: var(--r-muted); width: 44%; }
 </style>
@@ -33,6 +36,7 @@
     <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
     <h1 id="title">선생님 로그인</h1>
     <p class="l-msg" id="msg" role="status">확인하고 있어요.</p>
+    <div class="l-hi" id="hi" hidden><img src="assets/run/pair.webp" width="694" height="504" alt=""><div class="l-app" id="app" hidden><h2>앱으로 추가해 두세요</h2><p id="app-msg">다음부터 휴대폰 홈 화면에서 바로 열 수 있어요. 추가한 앱을 처음 열면 카카오 로그인을 한 번 더 눌러 주세요.</p><a class="r-btn r-btn-accent r-btn-block" id="app-add" href="install.html?from=login">홈 화면에 앱 추가</a></div><div id="plan" hidden><h2>다가오는 일정</h2><div id="plan-list"></div></div></div>
     <table class="l-info" id="info" hidden><tbody></tbody></table>
     <button class="kakao" id="kakao" type="button" hidden>
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.2 4.700 6.600l-1 3.700c-.1.400.300.700.600.500l4.400-2.900c.400 0 .900.100 1.300.100 5.500 0 10-3.500 10-7.900S17.500 3 12 3z"/></svg>
@@ -54,12 +58,12 @@
 <script>
 const $ = id => document.getElementById(id), A = window.RunnersAuth, INV = 'nsdhs-hs-invite', JOIN = 'nsdhs-hs-join', NEXT = 'nsdhs-hs-next';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
-let WAITING = false;
+let WAITING = '', SINCE = 0, TIMER = 0;
 function show(title, msg, o) {
   o = o || {};
   $('title').textContent = title; $('msg').textContent = msg; $('msg').className = 'l-msg' + (o.bad ? ' bad' : '');
-  ['kakao', 'again', 'home', 'out', 'note', 'info', 'pick', 'repick'].forEach(k => { $(k).hidden = !(o.on || []).includes(k); });
-  $('kakao').disabled = $('ask').disabled = false; WAITING = !!o.wait;
+  ['kakao', 'again', 'home', 'out', 'note', 'info', 'pick', 'repick', 'hi'].forEach(k => { $(k).hidden = !(o.on || []).includes(k); });
+  $('kakao').disabled = $('ask').disabled = false; WAITING = o.wait || ''; clearTimeout(TIMER);
 }
 /* 초대 링크 값과 돌아갈 화면은 카카오에 다녀오는 동안만 이 기기에 둔다 (1시간) */
 const fresh = k => { const v = store.get(k); if (v && Date.now() - v.t < 3600000) return v.v; store.del(k); return ''; };
@@ -80,11 +84,52 @@ async function showPick(bad) {
   $('who').replaceChildren(new Option('이름을 고르세요', ''), ...list.map(t => new Option(t.name, t.id)));
   show('본인 이름 고르기', bad || '총무가 카카오 별명과 사진을 보고 확인해요. 이름이 없으면 총무에게 알려 주세요.', { bad, on: ['pick', 'out'] });
 }
-const showWait = n => show('승인을 기다리고 있어요', n + ' 선생님으로 신청했어요. 총무가 승인하면 들어올 수 있어요.', { wait: 1, on: ['again', 'out'].concat(fresh(JOIN) ? ['repick'] : []) });
+/* 승인 전에는 이 화면만 보인다 (학생 정보 없음). 승인되면 저절로 들어간다 */
+function showWait(n) {
+  show('', '총무가 확인하면 전체 화면이 저절로 열려요. 이 화면을 닫았다가 나중에 다시 열어도 돼요.', { wait: n, on: ['hi', 'out'].concat(fresh(JOIN) ? ['repick'] : []) });
+  $('title').replaceChildren('안녕하세요!', document.createElement('br'), n + ' 선생님');
+  SINCE = Date.now(); showPlan(); next();
+}
+const next = () => { clearTimeout(TIMER); TIMER = setTimeout(look, Date.now() - SINCE < 600000 ? 5000 : 30000); };
+async function look() {
+  if (!WAITING || document.hidden) return;
+  const n = WAITING;
+  try {
+    const me = await A.me();
+    if (WAITING !== n) return;
+    if (me.pending === n) return next();
+    if (me.pending) return showWait(me.pending);
+    if (me.linked || me.blocked) return run();
+    return again();
+  } catch (e) { console.warn(e); if (WAITING === n) next(); }
+}
+/* 총무가 신청을 거절하면 그 계정 정보가 지워지므로 카카오 로그인부터 다시 한다 */
+async function again() {
+  await A.signOut().catch(() => {});
+  show('다시 신청해 주세요', fresh(JOIN) ? '신청이 승인되지 않았어요. 다시 로그인해서 본인 이름을 골라 주세요. 이름이 맞았다면 총무에게 알려 주세요.' : '신청이 승인되지 않았어요. 단톡방 링크를 다시 열어 주세요. 이름이 맞았다면 총무에게 알려 주세요.', { bad: 1, on: fresh(JOIN) ? ['kakao', 'note'] : [] });
+}
+/* 기다리는 동안 앱 추가. 안드로이드 Chrome은 바로 설치 창, 나머지는 설명 화면으로 */
+let PROMPT = null;
+const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const showApp = () => { $('app').hidden = isApp() || !(PROMPT || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)); };
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); PROMPT = e; showApp(); });
+window.addEventListener('appinstalled', () => { $('app-msg').textContent = '추가했어요. 홈 화면의 아이콘으로 열고 카카오 로그인을 한 번 눌러 주세요.'; $('app-add').hidden = true; });
+$('app-add').onclick = e => { if (PROMPT) { e.preventDefault(); PROMPT.prompt(); PROMPT = null; } };
+async function showPlan() {
+  showApp();
+  const d = new Date(), day = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-');
+  const r = await A.client.from('schedule').select('date,title,note').eq('active', true).gte('date', day).order('date').limit(4);
+  if (r.error || !r.data.length) return;
+  $('plan-list').replaceChildren(...r.data.map(x => {
+    const el = (t, c, ...k) => { const e = document.createElement(t); if (c) e.className = c; e.append(...k); return e; }, w = new Date(x.date + 'T00:00:00');
+    return el('div', 'r-row', el('div', 'r-cal', el('small', '', (w.getMonth() + 1) + '월'), el('b', '', String(w.getDate()))), el('div', 'r-row-main', el('div', 'r-row-t', x.title || ''), el('div', 'r-row-s', (w.getDay() ? '일월화수목금토'[w.getDay()] + '요일' : '주일') + (x.note ? ' · ' + x.note : ''))));
+  }));
+  $('plan').hidden = false;
+}
 async function showCheck(me, s) {
   const u = await A.client.auth.getUser();
   if (u.error) throw u.error;
-  const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const app = isApp();
   $('info').tBodies[0].replaceChildren(...[['연 곳', app ? '설치한 앱' : '브라우저'], ['처음 로그인', time(u.data.user.last_sign_in_at)], ['다음 자동 갱신', time(s.expires_at * 1000)], ['방금 확인', time(Date.now()) + ' 정상']].map(r => {
     const tr = document.createElement('tr'); r.forEach(x => { const td = document.createElement('td'); td.textContent = x; tr.append(td); }); return tr; }));
   show(me.name + ' 선생님', '이 기기에서 로그인되어 있어요.', { on: ['info', 'again', 'home', 'out'] });
@@ -103,7 +148,7 @@ async function start() {
   if (!s) {
     const name = inv ? await A.rpc('hs_invite_name', { token: inv }) : '';
     if (inv && !name) { store.del(INV); return show('초대 링크', '이미 썼거나 기간이 지난 링크예요. 총무에게 새 링크를 요청해 주세요. 전에 연결했다면 아래 버튼으로 로그인하면 돼요.', { bad: 1, on: ['kakao', 'note'] }); }
-    return show(name ? name + ' 선생님, 맞으신가요?' : '선생님 로그인', retry || (name ? '맞으면 카카오로 로그인해 주세요. 다음부터는 바로 열려요.' : fresh(JOIN) ? '카카오로 로그인하고 본인 이름을 골라 주세요. 총무가 승인하면 들어올 수 있어요.' : '처음이면 총무가 보낸 초대 링크로 들어와 주세요.'), { bad: retry, on: ['kakao', 'note'] });
+    return show(name ? name + ' 선생님, 맞으신가요?' : '선생님 로그인', retry || (name ? '맞으면 카카오로 로그인해 주세요. 다음부터는 바로 열려요.' : fresh(JOIN) ? '카카오로 로그인하고 본인 이름을 골라 주세요. 총무가 확인하면 전체 화면이 열려요.' : '처음이면 총무가 보낸 초대 링크로 들어와 주세요.'), { bad: retry, on: ['kakao', 'note'] });
   }
   let bad = '';
   if (inv) {
@@ -131,10 +176,10 @@ $('ask').onclick = async () => {
   try {
     const r = await A.rpc('hs_join_request', { code: fresh(JOIN), teacher: Number($('who').value) });
     if (r.ok) showWait(r.name); else if (r.reason === 'linked') run(); else await showPick(r.reason === 'taken' ? '방금 다른 분과 연결된 이름이에요. 본인 이름이 맞으면 총무에게 알려 주세요.' : '');
-  } catch (e) { oops(e); }
+  } catch (e) { if (e.code === '23503') again(); else oops(e); } // 23503: 거절되어 지워진 계정
 };
 $('repick').onclick = () => showPick().catch(oops);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && WAITING) run(); }); // 다른 앱에 갔다 오면 승인됐는지 다시 본다
+document.addEventListener('visibilitychange', () => { if (!document.hidden && WAITING) look(); }); // 다른 앱에 갔다 오면 승인됐는지 바로 본다
 $('out').onclick = async () => {
   await A.signOut(); ['mock_teacher', 'attendance_data', 'prayer_data', INV, JOIN, NEXT].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   show('로그아웃했어요', '다시 쓰려면 카카오로 로그인해 주세요.', { on: ['kakao'] });

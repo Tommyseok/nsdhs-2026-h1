@@ -83,6 +83,7 @@
   .lg-row .nm { flex: 1; min-width: 130px; } @media (max-width: 559px) { .lg-row .nm { flex-basis: 100%; } .lg-row .tag { margin-right: auto; } } .lg-link .mini-edit { background: var(--r-card) !important; } .lg-row .nm small { color: var(--r-muted); font-size: 12.5px; margin-left: 4px; }
   .lg-link { flex-basis: 100%; background: var(--r-sunken); border-radius: 12px; padding: 12px; font-size: 13px; line-height: 1.6; }
   .lg-link p { margin: 0 0 10px; white-space: pre-line; overflow-wrap: anywhere; }
+  #login-card { scroll-margin-top: 72px; }
   .lg-req { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--r-line); font-size: 14px; }
   .lg-req img, .lg-req .no { width: 52px; height: 52px; border-radius: 14px; object-fit: cover; background: var(--r-sunken); flex: none; }
   .lg-req .who { flex: 1; min-width: 150px; line-height: 1.5; } .lg-req .who b { display: block; font-size: 15px; } .lg-req .who small { color: var(--r-muted); font-size: 12.5px; }
@@ -692,7 +693,7 @@ async function toggleNav(key, checked){
 }
 
 /* 6) 선생님 로그인: 초대, 연결 끊기, 막기. 권한은 저장소가 카카오 로그인으로 확인한다 */
-let LG = [], LG_REQ = { link: null, list: [] }, LG_LINK = null, LG_EDIT = null, LG_ERR = '';
+let MY_LOGIN = '', LG = [], LG_REQ = { link: null, list: [] }, LG_LINK = null, LG_EDIT = null, LG_NOTI = { on: false }, LG_ERR = '';
 async function renderLogin(){
   const el=document.getElementById('login-card'); if(!el) return;
   const head=`<h2><span class="h-ic">${ic('key',18)}</span>선생님 로그인</h2>`, link=(t,h)=>`<a class="r-btn r-btn-soft" href="${h}">${t}</a>`;
@@ -700,8 +701,9 @@ async function renderLogin(){
   try{
     if(!(await RunnersAuth.session())){ el.innerHTML=head+`<div class="lg-me"><span>카카오로 로그인하면 선생님을 초대할 수 있어요.</span>${link('로그인','login.html?next=admin.html')}</div>`; return; }
     me=await RunnersAuth.me();
+    MY_LOGIN=me.name;
     if(!me.invite){ el.innerHTML=head+`<div class="lg-me"><span>${me.linked?esc(me.name)+' 선생님으로 로그인되어 있어요. 초대는 총무만 할 수 있어요.':'연결되지 않은 카카오 계정이에요.'}</span>${link('확인','login.html?check')}</div>`; return; }
-    [LG,LG_REQ]=await Promise.all([RunnersAuth.rpc('hs_login_list'),RunnersAuth.rpc('hs_login_requests')]);
+    [LG,LG_REQ]=await Promise.all([RunnersAuth.rpc('hs_login_list'),RunnersAuth.rpc('hs_login_requests')]); await lgNotiState();
   }catch(e){ console.warn('login card',e); el.innerHTML=head+'<div class="sub">불러오지 못했어요. 화면을 새로 고쳐 주세요.</div>'; return; }
   const on=LG.filter(t=>t.active), work=on.filter(t=>!t.rest), site=new Set(TEACHERS.map(t=>t.name)), hm=d=>new Date(d).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
   const reqs=LG_REQ.list.map((q,i)=>{ const pic=/^https?:\/\/[a-z0-9.-]+\.kakaocdn\.net\//i.test(q.pic)?q.pic.replace(/^http:/i,'https:'):'';
@@ -717,10 +719,34 @@ async function renderLogin(){
   el.innerHTML=head+`<div class="sub">섬기는 선생님 ${work.length}명 중 ${work.filter(t=>t.accounts.length).length}명 연결 · 안식 ${on.length-work.length}명</div>
     <div class="lg-me"><span>${esc(me.name)} 선생님으로 로그인됨</span>${link('확인','login.html?check')}</div>
     ${LG_ERR?`<div class="tag danger" role="alert">${esc(LG_ERR)}</div>`:''}
-    <h3 class="lg-h">승인 기다림 ${LG_REQ.list.length}명</h3>${reqs?'<div class="sub">별명이나 사진으로 누구인지 모르겠으면 선생님께 물어본 뒤 승인해 주세요.</div>'+reqs:'<div class="sub">새 신청이 없어요.</div>'}
+    <h3 class="lg-h">승인 기다림 ${LG_REQ.list.length}명</h3>${reqs?'<div class="sub">별명이나 사진으로 누구인지 모르겠으면 선생님께 물어본 뒤 승인해 주세요.</div>'+reqs:'<div class="sub">새 신청이 없어요.</div>'}${lgNotiRow()}
     <h3 class="lg-h">단톡방 링크</h3><div class="sub">선생님 단톡방에만 올려 주세요. 이름 목록에는 아직 연결되지 않은 선생님만 나오고, 안식 선생님은 빠져요.</div>${join}
     <h3 class="lg-h">명단</h3>${rows}<div class="lg-row">${LG_EDIT===0?form(null):'<button class="r-btn r-btn-soft r-btn-block" onclick="lgEdit(0)">선생님 추가</button>'}</div>`;
+  if(location.hash==='#login-card'){ history.replaceState(null,'',location.pathname); el.scrollIntoView(); } // 알림을 눌러 들어온 경우
 }
+/* 신청이 오면 이 기기로 알림. 로그인한 총무가 켠 기기에만 간다 */
+const LG_PUSH = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const lgSub=async()=>{ const g=await navigator.serviceWorker.getRegistration(); return g?g.pushManager.getSubscription():null; };
+async function lgNotiState(){ if(!LG_PUSH) return; try{ const s=await lgSub(); LG_NOTI.on=!!s&&await RunnersAuth.rpc('hs_login_notify',{endpoint:s.endpoint,on_:null}); }catch(e){ console.warn('notify',e); LG_NOTI.on=false; } }
+function lgNotiRow(){
+  const txt=!LG_PUSH?'신청 알림은 <a href="install.html">홈 화면에 추가한 앱</a>에서 켤 수 있어요.':Notification.permission==='denied'?'이 기기에서 알림이 차단되어 있어요. 기기 설정에서 허용해 주세요.':LG_NOTI.on?'신청이 오면 이 기기로 알림이 와요.':'신청이 오면 이 기기로 알림을 받을 수 있어요.';
+  return `<div class="lg-me" style="margin-top:12px"><span>${txt}</span>${LG_PUSH&&Notification.permission!=='denied'?`<button class="mini-edit" id="lg-noti" onclick="lgNoti()">${LG_NOTI.on?'끄기':'알림 켜기'}</button>`:''}</div>`;
+}
+function lgNoti(){
+  const on=!LG_NOTI.on, ask=on&&Notification.permission!=='granted'?Notification.requestPermission():Promise.resolve('granted'); // 권한 창은 누른 순간에 바로 띄워야 한다
+  document.getElementById('lg-noti').disabled=true;
+  return lgRun(async()=>{
+    if(await ask!=='granted') return '알림을 허용해야 켤 수 있어요.';
+    let s=await lgSub();
+    if(on){
+      if(!s){ const {key}=await Push.call({action:'key'}), g=await navigator.serviceWorker.ready; s=await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob((key+'='.repeat((4-key.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))}); }
+      const t=TEACHERS.find(t=>t.name===MY_LOGIN)||{};
+      await Push.call({action:'subscribe',subscription:s.toJSON(),teacher:MY_LOGIN,cell:t.cell||null});
+    }
+    if(s) await RunnersAuth.rpc('hs_login_notify',{endpoint:s.endpoint,on_:on});
+  });
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&LG.length&&LG_EDIT===null) renderLogin(); }); // 알림을 보고 돌아오면 새 신청이 보이게
 async function lgRun(fn){ LG_ERR=''; try{ LG_ERR=(await fn())||''; }catch(e){ console.warn(e); LG_ERR='저장하지 못했어요. 다시 눌러 주세요.'; } await renderLogin(); }
 const lgName=id=>(LG.find(t=>t.id===id)||{}).name||'';
 function lgInvite(id){ return lgRun(async()=>{
