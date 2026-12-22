@@ -45,6 +45,11 @@
   .t-vault .ic { width: 40px; height: 40px; border-radius: 14px; background: var(--r-note-soft); color: var(--r-note); display: grid; place-items: center; flex: none; }
   .t-vault .tx { flex: 1; min-width: 200px; }
   .t-vault .r-btn { padding: 9px 14px; font-size: 13px; }
+  .t-vault[hidden] { display: none; }
+  #pair-lock { margin: 0 0 14px; }
+  .pl-row { display: flex; gap: 8px; flex: 1; min-width: 220px; max-width: 360px; }
+  .pl-row .r-input { flex: 1; min-width: 0; }
+  #pair-lock-err { display: block; font-weight: 600; color: var(--r-warn-ink); }
   .data-entry-banner { margin-top: 14px; padding: 14px 16px; background: var(--r-card); border-radius: var(--r-radius); font-size: 13px; color: var(--r-ink2); line-height: 1.65; }
   .data-entry-banner strong { color: var(--r-ink); }
   .share-banner { margin-top: 14px; padding: 14px 16px; background: var(--r-card); border-radius: var(--r-radius); font-size: 13px; color: var(--r-ink2); line-height: 1.6;
@@ -235,6 +240,10 @@
       </div>
     </div>
 
+    <form class="t-vault" id="pair-lock" hidden onsubmit="submitPairLock(event)">
+      <label class="tx" for="pair-code">함께 둘 학생은 관계도 코드로 열어요.<span id="pair-lock-err" role="status"></span></label>
+      <span class="pl-row"><input type="password" id="pair-code" class="r-input" placeholder="관계도 코드" autocomplete="off"><button class="r-btn r-btn-accent" type="submit">열기</button></span>
+    </form>
     <div id="root"></div>
     <div id="root-contact" style="display:none"></div>
     <div id="root-share" style="display:none"></div>
@@ -583,25 +592,40 @@ let STUDENT_NOTES = {};
 /* ====================================================================
  * 5. 분리/유지 페어
  * ==================================================================== */
-const SPLIT_PAIRS = [
-  ['전지훈','연해준','5/17 싸움, 차편도 분리'],
-  ['강은교','한미소','미소가 차단, 완전 절교'],
-  ['양인혁','김준수','동반 지각 페어'],
-  ['김준수','정승빈','시끄러움'],
-  ['이가영','김도연','가영의 장문 카톡으로 상처'],
-  ['오은수','오은규','본인 요청'],
-  ['곽지원','조인상','매번 같은 반 → 본인 투덜'],
-];
-const KEEP_PAIRS = [
-  ['민예원','이수지','신앙·관계 적응 시간 필요'],
-  ['전지훈','이수지','카톡 라포 형성됨'],
-  ['강은교','연해준','은교 본인 요청'],
-  ['강은교','유나린','수용해줄 또래'],
-  ['이에녹','석준원','케미 좋음'],
-  ['장세민','곽지원','친한 그룹'],
-  ['장세민','정원영','친한 그룹'],
-  ['장세민','주성','친한 그룹'],
-];
+// 떼어 놓을·붙일 학생과 이유는 assets/pairs.enc.json (AES-GCM). 관계도 코드로 연 뒤에 채운다
+const PairLock = (() => {
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const self = { open: false };
+  self.unlock = async code => {
+    let box;
+    try { const r = await fetch('assets/pairs.enc.json', { cache: 'no-cache' }); if (!r.ok) throw 0; box = await r.json(); } catch (e) { throw new Error('net'); }
+    const b = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: unb64(box.salt), iterations: box.iter, hash: 'SHA-256' }, b, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    let d;
+    try { d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, key, unb64(box.cipher)))); } catch (e) { throw new Error('code'); }
+    SPLIT_PAIRS = d.split; KEEP_PAIRS = d.keep; self.open = true;
+    try { sessionStorage.setItem('rel_code', code); } catch (e) {}
+    showPairLock(); render();
+  };
+  return self;
+})();
+function showPairLock() { document.getElementById('pair-lock').hidden = PairLock.open || CURRENT_TAB !== 'care'; }
+async function submitPairLock(ev) {
+  ev.preventDefault();
+  const i = document.getElementById('pair-code'), m = document.getElementById('pair-lock-err'), code = i.value.trim();
+  if (!code) return;
+  m.textContent = '여는 중이에요';
+  try { await PairLock.unlock(code); i.value = m.textContent = ''; }
+  catch (e) { m.textContent = e.message === 'code' ? '코드가 맞지 않아요.' : '불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'; }
+}
+async function tryPairRestore() {
+  let code = null;
+  try { code = sessionStorage.getItem('rel_code'); } catch (e) {}
+  if (code) { try { await PairLock.unlock(code); return; } catch (e) {} }
+  showPairLock();
+}
+let SPLIT_PAIRS = [];
+let KEEP_PAIRS = [];
 
 /* ====================================================================
  * 5-B. 학교 · 연락처 · 가족 정보 (CONTACT)
@@ -1275,6 +1299,7 @@ function switchTab(tab) {
   document.querySelectorAll('.tab-btn').forEach(b => {
     b.classList.toggle('active', b.getAttribute('data-tab') === tab);
   });
+  showPairLock();
   if (tab === 'contact' && !CONTACT_RENDERED) {
     renderContact();
     CONTACT_RENDERED = true;
@@ -1329,6 +1354,7 @@ function render() {
  * ==================================================================== */
 authorize();
 tryVaultRestore();
+tryPairRestore();
 </script>
 </body>
 </html>
