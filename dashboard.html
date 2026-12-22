@@ -101,6 +101,13 @@
   .is-new .h-hero { height: 262px; } .is-new .h-hero p { font-size: 15px; color: var(--r-ink2); margin-top: 7px; }
   .h-new h3 { font-size: 13px; font-weight: 600; color: var(--r-muted); margin: 18px 0 2px; } .h-new h2 + h3 { margin-top: 4px; }
   .h-new .run-it { min-height: 64px; border-top: 1px solid var(--r-line); color: inherit; text-decoration: none; } .h-new h3 + .run-it { border-top: 0; }
+  .n-ask { display: block; margin: 0 0 26px; padding: 18px 14px 0; background: var(--run-sky); border-radius: 22px; color: inherit; text-decoration: none; overflow: hidden; }
+  .n-say { display: block; max-width: 330px; margin: 0 auto 10px; padding: 15px 16px 16px; background: #fff; border: 2px solid var(--r-ink); border-radius: 20px; text-align: center; }
+  .n-say b { display: block; margin-bottom: 12px; font-size: 20px; line-height: 1.4; letter-spacing: -.035em; } .n-say .r-btn { width: 100%; }
+  .n-ask.on .n-say { animation: n-bump .5s 1.5s ease-out; } .n-ask.on .r-btn { animation: n-poke 1.9s 2.35s ease-in-out infinite; }
+  @keyframes n-bump { 25% { transform: translateY(-9px) rotate(-1.6deg); } 55% { transform: translateY(3px) rotate(1.2deg); } 80% { transform: translateY(-2px); } }
+  @keyframes n-poke { 0%, 42%, 100% { transform: none; } 14%, 28% { transform: translateY(-3px) scale(1.03); } 21% { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .n-ask * { animation: none !important; } }
   .h-new .run-it .sub { -webkit-line-clamp: 2; word-break: keep-all; }
 
   .d-stu .nm, .d-pr-h b { font-weight: 600; } .d-pct { font-weight: 600; } .d-bars i { width: 6px; height: 18px; }
@@ -208,6 +215,7 @@
 <script src="assets/janggyeol.js"></script>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/runners-nav.js?v=9"></script>
+<script src="assets/run/crew.js?v=1"></script>
 <script>
 /* ============================================================
  * 0. 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -713,8 +721,14 @@ function renderNewcomer(me) {
       ['outings.html', 'map', '아웃팅', '반별 아웃팅 기록'],
     ]],
   ];
-  document.getElementById('new-tile').innerHTML = '<h2 class="r-tile-h">고등부 살펴보기</h2>' + groups.map(([g, items]) => `<h3>${g}</h3>` + items.map(([href, ic, t, d]) =>
+  let mine = {}; try { mine = JSON.parse(localStorage.getItem('nsdhs-hs-intro')) || {}; } catch (e) {}
+  if (mine.name !== me.name) mine = {};
+  const wrote = mine.contact && mine.intro;
+  const card = '<h2 class="r-tile-h">내 소개</h2>' + (wrote ? `<a class="run-it" href="my-info.html" style="border-top:0;margin-bottom:22px"><span>${RunIcons.svg('bib', 30)}</span><span><b>내 소개 보기</b><span class="sub">적은 내용을 고치거나 다른 선생님 소개를 볼 수 있어요</span></span></a>`
+    : `<a class="n-ask" id="n-ask" href="my-info.html"><span class="n-say"><b>${mine.intro ? '생일과 전화번호도<br>확인해 주세요!' : escapeHtml(me.name) + ' 선생님,<br>소개해 주세요!'}</b><span class="r-btn r-btn-accent">${mine.intro ? '확인하기' : '자기소개 쓰기'}</span></span></a>`);
+  document.getElementById('new-tile').innerHTML = card + `<h2 class="r-tile-h">고등부 살펴보기</h2>` + groups.map(([g, items]) => `<h3>${g}</h3>` + items.map(([href, ic, t, d]) =>
     `<a class="run-it" href="${escapeHtml(href)}"><span>${RunIcons.svg(ic, 30)}</span><span><b>${t}</b><span class="sub">${d}</span></span></a>`).join('')).join('');
+  const ask = document.getElementById('n-ask'); if (ask) RunCrew(ask, () => ask.classList.add('on')); // 적을 때까지 Home을 열 때마다 달려온다
 }
 
 /* ===== 주일 출석 입력 (달리는 학생이 입력한 만큼 앞으로 간다) ===== */

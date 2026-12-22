@@ -202,6 +202,7 @@
 <script src="assets/runners-nav.js?v=9"></script>
 <script src="assets/vendor/supabase-js-2.121.0.js"></script>
 <script src="assets/runners-auth.js?v=1"></script>
+<script src="assets/runners-contact.js?v=1"></script>
 <script>
 /* ============ Supabase Hub (접속 로그 + 출석 + 일반 조회) ============ */
 const Hub = (function () {
@@ -721,15 +722,40 @@ async function renderLogin(){
     ${LG_ERR?`<div class="tag danger" role="alert">${esc(LG_ERR)}</div>`:''}
     <h3 class="lg-h">승인 기다림 ${LG_REQ.list.length}명</h3>${reqs?'<div class="sub">별명이나 사진으로 누구인지 모르겠으면 선생님께 물어본 뒤 승인해 주세요.</div>'+reqs:'<div class="sub">새 신청이 없어요.</div>'}${lgNotiRow()}
     <h3 class="lg-h">단톡방 링크</h3><div class="sub">선생님 단톡방에만 올려 주세요. 이름 목록에는 아직 연결되지 않은 선생님만 나오고, 안식 선생님은 빠져요.</div>${join}
+    <h3 class="lg-h">생일·전화번호 확인</h3><div id="lg-ct">${ctHtml()}</div>
     <h3 class="lg-h">명단</h3>${rows}<div class="lg-row">${LG_EDIT===0?form(null):'<button class="r-btn r-btn-soft r-btn-block" onclick="lgEdit(0)">선생님 추가</button>'}</div>`;
   if(location.hash==='#login-card'){ history.replaceState(null,'',location.pathname); el.scrollIntoView(); } // 알림을 눌러 들어온 경우
+}
+/* 생일·전화번호: 눌러야 불러온다. 붙여 넣은 글은 이 화면에서만 읽고 이름·생일·전화번호만 저장한다 */
+let CT = null, CT_IN = null, CT_ERR = '';
+const ctDraw=()=>{ const e=document.getElementById('lg-ct'); if(e) e.innerHTML=ctHtml(); };
+function ctHtml(){
+  const C=RunnersContact, err=CT_ERR?`<div class="sub" role="status">${esc(CT_ERR)}</div>`:'', val=t=>`${esc(C.birthText(t.birthday))||'생일 없음'} · ${esc(C.phoneText(t.phone))||'번호 없음'}`;
+  if(CT_IN) return `${err}<div class="sub">저장할 내용이에요. 다르면 시트를 고친 뒤 다시 붙여 넣어 주세요.</div>${CT_IN.map(t=>`<div class="lg-row"><span class="nm">${esc(t.name)}<small>${val(t)}</small></span>${t.many?'<span class="tag warn">어느 칸인지 모르겠어요</span>':''}</div>`).join('')}
+    <div class="lg-row"><button class="r-btn r-btn-accent" onclick="ctSave()">${CT_IN.length}명 저장</button><button class="r-btn r-btn-soft" onclick="CT_IN=null;CT_ERR='';ctDraw()">취소</button></div>`;
+  if(!CT) return `${err}<div class="sub">선생님이 '내 소개'에서 본인 것을 보고 맞는지 확인해요. 총무와 본인만 볼 수 있어요.</div><button class="r-btn r-btn-soft r-btn-block" id="ct-open" onclick="ctLoad()">열기</button>`;
+  const has=CT.filter(t=>t.birthday||t.phone), ok=CT.filter(t=>t.checked);
+  return `${err}<div class="sub">확인한 선생님 ${ok.length}명 · 아직 ${has.length-ok.length}명 · 정보 없음 ${CT.length-has.length}명</div>
+    <div class="lg-link" style="margin:8px 0 12px"><label for="ct-text">시트에서 이름, 생일, 전화번호가 있는 줄을 제목 줄까지 복사해서 붙여 넣어 주세요.</label><textarea id="ct-text" rows="3" autocomplete="off" style="width:100%;margin:8px 0;font-size:16px;border:1px solid var(--r-line);border-radius:10px;padding:10px;background:#fff"></textarea><button class="mini-edit" onclick="ctRead()">읽어 보기</button></div>
+    ${has.map(t=>`<div class="lg-row"><span class="nm">${esc(t.name)}<small>${val(t)}</small></span>${t.checked?(t.changed?'<span class="tag warn">본인이 고침</span>':'<span class="tag ok">확인함</span>'):'<span class="tag muted">아직</span>'}${t.intro?'<span class="tag ok">소개 있음</span>':''}</div>`).join('')}
+    <div class="lg-row"><button class="r-btn r-btn-soft" onclick="CT=null;CT_ERR='';ctDraw()">닫기</button><a class="r-btn r-btn-soft" href="my-info.html">선생님 소개 보기</a></div>`;
+}
+async function ctLoad(){ try{ CT=await RunnersAuth.rpc('hs_contacts'); CT_ERR=''; }catch(e){ console.warn(e); CT_ERR='불러오지 못했어요. 다시 눌러 주세요.'; } ctDraw(); }
+function ctRead(){
+  const got=RunnersContact.rows(document.getElementById('ct-text').value,CT.map(t=>t.name)).filter(t=>t.birthday||t.phone||t.many);
+  CT_ERR=got.length?'':'명단에 있는 이름과 생일, 전화번호를 찾지 못했어요. 이름 칸까지 함께 복사해 주세요.'; CT_IN=got.length?got:null; ctDraw();
+}
+async function ctSave(){
+  try{ const r=await RunnersAuth.rpc('hs_contacts_put',{rows:CT_IN.filter(t=>t.birthday||t.phone).map(t=>({name:t.name,birthday:t.birthday||null,phone:t.phone||null}))});
+    CT_IN=null; await ctLoad(); if(!CT_ERR) CT_ERR=`${r.saved}명 저장했어요.`+(r.kept.length?` 본인이 이미 확인한 ${r.kept.join(', ')} 선생님은 그대로 뒀어요.`:'');
+  }catch(e){ console.warn(e); CT_ERR='저장하지 못했어요. 다시 눌러 주세요.'; } ctDraw();
 }
 /* 신청이 오면 이 기기로 알림. 로그인한 총무가 켠 기기에만 간다 */
 const LG_PUSH = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const lgSub=async()=>{ const g=await navigator.serviceWorker.getRegistration(); return g?g.pushManager.getSubscription():null; };
 async function lgNotiState(){ if(!LG_PUSH) return; try{ const s=await lgSub(); LG_NOTI.on=!!s&&await RunnersAuth.rpc('hs_login_notify',{endpoint:s.endpoint,on_:null}); }catch(e){ console.warn('notify',e); LG_NOTI.on=false; } }
 function lgNotiRow(){
-  const txt=!LG_PUSH?'신청 알림은 <a href="install.html">홈 화면에 추가한 앱</a>에서 켤 수 있어요.':Notification.permission==='denied'?'이 기기에서 알림이 차단되어 있어요. 기기 설정에서 허용해 주세요.':LG_NOTI.on?'신청이 오면 이 기기로 알림이 와요.':'신청이 오면 이 기기로 알림을 받을 수 있어요.';
+  const txt=!LG_PUSH?/Android/i.test(navigator.userAgent)?'신청 알림은 Chrome이나 삼성 인터넷으로 열어서 켜 주세요.':'신청 알림은 <a href="install.html">홈 화면에 추가한 앱</a>에서 켤 수 있어요.':Notification.permission==='denied'?'이 기기에서 알림이 차단되어 있어요. 기기 설정에서 허용해 주세요.':LG_NOTI.on?'신청이 오면 이 기기로 알림이 와요.':'신청이 오면 이 기기로 알림을 받을 수 있어요.';
   return `<div class="lg-me" style="margin-top:12px"><span>${txt}</span>${LG_PUSH&&Notification.permission!=='denied'?`<button class="mini-edit" id="lg-noti" onclick="lgNoti()">${LG_NOTI.on?'끄기':'알림 켜기'}</button>`:''}</div>`;
 }
 function lgNoti(){
@@ -746,7 +772,7 @@ function lgNoti(){
     if(s) await RunnersAuth.rpc('hs_login_notify',{endpoint:s.endpoint,on_:on});
   });
 }
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&LG.length&&LG_EDIT===null) renderLogin(); }); // 알림을 보고 돌아오면 새 신청이 보이게
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&LG.length&&LG_EDIT===null&&!CT) renderLogin(); }); // 알림을 보고 돌아오면 새 신청이 보이게
 async function lgRun(fn){ LG_ERR=''; try{ LG_ERR=(await fn())||''; }catch(e){ console.warn(e); LG_ERR='저장하지 못했어요. 다시 눌러 주세요.'; } await renderLogin(); }
 const lgName=id=>(LG.find(t=>t.id===id)||{}).name||'';
 function lgInvite(id){ return lgRun(async()=>{

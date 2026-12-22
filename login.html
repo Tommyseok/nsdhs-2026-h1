@@ -36,7 +36,7 @@
     <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
     <h1 id="title">선생님 로그인</h1>
     <p class="l-msg" id="msg" role="status">확인하고 있어요.</p>
-    <div class="l-hi" id="hi" hidden><img src="assets/run/pair.webp" width="694" height="504" alt=""><div class="l-app" id="app" hidden><h2>앱으로 추가해 두세요</h2><p id="app-msg">다음부터 휴대폰 홈 화면에서 바로 열 수 있어요. 추가한 앱을 처음 열면 카카오 로그인을 한 번 더 눌러 주세요.</p><a class="r-btn r-btn-accent r-btn-block" id="app-add" href="install.html?from=login">홈 화면에 앱 추가</a></div><div id="plan" hidden><h2>다가오는 일정</h2><div id="plan-list"></div></div></div>
+    <div class="l-hi" id="hi" hidden><img src="assets/run/pair.webp" width="694" height="504" alt=""><div class="l-app" id="app" hidden><h2>앱으로 추가해 두세요</h2><p id="app-msg">다음부터 휴대폰 홈 화면에서 바로 열 수 있어요.</p><a class="r-btn r-btn-accent r-btn-block" id="app-add" href="install.html?from=login">홈 화면에 앱 추가</a></div><div id="plan" hidden><h2>다가오는 일정</h2><div id="plan-list"></div></div></div>
     <table class="l-info" id="info" hidden><tbody></tbody></table>
     <button class="kakao" id="kakao" type="button" hidden>
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.2 4.700 6.600l-1 3.700c-.1.400.300.700.600.500l4.400-2.900c.400 0 .900.100 1.300.100 5.500 0 10-3.500 10-7.900S17.500 3 12 3z"/></svg>
@@ -111,9 +111,10 @@ async function again() {
 /* 기다리는 동안 앱 추가. 안드로이드 Chrome은 바로 설치 창, 나머지는 설명 화면으로 */
 let PROMPT = null;
 const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) $('app-msg').textContent += ' 추가한 앱을 처음 열면 카카오 로그인을 한 번 더 눌러 주세요.'; // 아이폰은 앱과 Safari의 저장 공간이 따로다
 const showApp = () => { $('app').hidden = isApp() || !(PROMPT || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)); };
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); PROMPT = e; showApp(); });
-window.addEventListener('appinstalled', () => { $('app-msg').textContent = '추가했어요. 홈 화면의 아이콘으로 열고 카카오 로그인을 한 번 눌러 주세요.'; $('app-add').hidden = true; });
+window.addEventListener('appinstalled', () => { $('app-msg').textContent = '추가했어요. 다음부터 홈 화면의 아이콘으로 열면 돼요.'; $('app-add').hidden = true; });
 $('app-add').onclick = e => { if (PROMPT) { e.preventDefault(); PROMPT.prompt(); PROMPT = null; } };
 async function showPlan() {
   showApp();
@@ -140,6 +141,8 @@ async function start() {
   if (/^[A-Za-z0-9_-]{43}$/.test(h.get('i') || '')) store.set(INV, { v: h.get('i'), t: Date.now() });
   if (/^[A-Za-z0-9_-]{43}$/.test(h.get('j') || '')) store.set(JOIN, { v: h.get('j'), t: Date.now() });
   if (okNext(q.get('next'))) store.set(NEXT, { v: q.get('next'), t: Date.now() });
+  /* 카카오톡 안의 화면에서는 앱 추가와 알림이 안 된다. 링크를 처음 열 때 휴대폰 브라우저로 넘긴다. 안 넘어가면 여기에서 그대로 진행 */
+  if (/KAKAOTALK/i.test(navigator.userAgent) && (h.has('j') || h.has('i'))) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
   history.replaceState(null, '', 'login.html' + (check ? '?check' : ''));
   let retry = '';
   if (code) { const r = await A.client.auth.exchangeCodeForSession(code); if (r.error) retry = '로그인을 끝내지 못했어요. 처음 열었던 화면으로 돌아가 다시 눌러 주세요. 여기에서 다시 눌러도 돼요.'; }
@@ -164,6 +167,7 @@ async function start() {
   if (!await openOldGate(me.name)) return show(me.name + ' 선생님', '로그인은 됐지만 사이트 명단에 아직 이름이 없어요. 총무에게 알려 주세요.', { bad: 1, on: ['again', 'out'] });
   if (bad) return show(me.name + ' 선생님', bad, { bad: 1, on: ['home', 'out'] });
   if (check) return showCheck(me, s);
+  try { const p = await A.rpc('hs_profile'); store.set('nsdhs-hs-intro', { name: p.name, contact: !!p.checked, intro: !!(p.intro || p.heart) }); } catch (e) { console.warn(e); } // Home이 소개를 적었는지 알도록
   const n = okNext(fresh(NEXT)); store.del(NEXT); location.replace(n || 'dashboard.html');
 }
 const run = () => (show('선생님 로그인', '확인하고 있어요.'), start()).catch(e => { console.warn(e); show('선생님 로그인', '연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.', { bad: 1, on: ['again', 'kakao'] }); });
@@ -181,7 +185,7 @@ $('ask').onclick = async () => {
 $('repick').onclick = () => showPick().catch(oops);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && WAITING) look(); }); // 다른 앱에 갔다 오면 승인됐는지 바로 본다
 $('out').onclick = async () => {
-  await A.signOut(); ['mock_teacher', 'attendance_data', 'prayer_data', INV, JOIN, NEXT].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  await A.signOut(); ['mock_teacher', 'attendance_data', 'prayer_data', 'nsdhs-hs-intro', INV, JOIN, NEXT].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   show('로그아웃했어요', '다시 쓰려면 카카오로 로그인해 주세요.', { on: ['kakao'] });
 };
 window.addEventListener('hashchange', () => { if (location.hash) run(); });
